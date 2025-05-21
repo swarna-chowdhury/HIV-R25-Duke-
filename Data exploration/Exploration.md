@@ -90,7 +90,7 @@ Data Exploration
     ##         positivity_1         SAS_AUC_22KT 
     ##                35532                35532
 
-## Count of missing values of each biomarker for peak immunity and pre-challenge time points:
+## Count of missing values for each biomarker at peak immunity:
 
 | analyte | missing_AUC | missing_Positivity_cutoff | missing_positivity1 | total_n |
 |:---|---:|---:|---:|---:|
@@ -128,6 +128,8 @@ Data Exploration
 | gp70_B.CaseA_V1_V2 | 315 | 315 | 315 | 378 |
 | gp70-A244/PP V1V2 | 305 | 305 | 305 | 366 |
 | gp70-1394C9G1 V1V2 | 300 | 300 | 300 | 360 |
+
+## Count of missing values for each biomarker at pre-challenge:
 
 | analyte | missing_AUC | missing_Positivity_cutoff | missing_positivity1 | total_n |
 |:---|---:|---:|---:|---:|
