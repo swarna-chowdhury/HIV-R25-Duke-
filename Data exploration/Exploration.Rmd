@@ -1,0 +1,53 @@
+
+```{r, echo=FALSE}
+library(readxl)
+df_bama <- read_excel("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/Tomaras_Lab_BAMA_IgG_NHP_13_19_analysis_data_v1.xlsx")
+df_nhp <- read_excel("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/13-19_NHP.xlsx")
+```
+
+Head of the data:
+```{r}
+library(tidyverse)
+library(knitr)
+df_bama %>% head() %>% as.data.frame()
+```
+
+Summary of each variables in the data:
+```{r}
+df_bama %>% summary()
+```
+
+Count of missing values per variable:
+```{r}
+sapply(df_bama, function(x) sum(is.na(x)))
+```
+
+Count of missing values of each biomarker for peak immunity and pre-challenge time points:
+```{r}
+# Filter visits
+df_filtered <- df_bama %>%
+  filter(visitid %in% c(56, 72))
+
+# Summarize missingness function
+summarize_missing <- function(data, week) {
+  data %>%
+    filter(visitid == week) %>%
+    group_by(analyte) %>%
+    summarise(
+      missing_AUC = sum(is.na(SAS_AUC_22KT)),
+      missing_Positivity_cutoff = sum(is.na(Positivity_cutoff)),
+      missing_positivity1 = sum(is.na(positivity_1)),
+      total_n = n(),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(missing_AUC))
+}
+
+# Separate tables
+missing_week56 <- summarize_missing(df_filtered, 56)
+missing_week72 <- summarize_missing(df_filtered, 72)
+
+kable(missing_week56, caption = "Missing values per analyte at Week 56 (Peak Immunity)")
+kable(missing_week72, caption = "Missing values per analyte at Week 72 (Pre-Challenge)")
+```
+
