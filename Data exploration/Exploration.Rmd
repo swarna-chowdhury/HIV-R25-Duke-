@@ -56,7 +56,7 @@ summarize_missing <- function(data, week) {
 missing_week56 <- summarize_missing(df_filtered, 56)
 missing_week72 <- summarize_missing(df_filtered, 72)
 
-kable(missing_week56, caption = "Missing values per analyte at Week 56 (Peak Immunity)")
-kable(missing_week72, caption = "Missing values per analyte at Week 72 (Pre-Challenge)")
+kable(missing_week56, title = "Missing values per analyte at Week 56 (Peak Immunity)")
+kable(missing_week72, title = "Missing values per analyte at Week 72 (Pre-Challenge)")
 ```
 

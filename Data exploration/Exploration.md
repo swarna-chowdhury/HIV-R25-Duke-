@@ -1,29 +1,7 @@
 Data Exploration
 ================
-Swarna Chowdhury
-May 20, 2025
 
-Head of the data:
-
-``` r
-library(tidyverse)
-```
-
-    ## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-    ## ✔ dplyr     1.1.4     ✔ readr     2.1.5
-    ## ✔ forcats   1.0.0     ✔ stringr   1.5.1
-    ## ✔ ggplot2   3.5.1     ✔ tibble    3.2.1
-    ## ✔ lubridate 1.9.3     ✔ tidyr     1.3.1
-    ## ✔ purrr     1.0.2     
-    ## ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-    ## ✖ dplyr::filter() masks stats::filter()
-    ## ✖ dplyr::lag()    masks stats::lag()
-    ## ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
-
-``` r
-library(knitr)
-df_bama %>% head() %>% as.data.frame()
-```
+## Head of the data:
 
     ##   data_run_notebookno data_acquisitiondate data_run_isotype  well  description
     ## 1          AHP-000093  2023-05-16 21:27:00              IgG E7,F7 DECR,28,,PLA
@@ -54,11 +32,7 @@ df_bama %>% head() %>% as.data.frame()
     ## 5     positive     2259.246
     ## 6     positive     7577.184
 
-Summary of each variables in the data:
-
-``` r
-df_bama %>% summary()
-```
+## Summary of each variables in the data:
 
     ##  data_run_notebookno data_acquisitiondate          data_run_isotype  
     ##  Length:42166        Min.   :2023-05-11 22:35:00   Length:42166      
@@ -101,11 +75,7 @@ df_bama %>% summary()
     ##                     Max.   :58850.04  
     ##                     NA's   :35532
 
-Count of missing values per variable:
-
-``` r
-sapply(df_bama, function(x) sum(is.na(x)))
-```
+## Count of missing values per variable:
 
     ##  data_run_notebookno data_acquisitiondate     data_run_isotype 
     ##                    0                    0                    0 
@@ -120,35 +90,7 @@ sapply(df_bama, function(x) sum(is.na(x)))
     ##         positivity_1         SAS_AUC_22KT 
     ##                35532                35532
 
-Count of missing values of each biomarker for peak immunity and
-pre-challenge time points:
-
-``` r
-# Filter visits
-df_filtered <- df_bama %>%
-  filter(visitid %in% c(56, 72))
-
-# Summarize missingness function
-summarize_missing <- function(data, week) {
-  data %>%
-    filter(visitid == week) %>%
-    group_by(analyte) %>%
-    summarise(
-      missing_AUC = sum(is.na(SAS_AUC_22KT)),
-      missing_Positivity_cutoff = sum(is.na(Positivity_cutoff)),
-      missing_positivity1 = sum(is.na(positivity_1)),
-      total_n = n(),
-      .groups = "drop"
-    ) %>%
-    arrange(desc(missing_AUC))
-}
-
-# Separate tables
-missing_week56 <- summarize_missing(df_filtered, 56)
-missing_week72 <- summarize_missing(df_filtered, 72)
-
-kable(missing_week56, caption = "Missing values per analyte at Week 56 (Peak Immunity)")
-```
+## Count of missing values of each biomarker for peak immunity and pre-challenge time points:
 
 | analyte | missing_AUC | missing_Positivity_cutoff | missing_positivity1 | total_n |
 |:---|---:|---:|---:|---:|
@@ -187,12 +129,6 @@ kable(missing_week56, caption = "Missing values per analyte at Week 56 (Peak Imm
 | gp70-A244/PP V1V2 | 305 | 305 | 305 | 366 |
 | gp70-1394C9G1 V1V2 | 300 | 300 | 300 | 360 |
 
-Missing values per analyte at Week 56 (Peak Immunity)
-
-``` r
-kable(missing_week72, caption = "Missing values per analyte at Week 72 (Pre-Challenge)")
-```
-
 | analyte | missing_AUC | missing_Positivity_cutoff | missing_positivity1 | total_n |
 |:---|---:|---:|---:|---:|
 | 1012_11.TC21D11gp120.avi | 300 | 300 | 300 | 360 |
@@ -229,5 +165,3 @@ kable(missing_week72, caption = "Missing values per analyte at Week 72 (Pre-Chal
 | gp70_B.CaseA_V1_V2 | 265 | 265 | 265 | 318 |
 | gp70-A244/PP V1V2 | 260 | 260 | 260 | 312 |
 | gp70-1394C9G1 V1V2 | 250 | 250 | 250 | 300 |
-
-Missing values per analyte at Week 72 (Pre-Challenge)
