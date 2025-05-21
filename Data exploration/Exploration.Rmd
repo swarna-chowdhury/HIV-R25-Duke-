@@ -1,3 +1,9 @@
+---
+title: "Data Exploration"
+author: "Swarna Chowdhury"
+date: "May 20, 2025"
+output: github_document
+---  
 
 ```{r, echo=FALSE}
 library(readxl)
