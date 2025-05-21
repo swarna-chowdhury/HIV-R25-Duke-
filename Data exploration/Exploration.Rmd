@@ -1,9 +1,11 @@
 ---
 title: "Data Exploration"
-author: "Swarna Chowdhury"
-date: "May 20, 2025"
 output: github_document
 ---  
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=F, fig.align = "center", fig.pos = "H", out.extra = '', warning = FALSE, message= FALSE)
+```
 
 ```{r, echo=FALSE}
 library(readxl)
@@ -11,24 +13,25 @@ df_bama <- read_excel("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowd
 df_nhp <- read_excel("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/13-19_NHP.xlsx")
 ```
 
-Head of the data:
+## Head of the data:
+
 ```{r}
 library(tidyverse)
 library(knitr)
 df_bama %>% head() %>% as.data.frame()
 ```
 
-Summary of each variables in the data:
+## Summary of each variables in the data:
 ```{r}
 df_bama %>% summary()
 ```
 
-Count of missing values per variable:
+## Count of missing values per variable:
 ```{r}
 sapply(df_bama, function(x) sum(is.na(x)))
 ```
 
-Count of missing values of each biomarker for peak immunity and pre-challenge time points:
+## Count of missing values of each biomarker for peak immunity and pre-challenge time points:
 ```{r}
 # Filter visits
 df_filtered <- df_bama %>%
