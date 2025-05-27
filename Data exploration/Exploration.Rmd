@@ -62,31 +62,28 @@ kable(missing_visit)
 df_filtered <- df_bama_dil80 %>%
   filter(visitid %in% c(56, 72))
 
-# Create full grid using complete
-df_completed <- df_filtered %>%
-  select(participantid, analyte, visitid, SAS_AUC_22KT) %>%
-  complete(participantid, analyte, visitid)
-
-# Missing for Week 56
-missing_56 <- df_completed %>%
+# Generate complete grid and calculate missingness for Week 56
+missing_56 <- df_filtered %>%
   filter(visitid == 56) %>%
+  complete(participantid, analyte) %>%
   group_by(analyte) %>%
   summarise(
     total_expected = n(),
     missing_AUC = sum(is.na(SAS_AUC_22KT)),
-    percent_missing = mean(is.na(SAS_AUC_22KT)) * 100,
+    percent_missing = missing_AUC / total_expected * 100,
     .groups = "drop"
   ) %>%
   arrange(desc(missing_AUC))
 
-# Missing for Week 72
-missing_72 <- df_completed %>%
+# Generate complete grid and calculate missingness for Week 72
+missing_72 <- df_filtered %>%
   filter(visitid == 72) %>%
+  complete(participantid, analyte) %>%
   group_by(analyte) %>%
   summarise(
     total_expected = n(),
     missing_AUC = sum(is.na(SAS_AUC_22KT)),
-    percent_missing = mean(is.na(SAS_AUC_22KT)) * 100,
+    percent_missing = missing_AUC / total_expected * 100,
     .groups = "drop"
   ) %>%
   arrange(desc(missing_AUC))
