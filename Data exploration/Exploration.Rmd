@@ -31,64 +31,75 @@ df_bama %>% summary()
 sapply(df_bama, function(x) sum(is.na(x)))
 ```
 
+The high counts of missingness for "Positivity_cutoff", "positivity_1" and "SAS_AUC_22KT" is mostly due to the fact that AUC values are only reported on "dilution = 80" rows.
+
+Once we filter the data to retain "dilution = 80" only, we see that there are 2362 missing values for the "SAS_AUC_22KT" variable.
+```{r}
+# Filter dilution 80 
+df_bama_dil80 <- df_bama %>%
+  filter(dilution == 80)
+
+sapply(df_bama_dil80, function(x) sum(is.na(x)))
+```
+
+
+This is because the AUC was not calculated for baseline visit. We can look at the count of missing values per visit to get a clearer picture:
+```{r}
+missing_visit <- df_bama_dil80 %>%
+  group_by(visitid) %>%
+  summarize(missing_auc = sum(is.na(SAS_AUC_22KT)),
+            total_n = n(),
+            percent_missing = mean(is.na(SAS_AUC_22KT)) * 100) %>%
+  arrange(desc(percent_missing))
+
+kable(missing_visit)
+```
+
+
 ## Count of missing values for each biomarker at peak immunity:
 ```{r}
-# Filter visits
-df_filtered <- df_bama %>%
+# Filter visits of interest
+df_filtered <- df_bama_dil80 %>%
   filter(visitid %in% c(56, 72))
 
-# Summarize missingness function
-summarize_missing <- function(data, week) {
-  data %>%
-    filter(visitid == week) %>%
-    group_by(analyte) %>%
-    summarise(
-      missing_AUC = sum(is.na(SAS_AUC_22KT)),
-      missing_Positivity_cutoff = sum(is.na(Positivity_cutoff)),
-      missing_positivity1 = sum(is.na(positivity_1)),
-      percent_missing_AUC = mean(is.na(SAS_AUC_22KT)) * 100,
-      total_n = n(),
-      .groups = "drop"
-    ) %>%
-    arrange(desc(missing_AUC))
-}
+# Create full grid using complete
+df_completed <- df_filtered %>%
+  select(participantid, analyte, visitid, SAS_AUC_22KT) %>%
+  complete(participantid, analyte, visitid)
 
-# Separate tables
-missing_week56 <- summarize_missing(df_filtered, 56)
-missing_week72 <- summarize_missing(df_filtered, 72)
+# Missing for Week 56
+missing_56 <- df_completed %>%
+  filter(visitid == 56) %>%
+  group_by(analyte) %>%
+  summarise(
+    total_expected = n(),
+    missing_AUC = sum(is.na(SAS_AUC_22KT)),
+    percent_missing = mean(is.na(SAS_AUC_22KT)) * 100,
+    .groups = "drop"
+  ) %>%
+  arrange(desc(missing_AUC))
 
-kable(missing_week56)
+# Missing for Week 72
+missing_72 <- df_completed %>%
+  filter(visitid == 72) %>%
+  group_by(analyte) %>%
+  summarise(
+    total_expected = n(),
+    missing_AUC = sum(is.na(SAS_AUC_22KT)),
+    percent_missing = mean(is.na(SAS_AUC_22KT)) * 100,
+    .groups = "drop"
+  ) %>%
+  arrange(desc(missing_AUC))
+
+kable(missing_56)
 ```
 
 ## Count of missing values for each biomarker at pre-challenge:
 ```{r}
-kable(missing_week72) 
+kable(missing_72)
 ```
 
-```{r}
-missing_visit <- df_bama %>%
-  group_by(visitid) %>%
-  summarize(missing_auc = sum(is.na(SAS_AUC_22KT)),
-            total = n(),
-            percent_missing = mean(is.na(SAS_AUC_22KT)) * 100) %>%
-  arrange(desc(percent_missing))
 
-missing_participant <- df_bama %>%
-  group_by(participantid) %>%
-  summarize(missing_auc = sum(is.na(SAS_AUC_22KT)),
-            total = n(),
-            percent_missing = mean(is.na(SAS_AUC_22KT)) * 100) %>%
-  arrange(desc(percent_missing))
-```
 
-## Count of missing values per visit
-```{r}
-kable(missing_visit)
-```
-
-## Count of missing values per participant
-```{r}
-kable(missing_participant)
-```
 
 
