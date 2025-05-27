@@ -8,4 +8,4 @@ The NHP 13-19 study showed increased protection of those animals vaccinated with
 
 ## Data Exploration
 
-Contains the RMarkdown and Markdown files for exploring the data. We explored the counts of missing data by antigens, weeks of visit and participants.
+Contains the RMarkdown and Markdown files for exploring the data. We explored the counts of missing data by antigens.
