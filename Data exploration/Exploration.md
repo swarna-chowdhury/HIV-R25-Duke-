@@ -197,3 +197,13 @@ look at the count of missing values per visit to get a clearer picture:
 | SHIVSF162P3.5gp140opt_avi/293F |             72 |          12 |        16.66667 |
 | gp140 C97ZA fibritin           |             72 |          12 |        16.66667 |
 | gp140 Mos1 fibritin            |             72 |          12 |        16.66667 |
+
+## Visualizing the AUC values for peak immunity and pre-challenge time points:
+
+<img src="Exploration_files/figure-gfm/unnamed-chunk-9-1.png"  style="display: block; margin: auto;" />
+
+## Longitudinal Trends for each animal
+
+To explore subject-level antibody trajectories across visits.
+
+<img src="Exploration_files/figure-gfm/unnamed-chunk-10-1.png"  style="display: block; margin: auto;" />

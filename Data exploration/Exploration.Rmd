@@ -99,7 +99,23 @@ kable(missing_56)
 kable(missing_72)
 ```
 
+## Visualizing the AUC values for peak immunity and pre-challenge time points:
+```{r}
+ggplot(df_filtered, aes(x = SAS_AUC_22KT)) +
+  geom_histogram(bins = 30, fill = "skyblue", color = "white") +
+  facet_wrap(~ visitid) +
+  labs(title = "Distribution of AUC by Visit")
+```
 
+## Longitudinal Trends for each animal
 
+To explore subject-level antibody trajectories across visits.
 
+```{r}
+df_filtered %>%
+  filter(!is.na(SAS_AUC_22KT)) %>%
+  ggplot(aes(x = visitid, y = SAS_AUC_22KT, group = participantid, color = well)) +
+  geom_line(alpha = 0.3) +
+  facet_wrap(~ analyte, scales = "free_y")
+```
 
