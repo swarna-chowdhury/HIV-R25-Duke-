@@ -202,8 +202,49 @@ look at the count of missing values per visit to get a clearer picture:
 
 <img src="Exploration_files/figure-gfm/unnamed-chunk-9-1.png"  style="display: block; margin: auto;" />
 
+This histogram shows the distribution of SAS_AUC_22KT values - a summary
+antibody response metric - for two key time points in our study:
+
+- Visit 56: Represents the peak immunity time point.
+
+- Visit 72: Represents the pre-challenge time point.
+
+**Takeaways from the Plot:**
+
+1.  Distributions are right-skewed. For both visits, a large number of
+    AUC values are low or zero, indicating that for many (participant,
+    analyte) pairs, the immune response (AUC) was minimal or
+    undetectable. But a smaller number of measurements have very high
+    AUC values, indicating strong responses in a subset of cases.
+
+2.  Overall shape looks similar between visits - both visits show the
+    same zero-inflated, right-skewed pattern.
+
+3.  The right panel (Visit 72) has noticeably fewer total bars (lower
+    counts) - since 12 samples are missing from the Sham group at Visit
+    72.
+
+**Potential implications:** Consider transformations before modeling.
+
 ## Longitudinal Trends for each animal
 
 To explore subject-level antibody trajectories across visits.
 
-<img src="Exploration_files/figure-gfm/unnamed-chunk-10-1.png"  style="display: block; margin: auto;" />
+<img src="Exploration_files/figure-gfm/unnamed-chunk-10-1.png" width="200%"  style="display: block; margin: auto;" />
+
+**Takeaways from the Plot:**
+
+1.  For nearly every analyte, antibody AUC drops from Week 56 to
+    Week 72. This reflects a decreasing immune response over time -
+    which is expected as the peak response after immunization naturally
+    declines by the time of challenge.
+
+2.  Animals are grouped by well (experimental groups or plate layouts),
+    but the parallel trajectories suggest no dramatic well-specific
+    differences - decline trends look similar across groups.
+
+3.  Some analytes (e.g., gp41, gp140C, S gp140) show very high AUCs,
+    indicating strong immunogenicity. Others (e.g., 2441FD, 4281FD) show
+    low AUCs, suggesting weak or low-frequency responses. The steepness
+    of decline also varies - some analytes show sharper drops, while
+    others are relatively stable.
