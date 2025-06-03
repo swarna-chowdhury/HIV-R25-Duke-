@@ -1,0 +1,113 @@
+---
+title: "Missing Value Imputation"
+author: "Swarna Chowdhury"
+output: github_document
+---  
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=T, fig.align = "center", fig.pos = "H", out.extra = '', warning = FALSE, message= FALSE)
+```
+
+```{r Baseinfo,eval=FALSE}
+# General info 
+#
+# Created: 2025-06-03
+#
+# Author: Swarna Chowdhury
+#
+# Program: Missing Value Imputation.rmd
+# 
+# Description: Impute the missing data for peak immunity and pre-challenge time points 
+#              
+#              
+#--- --- --- --- --- --- --- --- --- --- --- --- --- 
+#--- --- --- --- --- --- --- --- --- --- --- --- --- 
+```
+
+```{r libs}
+library(readxl)
+library(tidyverse)
+library(knitr)
+library(mice)
+library(VIM)
+```
+
+# Introduction
+
+Reading in the NHP 13-19 data and impute the missing data for peak immunity and pre-challenge time points using the MICE package (predictive mean matching).
+
+# Load the data
+```{r readdata, options}
+pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/"
+
+#--- --- --- --- --- ---
+# Name of files
+#--- --- --- --- --- ---
+
+file_nhp <-"13-19_NHP.xlsx"
+file_bama <-"Tomaras_Lab_BAMA_IgG_NHP_13_19_analysis_data_v1.xlsx"
+
+df_nhp <- read_excel(file.path(pathtofile,
+                               file_nhp)) %>% 
+  mutate(infected=ifelse(Uninfected==1, 0, 1))
+
+df_bama <- read_excel(file.path(pathtofile,
+                               file_bama))
+```
+
+We will not use the sham group in our analysis, and so we'll exclude this group.
+```{r drop_sham, options}
+df_nhp_nosham <-df_nhp %>% 
+  filter(str_detect(Regimen,"Sham",negate=T))
+
+df_bama_nosham <- df_bama %>% 
+  anti_join(df_nhp %>% 
+              filter(str_detect(Regimen,"Sham",
+                                negate=F)) %>% 
+              select(participantid=animal_ID),
+              by="participantid")
+```
+The data only includes observed rows (i.e., combinations that were measured). The missingness is "structural" - a value should exist but it’s missing entirely from the dataset, which is why we will use complete().
+
+```{r filterdata, options}
+# Filter by dilution 80 and visits of interest
+df_filtered <- df_bama_nosham %>%
+  filter(dilution == 80, visitid %in% c(56, 72))
+
+df_complete_wk56 <- df_filtered %>%
+  filter(visitid == 56) %>%
+  complete(participantid, analyte) 
+
+df_complete_wk72 <- df_filtered %>%
+  filter(visitid == 72) %>%
+  complete(participantid, analyte) 
+
+df_complete_all <- bind_rows(df_complete_wk56, df_complete_wk72) %>%
+  mutate(
+    visitid = as.factor(visitid),
+    participantid = as.factor(participantid),
+    analyte = as.factor(analyte),
+    well = as.factor(well)
+  )
+```
+
+# Using mice for looking at missing data pattern
+```{r missingpattern, options}
+md.pattern(df_complete_all)
+aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVars=TRUE, labels=names(df_complete_all), cex.axis=.7, gap=3, ylab=c("Histogram of missing data","Pattern"))
+```
+
+# Implementing Mice to impute the missing data
+```{r impute, options}
+# Use predictive mean matching
+temp <- mice(df_complete_all %>%
+              select(-data_acquisitiondate, -data_run_notebookno), 
+             # dropping unnecessary columns 
+            method = "pmm",
+            m = 5,
+            seed = 603)
+
+# Extract imputed dataset (1st of 5 completed sets)
+df_imputed <- complete(temp, 1)
+```
+
