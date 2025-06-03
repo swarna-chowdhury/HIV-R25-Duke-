@@ -1,5 +1,13 @@
 Data Exploration
 ================
+Swarna Chowdhury
+
+# Introduction
+
+Reading in the NHP 13-19 data and exploring the data and any
+missingness.
+
+# Load the data
 
 ## Head of the data:
 
@@ -200,7 +208,7 @@ look at the count of missing values per visit to get a clearer picture:
 
 ## Visualizing the AUC values for peak immunity and pre-challenge time points:
 
-<img src="Exploration_files/figure-gfm/unnamed-chunk-9-1.png"  style="display: block; margin: auto;" />
+<img src="Exploration_files/figure-gfm/aucdist, options-1.png"  style="display: block; margin: auto;" />
 
 This histogram shows the distribution of SAS_AUC_22KT values - a summary
 antibody response metric - for two key time points in our study:
@@ -230,7 +238,7 @@ antibody response metric - for two key time points in our study:
 
 To explore subject-level antibody trajectories across visits.
 
-<img src="Exploration_files/figure-gfm/unnamed-chunk-10-1.png" width="200%"  style="display: block; margin: auto;" />
+<img src="Exploration_files/figure-gfm/longitudinaltrend-1.png" width="200%"  style="display: block; margin: auto;" />
 
 **Takeaways from the Plot:**
 

@@ -1,5 +1,6 @@
 ---
 title: "Data Exploration"
+author: "Swarna Chowdhury"
 output: github_document
 ---  
 
@@ -7,34 +8,72 @@ output: github_document
 knitr::opts_chunk$set(echo=F, fig.align = "center", fig.pos = "H", out.extra = '', warning = FALSE, message= FALSE)
 ```
 
-```{r, echo=FALSE}
+```{r Baseinfo,eval=FALSE}
+# General info 
+#
+# Created: 2025-05-20
+#
+# Author: Swarna Chowdhury
+#
+# Program: Exploration.rmd
+# 
+# Description: Exploring the data and missingness 
+#              
+#              
+#--- --- --- --- --- --- --- --- --- --- --- --- --- 
+#--- --- --- --- --- --- --- --- --- --- --- --- --- 
+```
+
+```{r libs}
 library(readxl)
-df_bama <- read_excel("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/Tomaras_Lab_BAMA_IgG_NHP_13_19_analysis_data_v1.xlsx")
-df_nhp <- read_excel("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/13-19_NHP.xlsx")
+library(tidyverse)
+library(knitr)
+library(mice)
+```
+
+# Introduction
+
+Reading in the NHP 13-19 data and exploring the data and any missingness.
+
+# Load the data
+```{r readdata, options}
+pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/"
+
+#--- --- --- --- --- ---
+# Name of files
+#--- --- --- --- --- ---
+
+file_nhp <-"13-19_NHP.xlsx"
+file_bama <-"Tomaras_Lab_BAMA_IgG_NHP_13_19_analysis_data_v1.xlsx"
+
+df_nhp <- read_excel(file.path(pathtofile,
+                               file_nhp)) %>% 
+  mutate(infected=ifelse(Uninfected==1, 0, 1))
+
+df_bama <- read_excel(file.path(pathtofile,
+                               file_bama))
 ```
 
 ## Head of the data:
 
-```{r}
-library(tidyverse)
-library(knitr)
+```{r head, options}
 df_bama %>% head() %>% as.data.frame()
 ```
 
 ## Summary of each variables in the data:
-```{r}
+```{r summary, options}
 df_bama %>% summary()
 ```
 
 ## Count of missing values per variable:
-```{r}
+```{r missingpervariable, options}
 sapply(df_bama, function(x) sum(is.na(x)))
 ```
 
 The high counts of missingness for "Positivity_cutoff", "positivity_1" and "SAS_AUC_22KT" is mostly due to the fact that AUC values are only reported on "dilution = 80" rows.
 
 Once we filter the data to retain "dilution = 80" only, we see that there are 2362 missing values for the "SAS_AUC_22KT" variable.
-```{r}
+```{r filterdilution, options}
 # Filter dilution 80 
 df_bama_dil80 <- df_bama %>%
   filter(dilution == 80)
@@ -44,7 +83,7 @@ sapply(df_bama_dil80, function(x) sum(is.na(x)))
 
 
 This is because the AUC was not calculated for baseline visit. We can look at the count of missing values per visit to get a clearer picture:
-```{r}
+```{r missingpervisit, options}
 missing_visit <- df_bama_dil80 %>%
   group_by(visitid) %>%
   summarize(missing_auc = sum(is.na(SAS_AUC_22KT)),
@@ -57,7 +96,7 @@ kable(missing_visit)
 
 
 ## Count of missing values for each biomarker at peak immunity:
-```{r}
+```{r missing56, options}
 # Filter visits of interest
 df_filtered <- df_bama_dil80 %>%
   filter(visitid %in% c(56, 72))
@@ -92,12 +131,12 @@ kable(missing_56)
 ```
 
 ## Count of missing values for each biomarker at pre-challenge:
-```{r}
+```{r missing72, options}
 kable(missing_72)
 ```
 
 ## Visualizing the AUC values for peak immunity and pre-challenge time points:
-```{r}
+```{r aucdist, options}
 ggplot(df_filtered, aes(x = SAS_AUC_22KT)) +
   geom_histogram(bins = 30, fill = "skyblue", color = "white") +
   facet_wrap(~ visitid) +
@@ -124,7 +163,7 @@ This histogram shows the distribution of SAS_AUC_22KT values - a summary antibod
 
 To explore subject-level antibody trajectories across visits.
 
-```{r, out.width="200%"}
+```{r longitudinaltrend, out.width="200%"}
 df_filtered %>%
   filter(!is.na(SAS_AUC_22KT)) %>%
   ggplot(aes(x = visitid, y = SAS_AUC_22KT, group = participantid, color = well)) +
