@@ -76,27 +76,25 @@ df_filtered <- df_bama_nosham %>%
 
 df_complete_wk56 <- df_filtered %>%
   filter(visitid == 56) %>%
-  complete(participantid, analyte) 
+  complete(participantid, analyte) %>%
+  mutate(visitid = 56)
 
 df_complete_wk72 <- df_filtered %>%
   filter(visitid == 72) %>%
-  complete(participantid, analyte) 
+  complete(participantid, analyte) %>%
+  mutate(visitid = 72)
 
-df_complete_all <- bind_rows(df_complete_wk56, df_complete_wk72) %>%
-  mutate(
-    visitid = as.factor(visitid),
-    participantid = as.factor(participantid),
-    analyte = as.factor(analyte),
-    well = as.factor(well)
-  )
+df_complete_all <- bind_rows(df_complete_wk56, df_complete_wk72)
 ```
 
-```{r check, options, eval=FALSE}
+```{r check, options, eval=FALSE, include=F}
 table(df_filtered$participantid[df_filtered$visitid ==56])
 table(df_filtered$participantid[df_filtered$visitid ==72])
 
 table(df_complete_wk56$participantid)
 table(df_complete_wk72$participantid)
+table(df_complete_all$participantid[df_complete_all$visitid == 56])
+table(df_complete_all$participantid[df_complete_all$visitid == 72])
 ```
 
 # Using mice for looking at missing data pattern
@@ -127,11 +125,5 @@ df_imputed <- complete(temp, 1)
 
 # Summary of the imputed dataframe
 summary(df_imputed)
-
-# Table of counts of participants for peak-immunity
-table(df_imputed$participantid[df_imputed$visitid == 56])
-
-# Table of counts of participants for pre-challenge
-table(df_imputed$participantid[df_imputed$visitid == 72])
 ```
 

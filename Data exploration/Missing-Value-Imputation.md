@@ -79,27 +79,15 @@ df_filtered <- df_bama_nosham %>%
 
 df_complete_wk56 <- df_filtered %>%
   filter(visitid == 56) %>%
-  complete(participantid, analyte) 
+  complete(participantid, analyte) %>%
+  mutate(visitid = 56)
 
 df_complete_wk72 <- df_filtered %>%
   filter(visitid == 72) %>%
-  complete(participantid, analyte) 
+  complete(participantid, analyte) %>%
+  mutate(visitid = 72)
 
-df_complete_all <- bind_rows(df_complete_wk56, df_complete_wk72) %>%
-  mutate(
-    visitid = as.factor(visitid),
-    participantid = as.factor(participantid),
-    analyte = as.factor(analyte),
-    well = as.factor(well)
-  )
-```
-
-``` r
-table(df_filtered$participantid[df_filtered$visitid ==56])
-table(df_filtered$participantid[df_filtered$visitid ==72])
-
-table(df_complete_wk56$participantid)
-table(df_complete_wk72$participantid)
+df_complete_all <- bind_rows(df_complete_wk56, df_complete_wk72)
 ```
 
 # Using mice for looking at missing data pattern
@@ -110,22 +98,22 @@ md.pattern(df_complete_all)
 
 <img src="Missing-Value-Imputation_files/figure-gfm/missingpattern, options-1.png"  style="display: block; margin: auto;" />
 
-    ##      participantid analyte data_run_notebookno data_acquisitiondate
-    ## 3877             1       1                   1                    1
-    ## 203              1       1                   0                    0
-    ##                  0       0                 203                  203
+    ##      participantid analyte visitid data_run_notebookno data_acquisitiondate
+    ## 3877             1       1       1                   1                    1
+    ## 203              1       1       1                   0                    0
+    ##                  0       0       0                 203                  203
     ##      data_run_isotype well description fibackground fibackgroundnegative  cv
     ## 3877                1    1           1            1                    1   1
     ## 203                 0    0           0            0                    0   0
     ##                   203  203         203          203                  203 203
-    ##      visitid dilution FI_Bkgd_Neg_c FI_Bkgd_c Positivity_cutoff positivity_1
-    ## 3877       1        1             1         1                 1            1
-    ## 203        0        0             0         0                 0            0
-    ##          203      203           203       203               203          203
+    ##      dilution FI_Bkgd_Neg_c FI_Bkgd_c Positivity_cutoff positivity_1
+    ## 3877        1             1         1                 1            1
+    ## 203         0             0         0                 0            0
+    ##           203           203       203               203          203
     ##      SAS_AUC_22KT     
     ## 3877            1    0
-    ## 203             0   15
-    ##               203 3045
+    ## 203             0   14
+    ##               203 2842
 
 ``` r
 aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVars=TRUE, labels=names(df_complete_all), cex.axis=.7, gap=3, ylab=c("Histogram of missing data","Pattern"))
@@ -144,7 +132,6 @@ aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVa
     ##          fibackground 0.0497549
     ##  fibackgroundnegative 0.0497549
     ##                    cv 0.0497549
-    ##               visitid 0.0497549
     ##              dilution 0.0497549
     ##         FI_Bkgd_Neg_c 0.0497549
     ##             FI_Bkgd_c 0.0497549
@@ -153,6 +140,7 @@ aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVa
     ##          SAS_AUC_22KT 0.0497549
     ##         participantid 0.0000000
     ##               analyte 0.0000000
+    ##               visitid 0.0000000
 
 # Implementing Mice to impute the missing data
 
@@ -179,49 +167,17 @@ df_imputed <- complete(temp, 1)
 summary(df_imputed)
 ```
 
-    ##   SAS_AUC_22KT      participantid                      analyte     visitid  
-    ##  Min.   :    3.49   DECR   :  68   1012_11.TC21D11gp120.avi: 120   56:2046  
-    ##  1st Qu.:  495.24   DEGB   :  68   1012_gp140C.avi/293F    : 120   72:2034  
-    ##  Median : 3360.69   DEGG   :  68   1086C gp140C_avi        : 120            
-    ##  Mean   : 8418.22   DEGM   :  68   1086C_D7gp120.avi/293F  : 120            
-    ##  3rd Qu.:13592.15   DEGT   :  68   1394C9_G1.D11gp120.avi  : 120            
-    ##  Max.   :58850.04   DEGV   :  68   1394C9_gp140C.avi/293F  : 120            
-    ##                     (Other):3672   (Other)                 :3360            
-    ##       well    
-    ##  E1,F1  :641  
-    ##  A7,B7  :608  
-    ##  G1,H1  :603  
-    ##  C1,D1  :509  
-    ##  E7,F7  :495  
-    ##  C7,D7  :490  
-    ##  (Other):734
-
-``` r
-# Table of counts of participants for peak-immunity
-table(df_imputed$participantid[df_imputed$visitid == 56])
-```
-
+    ##   SAS_AUC_22KT      participantid        analyte             visitid  
+    ##  Min.   :    3.49   Length:4080        Length:4080        Min.   :56  
+    ##  1st Qu.:  563.85   Class :character   Class :character   1st Qu.:56  
+    ##  Median : 3995.44   Mode  :character   Mode  :character   Median :64  
+    ##  Mean   : 8878.76                                         Mean   :64  
+    ##  3rd Qu.:14606.88                                         3rd Qu.:72  
+    ##  Max.   :58850.04                                         Max.   :72  
+    ##      well          
+    ##  Length:4080       
+    ##  Class :character  
+    ##  Mode  :character  
+    ##                    
+    ##                    
     ## 
-    ## DECR DEGB DEGG DEGM DEGT DEGV DEHK DEHL DEIC DEIF DEIJ DEIL DEJA DEJE DEJG DEKF 
-    ##   34   33   34   40   34   34   34   34   34   34   34   34   34   34   35   34 
-    ## DEKG DELM DEM5 DEMN DEMP DEMX DEMZ DENA DENB DENH DENJ DENL DENM DEPK DETF DETG 
-    ##   34   34   34   34   34   34   34   34   34   33   29   34   33   34   34   34 
-    ## DETI DETJ DETK DETM DETT DETV DETW DEVA DEVB DEVC DEVD DEWE DEWF DEWM DEWN DFBA 
-    ##   41   38   34   33   44   32   34   22   34   34   34   34   34   34   34   34 
-    ## DFBE DFBX DFCJ DFFZ DFHE DFHV DFIB DFII  MH3  MHD  MIM  MLC 
-    ##   34   34   34   35   34   34   34   34   34   34   34   34
-
-``` r
-# Table of counts of participants for pre-challenge
-table(df_imputed$participantid[df_imputed$visitid == 72])
-```
-
-    ## 
-    ## DECR DEGB DEGG DEGM DEGT DEGV DEHK DEHL DEIC DEIF DEIJ DEIL DEJA DEJE DEJG DEKF 
-    ##   34   35   34   28   34   34   34   34   34   34   34   34   34   34   33   34 
-    ## DEKG DELM DEM5 DEMN DEMP DEMX DEMZ DENA DENB DENH DENJ DENL DENM DEPK DETF DETG 
-    ##   34   34   34   34   34   34   34   34   34   35   39   34   35   34   34   34 
-    ## DETI DETJ DETK DETM DETT DETV DETW DEVA DEVB DEVC DEVD DEWE DEWF DEWM DEWN DFBA 
-    ##   27   30   34   35   24   36   34   46   34   34   34   34   34   34   34   34 
-    ## DFBE DFBX DFCJ DFFZ DFHE DFHV DFIB DFII  MH3  MHD  MIM  MLC 
-    ##   34   34   34   33   34   34   34   34   34   34   34   34
