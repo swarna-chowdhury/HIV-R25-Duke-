@@ -9,3 +9,7 @@ The NHP 13-19 study showed increased protection of those animals vaccinated with
 ## Data Exploration
 
 Contains the RMarkdown and Markdown files for exploring the data. We explored the counts of missing data by antigens. We also visualized the distribution and longitudinal trends of AUC values.
+
+## Missing Value Imputation
+
+Contains the RMarkdown and Markdown files for imputing missing data. We utilized the MICE package to do the imputation.
