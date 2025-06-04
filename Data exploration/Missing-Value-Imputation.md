@@ -94,6 +94,14 @@ df_complete_all <- bind_rows(df_complete_wk56, df_complete_wk72) %>%
   )
 ```
 
+``` r
+table(df_filtered$participantid[df_filtered$visitid ==56])
+table(df_filtered$participantid[df_filtered$visitid ==72])
+
+table(df_complete_wk56$participantid)
+table(df_complete_wk72$participantid)
+```
+
 # Using mice for looking at missing data pattern
 
 ``` r
@@ -151,8 +159,8 @@ aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVa
 ``` r
 # Use predictive mean matching
 temp <- mice(df_complete_all %>%
-              select(-data_acquisitiondate, -data_run_notebookno), 
-             # dropping unnecessary columns 
+              select(SAS_AUC_22KT, participantid, analyte, visitid, well), 
+             # keeping a few relevant variables 
             method = "pmm",
             m = 5,
             seed = 603)
@@ -167,38 +175,53 @@ temp <- readRDS("temp.rds")
 # Extract imputed dataset (1st of 5 completed sets)
 df_imputed <- complete(temp, 1)
 
+# Summary of the imputed dataframe
 summary(df_imputed)
 ```
 
-    ##  participantid                      analyte     data_run_isotype  
-    ##  DECR   :  68   1012_11.TC21D11gp120.avi: 120   Length:4080       
-    ##  DEGB   :  68   1012_gp140C.avi/293F    : 120   Class :character  
-    ##  DEGG   :  68   1086C gp140C_avi        : 120   Mode  :character  
-    ##  DEGM   :  68   1086C_D7gp120.avi/293F  : 120                     
-    ##  DEGT   :  68   1394C9_G1.D11gp120.avi  : 120                     
-    ##  DEGV   :  68   1394C9_gp140C.avi/293F  : 120                     
-    ##  (Other):3672   (Other)                 :3360                     
-    ##       well     description         fibackground      fibackgroundnegative
-    ##  E1,F1  :646   Length:4080        Min.   :   24.25   Min.   :-3362.2     
-    ##  A7,B7  :597   Class :character   1st Qu.: 1107.00   1st Qu.:  920.8     
-    ##  G1,H1  :596   Mode  :character   Median : 6302.25   Median : 6155.2     
-    ##  C1,D1  :501                      Mean   :10891.80   Mean   :10809.6     
-    ##  E7,F7  :500                      3rd Qu.:21981.88   3rd Qu.:23046.0     
-    ##  A1,B1  :499                      Max.   :32692.50   Max.   :32669.2     
-    ##  (Other):741                                         NA's   :203         
-    ##        cv           visitid      dilution   FI_Bkgd_Neg_c    
-    ##  Min.   :0.000000   56:2081   Min.   :80    Min.   :    1.0  
-    ##  1st Qu.:0.004773   72:1999   1st Qu.:80    1st Qu.:  938.7  
-    ##  Median :0.011436             Median :80    Median : 6155.1  
-    ##  Mean   :0.016435             Mean   :80    Mean   : 9514.2  
-    ##  3rd Qu.:0.023561             3rd Qu.:80    3rd Qu.:22000.0  
-    ##  Max.   :0.141036             Max.   :80    Max.   :22000.0  
-    ##                               NA's   :203                    
-    ##    FI_Bkgd_c        Positivity_cutoff positivity_1        SAS_AUC_22KT     
-    ##  Min.   :   24.25   Min.   : 100.0    Length:4080        Min.   :    3.49  
-    ##  1st Qu.: 1086.75   1st Qu.: 129.2    Class :character   1st Qu.:  562.61  
-    ##  Median : 6254.00   Median : 252.0    Mode  :character   Median : 3732.02  
-    ##  Mean   : 9626.87   Mean   : 405.7                       Mean   : 8569.12  
-    ##  3rd Qu.:22000.00   3rd Qu.: 457.2                       3rd Qu.:13732.34  
-    ##  Max.   :22000.00   Max.   :2807.8                       Max.   :58850.04  
-    ##  NA's   :203
+    ##   SAS_AUC_22KT      participantid                      analyte     visitid  
+    ##  Min.   :    3.49   DECR   :  68   1012_11.TC21D11gp120.avi: 120   56:2046  
+    ##  1st Qu.:  495.24   DEGB   :  68   1012_gp140C.avi/293F    : 120   72:2034  
+    ##  Median : 3360.69   DEGG   :  68   1086C gp140C_avi        : 120            
+    ##  Mean   : 8418.22   DEGM   :  68   1086C_D7gp120.avi/293F  : 120            
+    ##  3rd Qu.:13592.15   DEGT   :  68   1394C9_G1.D11gp120.avi  : 120            
+    ##  Max.   :58850.04   DEGV   :  68   1394C9_gp140C.avi/293F  : 120            
+    ##                     (Other):3672   (Other)                 :3360            
+    ##       well    
+    ##  E1,F1  :641  
+    ##  A7,B7  :608  
+    ##  G1,H1  :603  
+    ##  C1,D1  :509  
+    ##  E7,F7  :495  
+    ##  C7,D7  :490  
+    ##  (Other):734
+
+``` r
+# Table of counts of participants for peak-immunity
+table(df_imputed$participantid[df_imputed$visitid == 56])
+```
+
+    ## 
+    ## DECR DEGB DEGG DEGM DEGT DEGV DEHK DEHL DEIC DEIF DEIJ DEIL DEJA DEJE DEJG DEKF 
+    ##   34   33   34   40   34   34   34   34   34   34   34   34   34   34   35   34 
+    ## DEKG DELM DEM5 DEMN DEMP DEMX DEMZ DENA DENB DENH DENJ DENL DENM DEPK DETF DETG 
+    ##   34   34   34   34   34   34   34   34   34   33   29   34   33   34   34   34 
+    ## DETI DETJ DETK DETM DETT DETV DETW DEVA DEVB DEVC DEVD DEWE DEWF DEWM DEWN DFBA 
+    ##   41   38   34   33   44   32   34   22   34   34   34   34   34   34   34   34 
+    ## DFBE DFBX DFCJ DFFZ DFHE DFHV DFIB DFII  MH3  MHD  MIM  MLC 
+    ##   34   34   34   35   34   34   34   34   34   34   34   34
+
+``` r
+# Table of counts of participants for pre-challenge
+table(df_imputed$participantid[df_imputed$visitid == 72])
+```
+
+    ## 
+    ## DECR DEGB DEGG DEGM DEGT DEGV DEHK DEHL DEIC DEIF DEIJ DEIL DEJA DEJE DEJG DEKF 
+    ##   34   35   34   28   34   34   34   34   34   34   34   34   34   34   33   34 
+    ## DEKG DELM DEM5 DEMN DEMP DEMX DEMZ DENA DENB DENH DENJ DENL DENM DEPK DETF DETG 
+    ##   34   34   34   34   34   34   34   34   34   35   39   34   35   34   34   34 
+    ## DETI DETJ DETK DETM DETT DETV DETW DEVA DEVB DEVC DEVD DEWE DEWF DEWM DEWN DFBA 
+    ##   27   30   34   35   24   36   34   46   34   34   34   34   34   34   34   34 
+    ## DFBE DFBX DFCJ DFFZ DFHE DFHV DFIB DFII  MH3  MHD  MIM  MLC 
+    ##   34   34   34   33   34   34   34   34   34   34   34   34

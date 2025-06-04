@@ -91,6 +91,14 @@ df_complete_all <- bind_rows(df_complete_wk56, df_complete_wk72) %>%
   )
 ```
 
+```{r check, options, eval=FALSE}
+table(df_filtered$participantid[df_filtered$visitid ==56])
+table(df_filtered$participantid[df_filtered$visitid ==72])
+
+table(df_complete_wk56$participantid)
+table(df_complete_wk72$participantid)
+```
+
 # Using mice for looking at missing data pattern
 ```{r missingpattern, options}
 md.pattern(df_complete_all)
@@ -101,8 +109,8 @@ aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVa
 ```{r impute, options, eval=F}
 # Use predictive mean matching
 temp <- mice(df_complete_all %>%
-              select(-data_acquisitiondate, -data_run_notebookno), 
-             # dropping unnecessary columns 
+              select(SAS_AUC_22KT, participantid, analyte, visitid, well), 
+             # keeping a few relevant variables 
             method = "pmm",
             m = 5,
             seed = 603)
@@ -117,6 +125,13 @@ temp <- readRDS("temp.rds")
 # Extract imputed dataset (1st of 5 completed sets)
 df_imputed <- complete(temp, 1)
 
+# Summary of the imputed dataframe
 summary(df_imputed)
+
+# Table of counts of participants for peak-immunity
+table(df_imputed$participantid[df_imputed$visitid == 56])
+
+# Table of counts of participants for pre-challenge
+table(df_imputed$participantid[df_imputed$visitid == 72])
 ```
 
