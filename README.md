@@ -12,4 +12,4 @@ Contains the RMarkdown and Markdown files for exploring the data. We explored th
 
 ## Missing Value Imputation
 
-Contains the RMarkdown and Markdown files for imputing missing data. We utilized the MICE package to do the imputation.
+Contains the RMarkdown and Markdown files for imputing missing data and performing dimension reduction methods. We utilized the MICE package to do the imputation. For the dimension reduction methods, we utilize PCA and UMAP.

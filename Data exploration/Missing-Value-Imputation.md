@@ -11,8 +11,9 @@ Swarna Chowdhury
 #
 # Program: Missing Value Imputation.rmd
 # 
-# Description: Impute the missing data for peak immunity and pre-challenge time points 
-#              
+# Description: Impute the missing data for peak immunity and pre-challenge time points, and do preliminary PCA and UMAP # analysis. 
+#     
+# Modified 20250604: added PCA and UMAP
 #              
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
@@ -24,13 +25,18 @@ library(tidyverse)
 library(knitr)
 library(mice)
 library(VIM)
+library(ggplot2)
+library(umap)
 ```
 
 # Introduction
 
 Reading in the NHP 13-19 data and impute the missing data for peak
 immunity and pre-challenge time points using the MICE package
-(predictive mean matching).
+(predictive mean matching). Also, we project the 34 immunogenicity
+measurements into 2 (latent) dimensions for visualization using two
+different dimension reduction methods: principal component analysis
+(PCA), and uniform manifold approximation and projection (UMAP).
 
 # Load the data
 
@@ -181,3 +187,92 @@ summary(df_imputed)
     ##                    
     ##                    
     ## 
+
+# Principal Component Analysis (PCA)
+
+``` r
+# Update older data
+df_complete_all$SAS_AUC_22KT <- df_imputed$SAS_AUC_22KT
+
+# Peak immunity: Week 56
+df_wide_56 <- df_complete_all %>%
+  filter(visitid == 56) %>%
+  pivot_wider(
+    id_cols = participantid,
+    names_from = analyte,
+    values_from = SAS_AUC_22KT
+  )
+
+# Pre-challenge: Week 72
+df_wide_72 <- df_complete_all %>%
+  filter(visitid == 72) %>%
+  pivot_wider(
+    id_cols = participantid,
+    names_from = analyte,
+    values_from = SAS_AUC_22KT
+  )
+
+# PCA for Week 56
+pca_56 <- prcomp(df_wide_56 %>% select(-participantid), scale. = TRUE)
+
+# PCA for Week 72
+pca_72 <- prcomp(df_wide_72 %>% select(-participantid), scale. = TRUE)
+
+# PCA plot for Week 56
+pca_56_df <- data.frame(participantid = df_wide_56$participantid,
+                        PC1 = pca_56$x[,1],
+                        PC2 = pca_56$x[,2])
+
+ggplot(pca_56_df, aes(x = PC1, y = PC2)) +
+  geom_point() +
+  labs(title = "PCA: Week 56 (Peak Immunity)")
+```
+
+<img src="Missing-Value-Imputation_files/figure-gfm/pca, options-1.png"  style="display: block; margin: auto;" />
+
+``` r
+# PCA plot for Week 72
+pca_72_df <- data.frame(participantid = df_wide_72$participantid,
+                        PC1 = pca_72$x[,1],
+                        PC2 = pca_72$x[,2])
+
+ggplot(pca_72_df, aes(x = PC1, y = PC2)) +
+  geom_point() +
+  labs(title = "PCA: Week 72 (Pre-challenge)")
+```
+
+<img src="Missing-Value-Imputation_files/figure-gfm/pca, options-2.png"  style="display: block; margin: auto;" />
+
+# Uniform Manifold Approximation and Projection (UMAP)
+
+``` r
+# UMAP for Week 56
+umap_56 <- umap(df_wide_56 %>% select(-participantid) %>% scale())
+
+# UMAP for Week 72
+umap_72 <- umap(df_wide_72 %>% select(-participantid) %>% scale())
+
+# UMAP plot for Week 56
+umap_56_df <- data.frame(participantid = df_wide_56$participantid,
+                         UMAP1 = umap_56$layout[,1],
+                         UMAP2 = umap_56$layout[,2])
+
+ggplot(umap_56_df, aes(x = UMAP1, y = UMAP2)) +
+  geom_point() +
+  labs(title = "UMAP: Week 56 (Peak Immunity)")
+```
+
+<img src="Missing-Value-Imputation_files/figure-gfm/unnamed-chunk-1-1.png"  style="display: block; margin: auto;" />
+
+``` r
+# UMAP plot for Week 72
+umap_72_df <- data.frame(participantid = df_wide_72$participantid,
+                         UMAP1 = umap_72$layout[,1],
+                         UMAP2 = umap_72$layout[,2])
+
+ggplot(umap_72_df, aes(x = UMAP1, y = UMAP2)) +
+  geom_point() +
+  labs(title = "UMAP: Week 72 (Pre-challenge)")
+```
+
+<img src="Missing-Value-Imputation_files/figure-gfm/unnamed-chunk-1-2.png"  style="display: block; margin: auto;" />
