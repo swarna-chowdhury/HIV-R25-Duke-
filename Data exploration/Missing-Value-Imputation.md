@@ -156,37 +156,49 @@ temp <- mice(df_complete_all %>%
             method = "pmm",
             m = 5,
             seed = 603)
-```
 
-    ## 
-    ##  iter imp variable
-    ##   1   1  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   1   2  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   1   3  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   1   4  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   1   5  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   2   1  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   2   2  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   2   3  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   2   4  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   2   5  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   3   1  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   3   2  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   3   3  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   3   4  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   3   5  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   4   1  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   4   2  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   4   3  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   4   4  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   4   5  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   5   1  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   5   2  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   5   3  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   5   4  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
-    ##   5   5  well  fibackground  cv  visitid  FI_Bkgd_Neg_c  Positivity_cutoff  SAS_AUC_22KT
+saveRDS(temp, "temp.rds")
+```
 
 ``` r
+# Load the RDS data
+temp <- readRDS("temp.rds")
+
 # Extract imputed dataset (1st of 5 completed sets)
 df_imputed <- complete(temp, 1)
+
+summary(df_imputed)
 ```
+
+    ##  participantid                      analyte     data_run_isotype  
+    ##  DECR   :  68   1012_11.TC21D11gp120.avi: 120   Length:4080       
+    ##  DEGB   :  68   1012_gp140C.avi/293F    : 120   Class :character  
+    ##  DEGG   :  68   1086C gp140C_avi        : 120   Mode  :character  
+    ##  DEGM   :  68   1086C_D7gp120.avi/293F  : 120                     
+    ##  DEGT   :  68   1394C9_G1.D11gp120.avi  : 120                     
+    ##  DEGV   :  68   1394C9_gp140C.avi/293F  : 120                     
+    ##  (Other):3672   (Other)                 :3360                     
+    ##       well     description         fibackground      fibackgroundnegative
+    ##  E1,F1  :646   Length:4080        Min.   :   24.25   Min.   :-3362.2     
+    ##  A7,B7  :597   Class :character   1st Qu.: 1107.00   1st Qu.:  920.8     
+    ##  G1,H1  :596   Mode  :character   Median : 6302.25   Median : 6155.2     
+    ##  C1,D1  :501                      Mean   :10891.80   Mean   :10809.6     
+    ##  E7,F7  :500                      3rd Qu.:21981.88   3rd Qu.:23046.0     
+    ##  A1,B1  :499                      Max.   :32692.50   Max.   :32669.2     
+    ##  (Other):741                                         NA's   :203         
+    ##        cv           visitid      dilution   FI_Bkgd_Neg_c    
+    ##  Min.   :0.000000   56:2081   Min.   :80    Min.   :    1.0  
+    ##  1st Qu.:0.004773   72:1999   1st Qu.:80    1st Qu.:  938.7  
+    ##  Median :0.011436             Median :80    Median : 6155.1  
+    ##  Mean   :0.016435             Mean   :80    Mean   : 9514.2  
+    ##  3rd Qu.:0.023561             3rd Qu.:80    3rd Qu.:22000.0  
+    ##  Max.   :0.141036             Max.   :80    Max.   :22000.0  
+    ##                               NA's   :203                    
+    ##    FI_Bkgd_c        Positivity_cutoff positivity_1        SAS_AUC_22KT     
+    ##  Min.   :   24.25   Min.   : 100.0    Length:4080        Min.   :    3.49  
+    ##  1st Qu.: 1086.75   1st Qu.: 129.2    Class :character   1st Qu.:  562.61  
+    ##  Median : 6254.00   Median : 252.0    Mode  :character   Median : 3732.02  
+    ##  Mean   : 9626.87   Mean   : 405.7                       Mean   : 8569.12  
+    ##  3rd Qu.:22000.00   3rd Qu.: 457.2                       3rd Qu.:13732.34  
+    ##  Max.   :22000.00   Max.   :2807.8                       Max.   :58850.04  
+    ##  NA's   :203

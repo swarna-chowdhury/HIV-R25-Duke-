@@ -98,7 +98,7 @@ aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVa
 ```
 
 # Implementing Mice to impute the missing data
-```{r impute, options}
+```{r impute, options, eval=F}
 # Use predictive mean matching
 temp <- mice(df_complete_all %>%
               select(-data_acquisitiondate, -data_run_notebookno), 
@@ -107,7 +107,16 @@ temp <- mice(df_complete_all %>%
             m = 5,
             seed = 603)
 
+saveRDS(temp, "temp.rds")
+```
+
+```{r imputed_results}
+# Load the RDS data
+temp <- readRDS("temp.rds")
+
 # Extract imputed dataset (1st of 5 completed sets)
 df_imputed <- complete(temp, 1)
+
+summary(df_imputed)
 ```
 
