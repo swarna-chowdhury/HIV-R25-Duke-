@@ -276,3 +276,60 @@ ggplot(umap_72_df, aes(x = UMAP1, y = UMAP2)) +
 ```
 
 <img src="Missing-Value-Imputation_files/figure-gfm/unnamed-chunk-1-2.png"  style="display: block; margin: auto;" />
+\# K-means clustering for peak-immunity
+
+``` r
+set.seed(123)
+kmeans_pca <- kmeans(pca_56_df[, c("PC1", "PC2")], centers = 3)
+pca_56_df$cluster <- as.factor(kmeans_pca$cluster)
+
+kmeans_umap <- kmeans(umap_56_df[, c("UMAP1", "UMAP2")], centers = 3)
+umap_56_df$cluster <- as.factor(kmeans_umap$cluster)
+
+# PCA cluster plot
+ggplot(pca_56_df, aes(x = PC1, y = PC2, color = cluster)) +
+  geom_point(size = 2) +
+  labs(title = "PCA with K-means Clusters (k=2) for week 56 (Peak Immunity)") +
+  theme_minimal()
+```
+
+<img src="Missing-Value-Imputation_files/figure-gfm/unnamed-chunk-2-1.png"  style="display: block; margin: auto;" />
+
+``` r
+# UMAP cluster plot
+ggplot(umap_56_df, aes(x = UMAP1, y = UMAP2, color = cluster)) +
+  geom_point(size = 2) +
+  labs(title = "UMAP with K-means Clusters (k=2) for week 56 (Peak Immunity)") +
+  theme_minimal()
+```
+
+<img src="Missing-Value-Imputation_files/figure-gfm/unnamed-chunk-2-2.png"  style="display: block; margin: auto;" />
+
+# K-means clustering for pre-challenge
+
+``` r
+set.seed(123)
+kmeans_pca <- kmeans(pca_72_df[, c("PC1", "PC2")], centers = 3)
+pca_72_df$cluster <- as.factor(kmeans_pca$cluster)
+
+kmeans_umap <- kmeans(umap_72_df[, c("UMAP1", "UMAP2")], centers = 3)
+umap_72_df$cluster <- as.factor(kmeans_umap$cluster)
+
+# PCA cluster plot
+ggplot(pca_72_df, aes(x = PC1, y = PC2, color = cluster)) +
+  geom_point(size = 2) +
+  labs(title = "PCA with K-means Clusters (k=2) for week 72 (Pre-challenge)") +
+  theme_minimal()
+```
+
+<img src="Missing-Value-Imputation_files/figure-gfm/unnamed-chunk-3-1.png"  style="display: block; margin: auto;" />
+
+``` r
+# UMAP cluster plot
+ggplot(umap_72_df, aes(x = UMAP1, y = UMAP2, color = cluster)) +
+  geom_point(size = 2) +
+  labs(title = "UMAP with K-means Clusters (k=2) for week 72 (Pre-challenge)") +
+  theme_minimal()
+```
+
+<img src="Missing-Value-Imputation_files/figure-gfm/unnamed-chunk-3-2.png"  style="display: block; margin: auto;" />
