@@ -41,7 +41,7 @@ different dimension reduction methods: principal component analysis
 # Load the data
 
 ``` r
-pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/"
+pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
 
 #--- --- --- --- --- ---
 # Name of files
@@ -166,8 +166,18 @@ saveRDS(temp, "temp.rds")
 # Load the RDS data
 temp <- readRDS("temp.rds")
 
+# An indicator of imputation (0 = observed, 1 = imputed)
+imputed <- rep(0, nrow(df_complete_all))
+
+# Identify the row indices imputed for SAS_AUC_22KT
+imputed_rows <- as.numeric(rownames(temp$imp$SAS_AUC_22KT))  # returns row indices in original data
+
+# Mark those rows as imputed
+imputed[imputed_rows] <- 1
+
 # Extract imputed dataset (1st of 5 completed sets)
 df_imputed <- complete(temp, 1)
+df_imputed$imputed <- imputed
 
 # Summary of the imputed dataframe
 summary(df_imputed)
@@ -180,19 +190,24 @@ summary(df_imputed)
     ##  Mean   : 8878.76                                         Mean   :64  
     ##  3rd Qu.:14606.88                                         3rd Qu.:72  
     ##  Max.   :58850.04                                         Max.   :72  
-    ##      well          
-    ##  Length:4080       
-    ##  Class :character  
-    ##  Mode  :character  
-    ##                    
-    ##                    
-    ## 
+    ##      well              imputed       
+    ##  Length:4080        Min.   :0.00000  
+    ##  Class :character   1st Qu.:0.00000  
+    ##  Mode  :character   Median :0.00000  
+    ##                     Mean   :0.04975  
+    ##                     3rd Qu.:0.00000  
+    ##                     Max.   :1.00000
 
 # Principal Component Analysis (PCA)
 
 ``` r
 # Update older data
 df_complete_all$SAS_AUC_22KT <- df_imputed$SAS_AUC_22KT
+df_complete_all$imputed <- df_imputed$imputed
+
+# Add log10-transformed AUC to df_complete_all
+df_complete_all <- df_complete_all %>%
+  mutate(log_AUC = log10(SAS_AUC_22KT))
 
 # Peak immunity: Week 56
 df_wide_56 <- df_complete_all %>%
@@ -200,7 +215,7 @@ df_wide_56 <- df_complete_all %>%
   pivot_wider(
     id_cols = participantid,
     names_from = analyte,
-    values_from = SAS_AUC_22KT
+    values_from = log_AUC
   )
 
 # Pre-challenge: Week 72
@@ -209,7 +224,7 @@ df_wide_72 <- df_complete_all %>%
   pivot_wider(
     id_cols = participantid,
     names_from = analyte,
-    values_from = SAS_AUC_22KT
+    values_from = log_AUC
   )
 
 # PCA for Week 56
@@ -280,10 +295,10 @@ ggplot(umap_72_df, aes(x = UMAP1, y = UMAP2)) +
 
 ``` r
 set.seed(123)
-kmeans_pca <- kmeans(pca_56_df[, c("PC1", "PC2")], centers = 3)
+kmeans_pca <- kmeans(pca_56_df[, c("PC1", "PC2")], centers = 2)
 pca_56_df$cluster <- as.factor(kmeans_pca$cluster)
 
-kmeans_umap <- kmeans(umap_56_df[, c("UMAP1", "UMAP2")], centers = 3)
+kmeans_umap <- kmeans(umap_56_df[, c("UMAP1", "UMAP2")], centers = 2)
 umap_56_df$cluster <- as.factor(kmeans_umap$cluster)
 
 # PCA cluster plot
@@ -309,10 +324,10 @@ ggplot(umap_56_df, aes(x = UMAP1, y = UMAP2, color = cluster)) +
 
 ``` r
 set.seed(123)
-kmeans_pca <- kmeans(pca_72_df[, c("PC1", "PC2")], centers = 3)
+kmeans_pca <- kmeans(pca_72_df[, c("PC1", "PC2")], centers = 2)
 pca_72_df$cluster <- as.factor(kmeans_pca$cluster)
 
-kmeans_umap <- kmeans(umap_72_df[, c("UMAP1", "UMAP2")], centers = 3)
+kmeans_umap <- kmeans(umap_72_df[, c("UMAP1", "UMAP2")], centers = 2)
 umap_72_df$cluster <- as.factor(kmeans_umap$cluster)
 
 # PCA cluster plot

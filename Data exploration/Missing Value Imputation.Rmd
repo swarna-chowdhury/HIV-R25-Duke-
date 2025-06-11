@@ -41,7 +41,7 @@ Reading in the NHP 13-19 data and impute the missing data for peak immunity and 
 
 # Load the data
 ```{r readdata, options}
-pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/"
+pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
 
 #--- --- --- --- --- ---
 # Name of files
@@ -123,8 +123,18 @@ saveRDS(temp, "temp.rds")
 # Load the RDS data
 temp <- readRDS("temp.rds")
 
+# An indicator of imputation (0 = observed, 1 = imputed)
+imputed <- rep(0, nrow(df_complete_all))
+
+# Identify the row indices imputed for SAS_AUC_22KT
+imputed_rows <- as.numeric(rownames(temp$imp$SAS_AUC_22KT))  # returns row indices in original data
+
+# Mark those rows as imputed
+imputed[imputed_rows] <- 1
+
 # Extract imputed dataset (1st of 5 completed sets)
 df_imputed <- complete(temp, 1)
+df_imputed$imputed <- imputed
 
 # Summary of the imputed dataframe
 summary(df_imputed)
@@ -134,6 +144,11 @@ summary(df_imputed)
 ```{r pca, options}
 # Update older data
 df_complete_all$SAS_AUC_22KT <- df_imputed$SAS_AUC_22KT
+df_complete_all$imputed <- df_imputed$imputed
+
+# Add log10-transformed AUC to df_complete_all
+df_complete_all <- df_complete_all %>%
+  mutate(log_AUC = log10(SAS_AUC_22KT))
 
 # Peak immunity: Week 56
 df_wide_56 <- df_complete_all %>%
@@ -141,7 +156,7 @@ df_wide_56 <- df_complete_all %>%
   pivot_wider(
     id_cols = participantid,
     names_from = analyte,
-    values_from = SAS_AUC_22KT
+    values_from = log_AUC
   )
 
 # Pre-challenge: Week 72
@@ -150,7 +165,7 @@ df_wide_72 <- df_complete_all %>%
   pivot_wider(
     id_cols = participantid,
     names_from = analyte,
-    values_from = SAS_AUC_22KT
+    values_from = log_AUC
   )
 
 # PCA for Week 56
@@ -207,10 +222,10 @@ ggplot(umap_72_df, aes(x = UMAP1, y = UMAP2)) +
 # K-means clustering for peak-immunity
 ```{r}
 set.seed(123)
-kmeans_pca <- kmeans(pca_56_df[, c("PC1", "PC2")], centers = 3)
+kmeans_pca <- kmeans(pca_56_df[, c("PC1", "PC2")], centers = 2)
 pca_56_df$cluster <- as.factor(kmeans_pca$cluster)
 
-kmeans_umap <- kmeans(umap_56_df[, c("UMAP1", "UMAP2")], centers = 3)
+kmeans_umap <- kmeans(umap_56_df[, c("UMAP1", "UMAP2")], centers = 2)
 umap_56_df$cluster <- as.factor(kmeans_umap$cluster)
 
 # PCA cluster plot
@@ -229,10 +244,10 @@ ggplot(umap_56_df, aes(x = UMAP1, y = UMAP2, color = cluster)) +
 # K-means clustering for pre-challenge
 ```{r}
 set.seed(123)
-kmeans_pca <- kmeans(pca_72_df[, c("PC1", "PC2")], centers = 3)
+kmeans_pca <- kmeans(pca_72_df[, c("PC1", "PC2")], centers = 2)
 pca_72_df$cluster <- as.factor(kmeans_pca$cluster)
 
-kmeans_umap <- kmeans(umap_72_df[, c("UMAP1", "UMAP2")], centers = 3)
+kmeans_umap <- kmeans(umap_72_df[, c("UMAP1", "UMAP2")], centers = 2)
 umap_72_df$cluster <- as.factor(kmeans_umap$cluster)
 
 # PCA cluster plot
