@@ -36,7 +36,8 @@ immunity and pre-challenge time points using the MICE package
 (predictive mean matching). Also, we project the 34 immunogenicity
 measurements into 2 (latent) dimensions for visualization using two
 different dimension reduction methods: principal component analysis
-(PCA), and uniform manifold approximation and projection (UMAP).
+(PCA), and uniform manifold approximation and projection (UMAP). Lastly,
+performed K-means clustering for both PCA and UMAP.
 
 # Load the data
 
