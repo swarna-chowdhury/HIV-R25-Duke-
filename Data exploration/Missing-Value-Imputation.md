@@ -14,6 +14,7 @@ Swarna Chowdhury
 # Description: Impute the missing data for peak immunity and pre-challenge time points, and do preliminary PCA and UMAP # analysis. 
 #     
 # Modified 20250604: added PCA and UMAP
+# Modified 20250610: added imputed column, log10 transformed AUC 
 #              
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
