@@ -1,5 +1,5 @@
 ---
-title: "Missing Value Imputation"
+title: "Data Preparation and Imputation"
 author: "Swarna Chowdhury"
 output: github_document
 ---  
@@ -15,12 +15,13 @@ knitr::opts_chunk$set(echo=T, fig.align = "center", fig.pos = "H", out.extra = '
 #
 # Author: Swarna Chowdhury
 #
-# Program: Missing Value Imputation.rmd
+# Program: data_preparation_imputation.Rmd
 # 
-# Description: Impute the missing data for peak immunity and pre-challenge time points, and do preliminary PCA and UMAP analysis. 
+# Description: Data preparation by creating fold rise and fold decline variables, and imputing the missing data for peak immunity and pre-challenge time points, and preliminary PCA and UMAP analysis. 
 #     
 # Modified 20250604: added PCA and UMAP
-# Modified 20250610: added imputed column, log10 transformed AUC 
+# Modified 20250610: added imputed column, log10 transformed AUC
+# Modified 20250613: added fold change variables
 #              
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
@@ -38,9 +39,9 @@ library(umap)
 
 # Introduction
 
-Reading in the NHP 13-19 data and impute the missing data for peak immunity and pre-challenge time points using the MICE package (predictive mean matching). Also, we project the 34 immunogenicity measurements into 2 (latent) dimensions for visualization using two different dimension reduction methods: principal component analysis (PCA), and uniform manifold approximation and projection (UMAP). Lastly, performed K-means clustering for both PCA and UMAP.
+Reading in the NHP 13-19 data, creating fold rise and fold decline variables, and impute the missing data for peak immunity and pre-challenge time points using the MICE package (predictive mean matching). Also, we project the 34 immunogenicity measurements into 2 (latent) dimensions for visualization using two different dimension reduction methods: principal component analysis (PCA), and uniform manifold approximation and projection (UMAP). Lastly, performed K-means clustering for both PCA and UMAP.
 
-# Load the data
+# Prepare the data
 ```{r readdata, options}
 pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
 
@@ -76,7 +77,12 @@ The data only includes observed rows (i.e., combinations that were measured). Th
 ```{r filterdata, options}
 # Filter by dilution 80 and visits of interest
 df_filtered <- df_bama_nosham %>%
-  filter(dilution == 80, visitid %in% c(56, 72))
+  filter(dilution == 80, visitid %in% c(3, 56, 72))
+
+df_complete_wk3 <- df_filtered %>%
+  filter(visitid == 3) %>%
+  complete(participantid, analyte) %>%
+  mutate(visitid = 3) # keeping for computing fold change
 
 df_complete_wk56 <- df_filtered %>%
   filter(visitid == 56) %>%
@@ -88,8 +94,63 @@ df_complete_wk72 <- df_filtered %>%
   complete(participantid, analyte) %>%
   mutate(visitid = 72)
 
-df_complete_all <- bind_rows(df_complete_wk56, df_complete_wk72)
+df_complete_all <- bind_rows(df_complete_wk3, df_complete_wk56, df_complete_wk72)
 ```
+
+We'll now calculate the fold change variable:
+
+- Fold rise: calculated as fibackgroundnegative at week 56 (peak) divided by fibackgroundnegative at week 3 (baseline).
+- Fold decline: calculated as fibackgroundnegative at week 56 (peak) divided by fibackgroundnegative at week 72 (pre-challenge).
+
+```{r foldchange, options}
+# Reshape to wide and calculate fold changes
+df_foldchange <- df_complete_all %>%
+  select(participantid, analyte, visitid, fibackgroundnegative) %>%
+  pivot_wider(
+    names_from = visitid,
+    values_from = fibackgroundnegative,
+    names_prefix = "wk_"
+  ) %>%
+  mutate(
+    fold_rise = wk_56 / wk_3,
+    fold_decline = wk_56 / wk_72
+  ) %>%
+  select(participantid, analyte, fold_rise, fold_decline)
+
+# Merge into long-format data
+df_complete_all <- df_complete_all  %>%
+  filter(visitid %in% c(56, 72)) %>% # Removing week 3 
+  left_join(df_foldchange, by = c("participantid", "analyte")) %>%
+  mutate(
+    fold_change = case_when(
+      visitid == 56 ~ fold_rise,
+      visitid == 72 ~ fold_decline
+    ),
+    fold_type = case_when(
+      visitid == 56 ~ "rise",
+      visitid == 72 ~ "decline"
+    )
+  ) %>%
+  select(-fold_rise, -fold_decline)  # remove intermediate columns
+```
+
+There are some Infs in the fold_change variable because of the denominator fibackgroundnegative value being 0. We will replace them with NAs.  
+```{r foldchange_explore, options}
+# Summary
+summary(df_complete_all$fold_change)
+
+# Count of inf
+table(df_complete_all$fold_change == Inf)
+
+# Replace Inf with NAs
+df_complete_all <- df_complete_all %>%
+  mutate(
+    fold_change = ifelse(is.infinite(fold_change), NA, fold_change)
+  )
+summary(df_complete_all$fold_change)
+```
+
+We may need log-transformation on fold change.
 
 ```{r check, options, eval=FALSE, include=F}
 table(df_filtered$participantid[df_filtered$visitid ==56])
@@ -111,7 +172,7 @@ aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVa
 ```{r impute, options, eval=F}
 # Use predictive mean matching
 temp <- mice(df_complete_all %>%
-              select(SAS_AUC_22KT, participantid, analyte, visitid, well), 
+              select(SAS_AUC_22KT, fold_change, participantid, analyte, visitid), 
              # keeping a few relevant variables 
             method = "pmm",
             m = 5,
@@ -124,18 +185,24 @@ saveRDS(temp, "temp.rds")
 # Load the RDS data
 temp <- readRDS("temp.rds")
 
-# An indicator of imputation (0 = observed, 1 = imputed)
-imputed <- rep(0, nrow(df_complete_all))
+# Create two indicators for imputation
+imputed_auc <- rep(0, nrow(df_complete_all))
+imputed_fold <- rep(0, nrow(df_complete_all))
 
-# Identify the row indices imputed for SAS_AUC_22KT
-imputed_rows <- as.numeric(rownames(temp$imp$SAS_AUC_22KT))  # returns row indices in original data
+# Identify row indices that were imputed for each variable
+imputed_auc_rows <- as.numeric(rownames(temp$imp$SAS_AUC_22KT))
+imputed_fold_rows <- as.numeric(rownames(temp$imp$fold_change))
 
-# Mark those rows as imputed
-imputed[imputed_rows] <- 1
+# Assign flags
+imputed_auc[imputed_auc_rows] <- 1
+imputed_fold[imputed_fold_rows] <- 1
 
-# Extract imputed dataset (1st of 5 completed sets)
+# Extract imputed dataset (1st completed set)
 df_imputed <- complete(temp, 1)
-df_imputed$imputed <- imputed
+
+# Add imputation flags
+df_imputed$imputed_auc <- imputed_auc
+df_imputed$imputed_fold <- imputed_fold
 
 # Summary of the imputed dataframe
 summary(df_imputed)
@@ -145,7 +212,11 @@ summary(df_imputed)
 ```{r pca, options}
 # Update older data
 df_complete_all$SAS_AUC_22KT <- df_imputed$SAS_AUC_22KT
-df_complete_all$imputed <- df_imputed$imputed
+df_complete_all$fold_change   <- df_imputed$fold_change
+df_complete_all$imputed_auc   <- df_imputed$imputed_auc
+df_complete_all$imputed_fold  <- df_imputed$imputed_fold
+
+# save as rds data
 saveRDS(df_complete_all, "df_imputed.rds")
 
 # Add log10-transformed AUC to df_complete_all
