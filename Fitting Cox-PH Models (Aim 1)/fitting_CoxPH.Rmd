@@ -34,6 +34,9 @@ library(mice)
 library(VIM)
 library(ggplot2)
 library(umap)
+library(survival)
+library(dplyr)
+library(purrr)
 ```
 
 # Introduction
@@ -54,6 +57,116 @@ For each of the 34 IgG biomarkers, we will fit four separate Cox proportional ha
 Proportional hazards assumptions will be checked using Schoenfeld residuals.
 
 To control for multiple testing, we will apply a False Discovery Rate (FDR) adjustment using the Benjamini-Hochberg procedure separately for the two timepoints, with a significance threshold set at FDR-adjusted p < 0.2.
+
+```{r readdata, options}
+pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
+
+#--- --- --- --- --- ---
+# Name of files
+#--- --- --- --- --- ---
+
+file_nhp <-"13-19_NHP.xlsx"
+file_bama <-"Tomaras_Lab_BAMA_IgG_NHP_13_19_analysis_data_v1.xlsx"
+
+df_nhp <- read_excel(file.path(pathtofile,
+                               file_nhp)) %>% 
+  mutate(infected=ifelse(Uninfected==1, 0, 1))
+
+df_bama <- read_excel(file.path(pathtofile,
+                               file_bama))
+```
+
+```{r}
+df_imputed <- readRDS("~/swarna-chowdhury-hiv-r25-2025/Data exploration/df_imputed.rds")
+str(df_imputed)
+str(df_nhp)
+```
+
+```{r}
+# Merge timeToInfection2 and infected info into df_imputed
+df_merged <- df_imputed %>%
+  left_join(df_nhp %>% select(animal_ID, timeToInfection2, infected),
+            by = c("participantid" = "animal_ID"))
+
+# Make sure log10 transformation is done
+df_merged <- df_merged %>%
+  mutate(log10_auc = log10(SAS_AUC_22KT))
+
+# Define exposures with filters
+exposures <- list(
+  list(name = "log10_auc", visit = 56, label = "log10_auc_wk56"),
+  list(name = "log10_auc", visit = 72, label = "log10_auc_wk72"),
+  list(name = "fold_change", visit = 56, fold_type = "rise", label = "fold_rise"),
+  list(name = "fold_change", visit = 72, fold_type = "decline", label = "fold_decline")
+)
+
+# List of 34 biomarkers
+biomarkers <- unique(df_merged$analyte)
+
+# Function to run Cox PH model
+run_cox_model <- function(df, biomarker, exposure, visit_filter, fold_type_filter = NULL, label) {
+  df_sub <- df %>%
+    filter(analyte == biomarker, visitid == visit_filter)
+
+  if (!is.null(fold_type_filter)) {
+    df_sub <- df_sub %>% filter(fold_type == fold_type_filter)
+  }
+
+  # Build formula and fit
+  model_formula <- as.formula(paste("Surv(timeToInfection2, infected) ~", exposure))
+  cox_fit <- coxph(model_formula, data = df_sub)
+  cox_summary <- summary(cox_fit)
+  ph_test <- cox.zph(cox_fit)
+
+  tibble(
+    biomarker = biomarker,
+    exposure = label,
+    HR = cox_summary$conf.int[1, "exp(coef)"],
+    CI_lower = cox_summary$conf.int[1, "lower .95"],
+    CI_upper = cox_summary$conf.int[1, "upper .95"],
+    p_value = cox_summary$coefficients[1, "Pr(>|z|)"],
+    ph_p_value = ph_test$table[1, "p"]
+  )
+}
+
+
+# Run models for all exposures and biomarkers
+results <- map_dfr(
+  exposures,
+  function(exp_def) {
+    map_dfr(
+      biomarkers,
+      ~ run_cox_model(df_merged, .x,
+                      exposure = exp_def$name,
+                      visit_filter = exp_def$visit,
+                      fold_type_filter = exp_def$fold_type %||% NULL,
+                      label = exp_def$label)
+    )
+  }
+)
+
+# Adjust for multiple testing (FDR) within each exposure
+results <- results %>%
+  group_by(exposure) %>%
+  mutate(p_adj = p.adjust(p_value, method = "BH"),
+         significant = p_adj < 0.2) %>%
+  ungroup()
+
+
+# Split results by exposure
+results_split <- split(results, results$exposure)
+
+# Create nicely formatted tables using kable
+for (exp_label in names(results_split)) {
+  cat("\n\n### Results for Exposure:", exp_label, "\n\n")
+  print(
+    kable(results_split[[exp_label]] %>%
+            select(biomarker, HR, CI_lower, CI_upper, p_value, p_adj, significant),
+          digits = 3,
+          caption = paste("Cox PH Results for", exp_label))
+  )
+}
+```
 
 
 
