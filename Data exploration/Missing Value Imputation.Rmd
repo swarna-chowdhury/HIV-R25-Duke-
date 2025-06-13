@@ -146,6 +146,7 @@ summary(df_imputed)
 # Update older data
 df_complete_all$SAS_AUC_22KT <- df_imputed$SAS_AUC_22KT
 df_complete_all$imputed <- df_imputed$imputed
+saveRDS(df_complete_all, "df_imputed.rds")
 
 # Add log10-transformed AUC to df_complete_all
 df_complete_all <- df_complete_all %>%
