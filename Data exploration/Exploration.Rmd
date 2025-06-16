@@ -36,7 +36,7 @@ Reading in the NHP 13-19 data and exploring the data and any missingness.
 
 # Load the data
 ```{r readdata, options}
-pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/Data/Original/"
+pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
 
 #--- --- --- --- --- ---
 # Name of files
