@@ -51,12 +51,12 @@ For each of the 34 IgG biomarkers, we will fit four separate Cox proportional ha
 
 1.	Log10-transformed SAS_AUC_22KT at week 56 (peak immunity). 
 2.	Log10-transformed SAS_AUC_22KT at week 72 (pre-challenge). 
-3.	Fold rise: calculated as fibackgroundnegative at week 56 divided by fibackgroundnegative at baseline.
-4.	Fold decline: calculated as fibackgroundnegative at week 56 divided by fibackgroundnegative at week 72.
- 
+3.	Log10-transformed Fold rise: calculated as log10(FI_bkgd_new) at week 56 - log10(FI_bkgd_new) at baseline.
+4.	Log10-transformed Fold decline: calculated as log10(FI_bkgd_new) at week 56 - log10(FI_bkgd_new) at week 72.
+
 Proportional hazards assumptions will be checked using Schoenfeld residuals.
 
-To control for multiple testing, we will apply a False Discovery Rate (FDR) adjustment using the Benjamini-Hochberg procedure separately for the two timepoints, with a significance threshold set at FDR-adjusted p < 0.2.
+To control for multiple testing, we will apply a False Discovery Rate (FDR) adjustment using the Benjamini-Hochberg procedure separately for each biomarker across the four exposure types, with a significance threshold set at FDR-adjusted p < 0.2.
 
 ```{r readdata, options}
 pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
@@ -88,16 +88,12 @@ df_merged <- df_imputed %>%
   left_join(df_nhp %>% select(animal_ID, timeToInfection2, infected),
             by = c("participantid" = "animal_ID"))
 
-# Make sure log10 transformation is done
-df_merged <- df_merged %>%
-  mutate(log10_auc = log10(SAS_AUC_22KT))
-
 # Define exposures with filters
 exposures <- list(
-  list(name = "log10_auc", visit = 56, label = "log10_auc_wk56"),
-  list(name = "log10_auc", visit = 72, label = "log10_auc_wk72"),
-  list(name = "fold_change", visit = 56, fold_type = "rise", label = "fold_rise"),
-  list(name = "fold_change", visit = 72, fold_type = "decline", label = "fold_decline")
+  list(name = "log_AUC", visit = 56, label = "log_AUC_wk56"),
+  list(name = "log_AUC", visit = 72, label = "log_AUC_wk72"),
+  list(name = "log_fold_change", visit = 56, fold_type = "rise", label = "log_fold_rise"),
+  list(name = "log_fold_change", visit = 72, fold_type = "decline", label = "log_fold_decline")
 )
 
 # List of 34 biomarkers
@@ -147,7 +143,7 @@ results <- map_dfr(
 
 # Adjust for multiple testing (FDR) within each exposure
 results <- results %>%
-  group_by(exposure) %>%
+  group_by(biomarker) %>%
   mutate(p_adj = p.adjust(p_value, method = "BH"),
          significant = p_adj < 0.2) %>%
   ungroup()
@@ -156,12 +152,12 @@ results <- results %>%
 # Split results by exposure
 results_split <- split(results, results$exposure)
 
-# Create nicely formatted tables using kable
+# Display results
 for (exp_label in names(results_split)) {
   cat("\n\n### Results for Exposure:", exp_label, "\n\n")
   print(
     kable(results_split[[exp_label]] %>%
-            select(biomarker, HR, CI_lower, CI_upper, p_value, p_adj, significant),
+            select(biomarker, HR, CI_lower, CI_upper, p_value, p_adj, significant, ph_p_value),
           digits = 3,
           caption = paste("Cox PH Results for", exp_label))
   )
