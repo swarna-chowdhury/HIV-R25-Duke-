@@ -29,6 +29,7 @@ library(mice)
 library(VIM)
 library(ggplot2)
 library(umap)
+library(e1071) 
 ```
 
 # Introduction
@@ -42,7 +43,7 @@ reduction methods: principal component analysis (PCA), and uniform
 manifold approximation and projection (UMAP). Lastly, performed K-means
 clustering for both PCA and UMAP.
 
-# Prepare the data
+## Prepare the data
 
 ``` r
 pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
@@ -129,7 +130,7 @@ df_foldchange <- df_complete_all %>%
 
 # Merge into long-format data
 df_complete_all <- df_complete_all  %>%
-  filter(visitid %in% c(56, 72)) %>% # Removing week 3 
+  filter(visitid %in% c(56, 72)) %>% # removing week 3 
   left_join(df_foldchange, by = c("participantid", "analyte")) %>%
   mutate(
     fold_change = case_when(
@@ -141,7 +142,7 @@ df_complete_all <- df_complete_all  %>%
       visitid == 72 ~ "decline"
     )
   ) %>%
-  select(-fold_rise, -fold_decline)  # remove intermediate columns
+  select(-fold_rise, -fold_decline)  # removing intermediate columns
 ```
 
 There are some Infs in the fold_change variable because of the
@@ -179,7 +180,7 @@ summary(df_complete_all$fold_change)
 
 We may need log-transformation on fold change.
 
-# Using mice for looking at missing data pattern
+## Using mice for looking at missing data pattern
 
 ``` r
 md.pattern(df_complete_all)
@@ -237,7 +238,7 @@ aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVa
     ##               visitid 0.00000000
     ##             fold_type 0.00000000
 
-# Implementing Mice to impute the missing data
+## Implementing Mice to impute the missing data
 
 ``` r
 # Use predictive mean matching
@@ -275,6 +276,12 @@ df_imputed$imputed_auc <- imputed_auc
 df_imputed$imputed_fold <- imputed_fold
 
 # Summary of the imputed dataframe
+cat("Summary of the imputed dataframe:")
+```
+
+    ## Summary of the imputed dataframe:
+
+``` r
 summary(df_imputed)
 ```
 
@@ -300,8 +307,6 @@ summary(df_imputed)
     ##  3rd Qu.:0.00000  
     ##  Max.   :1.00000
 
-# Principal Component Analysis (PCA)
-
 ``` r
 # Update older data
 df_complete_all$SAS_AUC_22KT <- df_imputed$SAS_AUC_22KT
@@ -311,13 +316,82 @@ df_complete_all$imputed_fold  <- df_imputed$imputed_fold
 
 # save as rds data
 saveRDS(df_complete_all, "df_imputed.rds")
+```
 
-# Add log10-transformed AUC to df_complete_all
-df_complete_all <- df_complete_all %>%
+## Distribution of Fold Rise
+
+``` r
+# Read data
+df_imputed <- readRDS("df_imputed.rds")
+
+# Filter for fold rise rows (visitid == 56)
+df_rise <- df_imputed %>% filter(visitid == 56, fold_type == "rise")
+
+# Plot histogram
+ggplot(df_rise, aes(x = fold_change)) +
+  geom_histogram(bins = 30, fill = "skyblue", color = "white") +
+  labs(title = "Distribution of Fold Rise", x = "Fold Rise", y = "Count")
+```
+
+<img src="data_preparation_imputation_files/figure-gfm/foldrise_dist, options-1.png"  style="display: block; margin: auto;" />
+
+``` r
+# Plot log-transformed histogram
+ggplot(df_rise, aes(x = log10(fold_change))) +
+  geom_histogram(bins = 30, fill = "tomato", color = "white") +
+  labs(title = "Distribution of log10-transformed Fold Rise", x = "log10(Fold Rise)", y = "Count")
+```
+
+<img src="data_preparation_imputation_files/figure-gfm/foldrise_dist, options-2.png"  style="display: block; margin: auto;" />
+
+``` r
+# Q-Q plot
+qqnorm(df_rise$fold_change, main = "Q-Q Plot: Fold Rise (Raw)")
+qqline(df_rise$fold_change)
+```
+
+<img src="data_preparation_imputation_files/figure-gfm/foldrise_dist, options-3.png"  style="display: block; margin: auto;" />
+
+## Distribution of Fold decline
+
+``` r
+# Filter for fold decline rows (visitid == 72)
+df_decline <- df_imputed %>% filter(visitid == 72, fold_type == "decline")
+
+# Plot histogram
+ggplot(df_decline, aes(x = fold_change)) +
+  geom_histogram(bins = 30, fill = "skyblue", color = "white") +
+  labs(title = "Distribution of Fold Decline", x = "Fold Decline", y = "Count")
+```
+
+<img src="data_preparation_imputation_files/figure-gfm/folddecline_dist, options-1.png"  style="display: block; margin: auto;" />
+
+``` r
+# Plot log-transformed histogram
+ggplot(df_decline, aes(x = log10(fold_change))) +
+  geom_histogram(bins = 30, fill = "tomato", color = "white") +
+  labs(title = "Distribution of log10-transformed Fold Decline", x = "log10(Fold Decline)", y = "Count")
+```
+
+<img src="data_preparation_imputation_files/figure-gfm/folddecline_dist, options-2.png"  style="display: block; margin: auto;" />
+
+``` r
+# Q-Q plot
+qqnorm(df_decline$fold_change, main = "Q-Q Plot: Fold Decline (Raw)")
+qqline(df_decline$fold_change)
+```
+
+<img src="data_preparation_imputation_files/figure-gfm/folddecline_dist, options-3.png"  style="display: block; margin: auto;" />
+
+# Principal Component Analysis (PCA)
+
+``` r
+# Add log10-transformed AUC
+df_imputed <- df_imputed %>%
   mutate(log_AUC = log10(SAS_AUC_22KT))
 
 # Peak immunity: Week 56
-df_wide_56 <- df_complete_all %>%
+df_wide_56 <- df_imputed %>%
   filter(visitid == 56) %>%
   pivot_wider(
     id_cols = participantid,
@@ -326,7 +400,7 @@ df_wide_56 <- df_complete_all %>%
   )
 
 # Pre-challenge: Week 72
-df_wide_72 <- df_complete_all %>%
+df_wide_72 <- df_imputed %>%
   filter(visitid == 72) %>%
   pivot_wider(
     id_cols = participantid,
