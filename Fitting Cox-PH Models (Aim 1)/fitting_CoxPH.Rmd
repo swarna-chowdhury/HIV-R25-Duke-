@@ -37,7 +37,6 @@ library(umap)
 library(survival)
 library(dplyr)
 library(purrr)
-library(kableExtra)
 ```
 
 # Introduction
@@ -156,12 +155,12 @@ results_split <- split(results, results$exposure)
 
 # Display results
 for (exp_label in names(results_split)) {
-  results_split[[exp_label]] %>%
-    select(biomarker, logHR, CI_lower, CI_upper, p_value, p_adj, significant, ph_p_value, coxph_asssumption) %>%
-    kable(digits = 3, caption = paste("Cox PH Results for", exp_label)) %>%
-    kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = F) %>%
-    add_header_above(c(" " = 1, "Log HR & CI" = 3, "P-Values" = 3, "PH Assumption" = 2)) %>%
-    scroll_box(width = "100%")
+  print(
+    kable(results_split[[exp_label]] %>%
+            select(biomarker, logHR, CI_lower, CI_upper, p_value, p_adj, significant, ph_p_value, coxph_asssumption),
+          digits = 3,
+          caption = paste("Cox PH Results for", exp_label))
+  )
 }
 ```
 
