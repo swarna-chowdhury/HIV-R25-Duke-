@@ -128,7 +128,7 @@ plot_exposure <- function(df, exposure_col, title_text) {
 p1 <- plot_exposure(df_plot, "log_AUC_wk56",     "Week 56 log10 AUC")
 p2 <- plot_exposure(df_plot, "log_AUC_wk72",     "Week 72 log10 AUC")
 p3 <- plot_exposure(df_plot, "log_fold_rise",    "log10 Fold Rise (peak to baseline)")
-p4 <- plot_exposure(df_plot, "log_fold_decline", "log10 Fold Decline (peak to baseline)")
+p4 <- plot_exposure(df_plot, "log_fold_decline", "log10 Fold Decline (peak to pre-challenge)")
 
 # Display plots
 print(p1)
@@ -139,7 +139,7 @@ print(p4)
 
 
 
-```{r}
+```{r, results='asis'}
 # Define exposures with filters
 exposures <- list(
   list(name = "log_AUC", visit = 56, label = "log_AUC_wk56"),
@@ -206,14 +206,43 @@ results <- results %>%
 # Split results by exposure
 results_split <- split(results, results$exposure)
 
-# Display results
+# Function to format and display table for each exposure
+show_exposure_results <- function(df_exp, exp_name) {
+  df_exp %>%
+    arrange(p_value) %>%  # sort by raw p-value
+    mutate(across(where(is.numeric), ~ formatC(.x, digits = 3, format = "f"))) %>%
+    rename(
+      "log(HR)" = logHR,
+      "lower_CI" = CI_lower,
+      "upper_CI" = CI_upper,
+      "pvalue" = p_value,
+      "ph_test" = ph_p_value,
+      "p_adjusted" = p_adj
+    ) %>%
+    mutate(
+      CI = paste0(lower_CI, ", ", upper_CI),
+      significant = ifelse(significant, "Yes", "No")
+    ) %>% 
+    select(biomarker, `log(HR)`, CI, pvalue, p_adjusted, significant, ph_test, coxph_asssumption) %>%
+    kbl(
+      caption = paste("Cox PH Results for", exp_name),
+      align = "c",
+      format = "html"
+    ) %>%
+    kable_classic(full_width = FALSE) %>%
+    footnote(
+      general = c(
+        "Results from Cox PH models adjusted for Regimen.",
+        "PH test p-value should be > 0.05; significant indicates FDR < 0.20."
+      ),
+      footnote_as_chunk = TRUE
+    ) %>%
+    print()
+}
+
+# Display for each exposure
 for (exp_label in names(results_split)) {
-  print(
-    kable(results_split[[exp_label]] %>%
-            select(biomarker, logHR, CI_lower, CI_upper, p_value, p_adj, significant, ph_p_value, coxph_asssumption),
-          digits = 3,
-          caption = paste("Cox PH Results for", exp_label))
-  )
+  show_exposure_results(results_split[[exp_label]], exp_label)
 }
 ```
 
