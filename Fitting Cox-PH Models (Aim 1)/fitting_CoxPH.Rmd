@@ -35,8 +35,12 @@ library(VIM)
 library(ggplot2)
 library(umap)
 library(survival)
+library(survminer)
+
 library(dplyr)
 library(purrr)
+library(kableExtra)
+library(ggbeeswarm)  
 ```
 
 # Introduction
@@ -76,18 +80,66 @@ df_bama <- read_excel(file.path(pathtofile,
                                file_bama))
 ```
 
-```{r}
+```{r survplot, options}
 df_imputed <- readRDS("~/swarna-chowdhury-hiv-r25-2025/Data exploration/df_imputed.rds")
 str(df_imputed)
 str(df_nhp)
+
+# Survival data matches original paper
+our_fit<-survfit(Surv(timeToInfection2,infected)~Regimen,data = df_nhp)
+ggsurvplot(our_fit)
 ```
 
-```{r}
+```{r mergedata, options}
 # Merge timeToInfection2 and infected info into df_imputed
 df_merged <- df_imputed %>%
   left_join(df_nhp %>% select(animal_ID, timeToInfection2, infected, Regimen),
             by = c("participantid" = "animal_ID"))
+```
 
+```{r boxplots, warning=F}
+# Prepare plot df
+df_plot <- df_merged %>%
+  # Keep only relevant visits and exposures
+  mutate(
+    log_fold_rise     = if_else(visitid == 56 & fold_type == "rise", log_fold_change, NA_real_),
+    log_fold_decline  = if_else(visitid == 72 & fold_type == "decline", log_fold_change, NA_real_),
+    log_AUC_wk56      = if_else(visitid == 56, log_AUC, NA_real_),
+    log_AUC_wk72      = if_else(visitid == 72, log_AUC, NA_real_)
+  ) %>%
+  select(participantid, Regimen, analyte, visitid,
+         log_AUC_wk56, log_AUC_wk72,
+         log_fold_rise, log_fold_decline)
+
+# Plotting function
+plot_exposure <- function(df, exposure_col, title_text) {
+  ggplot(df, aes(x = Regimen, y = .data[[exposure_col]])) +
+    geom_boxplot(outlier.shape = NA) +
+    geom_beeswarm(size = 1, alpha = 0.6) +
+    facet_wrap(~ analyte, scales = "free_y", ncol = 4) +
+    theme_bw() +
+    coord_flip() +
+    labs(title = paste("Figure:", title_text),
+         y = exposure_col, x = "Regimen") +
+    theme(strip.background = element_rect(fill = "grey90"))
+}
+
+# Generate plots
+p1 <- plot_exposure(df_plot, "log_AUC_wk56",     "Week 56 log10 AUC")
+p2 <- plot_exposure(df_plot, "log_AUC_wk72",     "Week 72 log10 AUC")
+p3 <- plot_exposure(df_plot, "log_fold_rise",    "log10 Fold Rise (peak to baseline)")
+p4 <- plot_exposure(df_plot, "log_fold_decline", "log10 Fold Decline (peak to baseline)")
+
+# Display plots
+print(p1)
+print(p2)
+print(p3)
+print(p4)
+```
+
+
+
+```{r}
 # Define exposures with filters
 exposures <- list(
   list(name = "log_AUC", visit = 56, label = "log_AUC_wk56"),
@@ -118,6 +170,7 @@ run_cox_model <- function(df, biomarker, exposure, visit_filter, fold_type_filte
     biomarker = biomarker,
     exposure = label,
     logHR = cox_summary$coefficients[1, "coef"],
+    se = cox_summary$coefficients[1,"se(coef)"], 
     CI_lower = confint(cox_fit)[1,1],
     CI_upper = confint(cox_fit)[1,2],
     p_value = cox_summary$coefficients[1, "Pr(>|z|)"],
@@ -153,14 +206,42 @@ results <- results %>%
 # Split results by exposure
 results_split <- split(results, results$exposure)
 
-# Display results
+# Function to format and display table for each exposure
+show_exposure_results <- function(df_exp, exp_name) {
+  df_exp %>%
+    mutate(across(where(is.numeric), ~ formatC(.x, digits = 3, format = "f"))) %>%
+    rename(
+      "log(HR)" = logHR,
+      "lower_CI" = CI_lower,
+      "upper_CI" = CI_upper,
+      "pvalue" = p_value,
+      "ph_test" = ph_p_value,
+      "p_adjusted" = p_adj
+    ) %>%
+    mutate(
+      CI = paste0(lower_CI, ", ", upper_CI),
+      significant = ifelse(significant, "yes", "no")
+    ) %>%
+    select(biomarker, `log(HR)`, CI, pvalue, p_adjusted, significant, ph_test, coxph_asssumption) %>%
+    kbl(
+      caption = paste("Cox PH Results for", exp_name),
+      align = "c",
+      format = "html"
+    ) %>%
+    kable_classic(full_width = FALSE) %>%
+    footnote(
+      general = c(
+        "Results from Cox PH models adjusted for Regimen.",
+        "PH test p-value should be > 0.05; significant indicates FDR < 0.20."
+      ),
+      footnote_as_chunk = TRUE
+    ) %>%
+    print()
+}
+
+# Display for each exposure
 for (exp_label in names(results_split)) {
-  print(
-    kable(results_split[[exp_label]] %>%
-            select(biomarker, logHR, CI_lower, CI_upper, p_value, p_adj, significant, ph_p_value, coxph_asssumption),
-          digits = 3,
-          caption = paste("Cox PH Results for", exp_label))
-  )
+  show_exposure_results(results_split[[exp_label]], exp_label)
 }
 ```
 
