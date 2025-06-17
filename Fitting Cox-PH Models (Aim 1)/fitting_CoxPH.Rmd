@@ -20,7 +20,7 @@ knitr::opts_chunk$set(echo=T, fig.align = "center", fig.pos = "H", out.extra = '
 # 
 # Description: Implementation of aim 1 from the SAP. 
 #    
-# 
+# Modified 20250616: updated for log scaled exposures  
 #              
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
@@ -54,7 +54,7 @@ For each of the 34 IgG biomarkers, we will fit four separate Cox proportional ha
 3.	Log10-transformed Fold rise: calculated as log10(FI_bkgd_new) at week 56 - log10(FI_bkgd_new) at baseline.
 4.	Log10-transformed Fold decline: calculated as log10(FI_bkgd_new) at week 56 - log10(FI_bkgd_new) at week 72.
 
-Proportional hazards assumptions will be checked using Schoenfeld residuals.
+Proportional hazards assumptions will be checked using Schoenfeld residuals. We will adjust for regimen in the analysis.
 
 To control for multiple testing, we will apply a False Discovery Rate (FDR) adjustment using the Benjamini-Hochberg procedure separately for each biomarker across the four exposure types, with a significance threshold set at FDR-adjusted p < 0.2.
 
@@ -85,7 +85,7 @@ str(df_nhp)
 ```{r}
 # Merge timeToInfection2 and infected info into df_imputed
 df_merged <- df_imputed %>%
-  left_join(df_nhp %>% select(animal_ID, timeToInfection2, infected),
+  left_join(df_nhp %>% select(animal_ID, timeToInfection2, infected, Regimen),
             by = c("participantid" = "animal_ID"))
 
 # Define exposures with filters
@@ -109,7 +109,7 @@ run_cox_model <- function(df, biomarker, exposure, visit_filter, fold_type_filte
   }
 
   # Build formula and fit
-  model_formula <- as.formula(paste("Surv(timeToInfection2, infected) ~", exposure))
+  model_formula <- as.formula(paste("Surv(timeToInfection2, infected) ~", exposure, "+ Regimen"))
   cox_fit <- coxph(model_formula, data = df_sub)
   cox_summary <- summary(cox_fit)
   ph_test <- cox.zph(cox_fit)
