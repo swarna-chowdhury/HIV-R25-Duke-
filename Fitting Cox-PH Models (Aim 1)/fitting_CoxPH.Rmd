@@ -1,10 +1,8 @@
 ---
 title: "Aim 1 - Fitting Cox-PH Models"
 author: "Swarna Chowdhury"
-date: "2025-06-13"
-output:
-  github_document:
-    df_print: "kable"        
+date: "`r  Sys.Date()`"
+output:  github_document
 ---
 
 ```{r setup, include=FALSE}
@@ -208,44 +206,59 @@ results <- results %>%
 # Split results by exposure
 results_split <- split(results, results$exposure)
 
-# Function to format and display table for each exposure
-show_exposure_results <- function(df_exp, exp_name) {
-  df_exp %>%
-    mutate(across(where(is.numeric), ~ formatC(.x, digits = 3, format = "f"))) %>%
-    rename(
-      "log(HR)" = logHR,
-      "lower_CI" = CI_lower,
-      "upper_CI" = CI_upper,
-      "pvalue" = p_value,
-      "ph_test" = ph_p_value,
-      "p_adjusted" = p_adj
-    ) %>%
-    mutate(
-      CI = paste0(lower_CI, ", ", upper_CI),
-      significant = ifelse(significant, "yes", "no")
-    ) %>%
-    select(biomarker, `log(HR)`, CI, pvalue, p_adjusted, significant, ph_test, coxph_asssumption) %>%
-    kbl(
-      caption = paste("Cox PH Results for", exp_name),
-      align = "c",
-      format = "html"
-    ) %>%
-    kable_classic(full_width = FALSE) %>%
-    footnote(
-      general = c(
-        "Results from Cox PH models adjusted for Regimen.",
-        "PH test p-value should be > 0.05; significant indicates FDR < 0.20."
-      ),
-      footnote_as_chunk = TRUE
-    ) %>%
-    print()
-}
-
-# Display for each exposure
+# Display results
 for (exp_label in names(results_split)) {
-  show_exposure_results(results_split[[exp_label]], exp_label)
+  print(
+    kable(results_split[[exp_label]] %>%
+            select(biomarker, logHR, CI_lower, CI_upper, p_value, p_adj, significant, ph_p_value, coxph_asssumption),
+          digits = 3,
+          caption = paste("Cox PH Results for", exp_label))
+  )
 }
 ```
+
+## Summary of Findings
+
+### 1. log_AUC_wk56 (Peak Immunity)
+
+- No biomarkers reached significance after Benjamini–Hochberg correction (FDR < 0.2).
+
+- The proportional hazards (PH) assumption held for all biomarkers (ph_p_value > 0.05). No further modeling adjustments needed.
+
+### 2. log_AUC_wk72 (Pre‑challenge)
+
+- Similar pattern: no significant associations after FDR correction.
+
+- A few biomarkers (e.g., “1086C_D7gp120…” and “1394C9_G1…”) failed the PH test (ph_p_value < 0.05), indicating a potential violation. **Recommendation:** For these few, we can consider incorporating time-varying covariates.
+
+### 3. log_fold_rise (Baseline to Peak)
+
+- gp70–Ce1086_B2 V1V2 and SF162.LS.D11gp120C.avi/293F both have FDR-adjusted p < 0.2 — indicating significant associations. **gp70–Ce1086_B2 V1V2:** logHR ≈ –0.352, adjusted p ≈ 0.181 → log hazard rate decreases by 0.352 per log10 rise from baseline to peak. **SF162.LS.D11gp120C.avi/293F:** logHR ≈ 0.419, adjusted p ≈ 0.143 → Higher fold rise corresponds to increased risk.
+
+- PH assumption generally held.
+
+- **Interpretation:** A 10x increase in antibody from baseline to peak is associated with lower infection risk for gp70–Ce1086_B2 and higher risk for SF162.LS..., both statistically significant within this family of tests.
+
+### 4. log_fold_decline (Peak to Pre-challenge)
+
+- Again, no biomarkers remained significant post-FDR.
+
+- PH assumption largely held, except a few marginal cases — though still no need for extensive correction.
+
+- Example: A few biomarkers had logHR ≈ –0.5, suggesting that slower decline (higher values) is associated with reduced risk, but none are significant after multiple testing.
+
+
+### Key Takeaways
+
+1. Overall, no significant associations in either log-transformed AUC exposures.
+
+2. Exceptionally, two biomarkers (gp70–Ce1086_B2 V1V2 and SF162.LS.D11gp120C…) show significant associations in log fold rise, surviving FDR correction.
+
+3. For gp70–Ce1086_B2 V1V2, each 1-unit log10 rise (10-fold increase) from baseline to peak is associated with a ~30% lower hazard of SHIV infection — suggesting potential protective effect.
+
+4. Conversely, a higher fold rise in SF162.LS.D11gp120C.avi/293F correlates with increased risk, which is biologically intriguing and merits further examination.
+
+5. PH violations occur in isolated cases, maybe we can consider time-varying covariates.
 
 
 
