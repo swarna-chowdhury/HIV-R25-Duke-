@@ -37,6 +37,7 @@ library(umap)
 library(survival)
 library(dplyr)
 library(purrr)
+library(kableExtra)
 ```
 
 # Introduction
@@ -117,11 +118,12 @@ run_cox_model <- function(df, biomarker, exposure, visit_filter, fold_type_filte
   tibble(
     biomarker = biomarker,
     exposure = label,
-    HR = cox_summary$conf.int[1, "exp(coef)"],
-    CI_lower = cox_summary$conf.int[1, "lower .95"],
-    CI_upper = cox_summary$conf.int[1, "upper .95"],
+    logHR = cox_summary$coefficients[1, "coef"],
+    CI_lower = confint(cox_fit)[1,1],
+    CI_upper = confint(cox_fit)[1,2],
     p_value = cox_summary$coefficients[1, "Pr(>|z|)"],
-    ph_p_value = ph_test$table[1, "p"]
+    ph_p_value = ph_test[[1]][1,"p"],
+    coxph_asssumption = ifelse(ph_p_value>0.05, "Holds", "Doesn't hold")
   )
 }
 
@@ -154,13 +156,12 @@ results_split <- split(results, results$exposure)
 
 # Display results
 for (exp_label in names(results_split)) {
-  cat("\n\n### Results for Exposure:", exp_label, "\n\n")
-  print(
-    kable(results_split[[exp_label]] %>%
-            select(biomarker, HR, CI_lower, CI_upper, p_value, p_adj, significant, ph_p_value),
-          digits = 3,
-          caption = paste("Cox PH Results for", exp_label))
-  )
+  results_split[[exp_label]] %>%
+    select(biomarker, logHR, CI_lower, CI_upper, p_value, p_adj, significant, ph_p_value, coxph_asssumption) %>%
+    kable(digits = 3, caption = paste("Cox PH Results for", exp_label)) %>%
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = F) %>%
+    add_header_above(c(" " = 1, "Log HR & CI" = 3, "P-Values" = 3, "PH Assumption" = 2)) %>%
+    scroll_box(width = "100%")
 }
 ```
 
