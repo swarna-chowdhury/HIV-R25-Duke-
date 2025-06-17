@@ -2,7 +2,9 @@
 title: "Aim 1 - Fitting Cox-PH Models"
 author: "Swarna Chowdhury"
 date: "2025-06-13"
-output: github_document
+output:
+  github_document:
+    df_print: "kable"        
 ---
 
 ```{r setup, include=FALSE}
@@ -97,7 +99,7 @@ df_merged <- df_imputed %>%
             by = c("participantid" = "animal_ID"))
 ```
 
-```{r boxplots, warning=F}
+```{r boxplots, warning=F, out.width= "150%"}
 # Prepare plot df
 df_plot <- df_merged %>%
   # Keep only relevant visits and exposures

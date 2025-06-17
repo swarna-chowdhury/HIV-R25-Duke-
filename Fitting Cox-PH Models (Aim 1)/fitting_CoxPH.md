@@ -179,25 +179,25 @@ p4 <- plot_exposure(df_plot, "log_fold_decline", "log10 Fold Decline (peak to ba
 print(p1)
 ```
 
-<img src="fitting_CoxPH_files/figure-gfm/boxplots-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_CoxPH_files/figure-gfm/boxplots-1.png" width="150%"  style="display: block; margin: auto;" />
 
 ``` r
 print(p2)
 ```
 
-<img src="fitting_CoxPH_files/figure-gfm/boxplots-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_CoxPH_files/figure-gfm/boxplots-2.png" width="150%"  style="display: block; margin: auto;" />
 
 ``` r
 print(p3)
 ```
 
-<img src="fitting_CoxPH_files/figure-gfm/boxplots-3.png"  style="display: block; margin: auto;" />
+<img src="fitting_CoxPH_files/figure-gfm/boxplots-3.png" width="150%"  style="display: block; margin: auto;" />
 
 ``` r
 print(p4)
 ```
 
-<img src="fitting_CoxPH_files/figure-gfm/boxplots-4.png"  style="display: block; margin: auto;" />
+<img src="fitting_CoxPH_files/figure-gfm/boxplots-4.png" width="150%"  style="display: block; margin: auto;" />
 
 ``` r
 # Define exposures with filters
