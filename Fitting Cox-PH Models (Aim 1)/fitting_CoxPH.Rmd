@@ -6,7 +6,7 @@ output:  github_document
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo=T, fig.align = "center", fig.pos = "H", out.extra = '', warning = FALSE, message= FALSE)
+knitr::opts_chunk$set(echo=F, fig.align = "center", fig.pos = "H", fig.height = 10, fig.width = 12, out.extra = '', warning = FALSE, message= FALSE)
 ```
 
 ```{r Baseinfo,eval=FALSE}
@@ -40,16 +40,17 @@ library(survminer)
 library(dplyr)
 library(purrr)
 library(kableExtra)
-library(ggbeeswarm)  
+library(ggbeeswarm)
+library(ggforce)
 ```
 
 # Introduction
 
-### Study Objective: 
+## Study Objective: 
 
 To evaluate whether individual IgG antibody responses are associated with time to SHIV infection.
 
-### Analysis Approach:
+## Analysis Approach:
 
 For each of the 34 IgG biomarkers, we will fit four separate Cox proportional hazards models to estimate the association with time to infection using the following exposures:
 
@@ -62,13 +63,12 @@ Proportional hazards assumptions will be checked using Schoenfeld residuals. We 
 
 To control for multiple testing, we will apply a False Discovery Rate (FDR) adjustment using the Benjamini-Hochberg procedure separately for each biomarker across the four exposure types, with a significance threshold set at FDR-adjusted p < 0.2.
 
-```{r readdata, options}
+First, we read in the original data and the imputed data (imputation of missing log10(AUC) and log10(fold change)). 
+```{r readdata, results= "hide"}
+# Path of files
 pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
 
-#--- --- --- --- --- ---
 # Name of files
-#--- --- --- --- --- ---
-
 file_nhp <-"13-19_NHP.xlsx"
 file_bama <-"Tomaras_Lab_BAMA_IgG_NHP_13_19_analysis_data_v1.xlsx"
 
@@ -78,18 +78,24 @@ df_nhp <- read_excel(file.path(pathtofile,
 
 df_bama <- read_excel(file.path(pathtofile,
                                file_bama))
-```
-
-```{r survplot, options}
 df_imputed <- readRDS("~/swarna-chowdhury-hiv-r25-2025/Data exploration/df_imputed.rds")
+
+# Data structure
 str(df_imputed)
 str(df_nhp)
-
-# Survival data matches original paper
-our_fit<-survfit(Surv(timeToInfection2,infected)~Regimen,data = df_nhp)
-ggsurvplot(our_fit)
 ```
 
+### Survival plot (K-M plot) on the data matches the Barouch et al. paper 
+```{r survplot, out.width="80%"}
+# Survival data matches original paper
+our_fit<-survfit(Surv(timeToInfection2,infected)~Regimen, data = df_nhp)
+ggsurvplot(our_fit)$plot + 
+  theme(
+    legend.text = element_text(size = 14),     
+    legend.key.size = unit(0.8, "cm")           
+  )
+```
+Next, we merge the phenotype data (df_nhp), and immunological data (df_imputed).
 ```{r mergedata, options}
 # Merge timeToInfection2 and infected info into df_imputed
 df_merged <- df_imputed %>%
@@ -97,10 +103,12 @@ df_merged <- df_imputed %>%
             by = c("participantid" = "animal_ID"))
 ```
 
-```{r boxplots, warning=F, out.width= "150%"}
+### Visualizing data with boxplots
+
+Here, we visualize the distribution of biomarkers (log AUC at week 56, log AUC at week 72, log fold rise and log fold decline) by regimens through boxplots.
+```{r boxplots, warning=F}
 # Prepare plot df
 df_plot <- df_merged %>%
-  # Keep only relevant visits and exposures
   mutate(
     log_fold_rise     = if_else(visitid == 56 & fold_type == "rise", log_fold_change, NA_real_),
     log_fold_decline  = if_else(visitid == 72 & fold_type == "decline", log_fold_change, NA_real_),
@@ -111,34 +119,72 @@ df_plot <- df_merged %>%
          log_AUC_wk56, log_AUC_wk72,
          log_fold_rise, log_fold_decline)
 
-# Plotting function
-plot_exposure <- function(df, exposure_col, title_text) {
-  ggplot(df, aes(x = Regimen, y = .data[[exposure_col]])) +
-    geom_boxplot(outlier.shape = NA) +
-    geom_beeswarm(size = 1, alpha = 0.6) +
-    facet_wrap(~ analyte, scales = "free_y", ncol = 4) +
-    theme_bw() +
-    coord_flip() +
-    labs(title = paste("Figure:", title_text),
-         y = exposure_col, x = "Regimen") +
-    theme(strip.background = element_rect(fill = "grey90"))
+# Plotting function 
+plot_exposure <- function(df, exposure_col, title_text, ncol, nrow) {
+  total_panels <- length(unique(df$analyte))
+  panels_per_page <- ncol * nrow
+  total_pages <- ceiling(total_panels / panels_per_page)
+  
+  plots <- vector("list", total_pages)
+  
+  for (page in seq_len(total_pages)) {
+    plots[[page]] <- ggplot(df, aes(x = Regimen, y = .data[[exposure_col]])) +
+      geom_boxplot(outlier.shape = NA) +
+      geom_beeswarm(size = 1, alpha = 0.6) +
+      facet_wrap_paginate(
+        ~ analyte, 
+        scales = "free_y", 
+        ncol = ncol, 
+        nrow = nrow, 
+        page = page
+      ) +
+      theme_bw(base_size = 14) +
+      theme(
+        strip.text = element_text(size = 12),
+        axis.text = element_text(size = 10),
+        axis.title = element_text(size = 12),
+        plot.title = element_text(size = 18, face = "bold")
+      ) +
+      coord_flip() +
+      labs(
+        title = paste(title_text, "(Page", page, "of", total_pages, ")"),
+        y = exposure_col, 
+        x = "Regimen"
+      ) +
+      theme(strip.background = element_rect(fill = "grey90"))
+  }
+  
+  return(plots)
 }
 
 # Generate plots
-p1 <- plot_exposure(df_plot, "log_AUC_wk56",     "Week 56 log10 AUC")
-p2 <- plot_exposure(df_plot, "log_AUC_wk72",     "Week 72 log10 AUC")
-p3 <- plot_exposure(df_plot, "log_fold_rise",    "log10 Fold Rise (peak to baseline)")
-p4 <- plot_exposure(df_plot, "log_fold_decline", "log10 Fold Decline (peak to pre-challenge)")
-
-# Display plots
-print(p1)
-print(p2)
-print(p3)
-print(p4)
+p1 <- plot_exposure(df_plot, ncol =  3, nrow = 3, "log_AUC_wk56",     "Week 56 log10 AUC")
+p2 <- plot_exposure(df_plot, ncol =  3, nrow = 3, "log_AUC_wk72",     "Week 72 log10 AUC")
+p3 <- plot_exposure(df_plot, ncol =  3, nrow = 3, "log_fold_rise",    "log10 Fold Rise (peak to baseline)")
+p4 <- plot_exposure(df_plot, ncol =  3, nrow = 3, "log_fold_decline", "log10 Fold Decline (peak to pre-challenge)")
 ```
 
+#### Week 56 biomarkers (log10 AUC values) by regimen
+```{r display_p1, out.width= "200%"}
+for (p in p1) print(p)
+```
 
+#### Week 72 biomarkers (log10 AUC values) by regimen
+```{r display_p2, out.width= "200%"}
+for (p in p2) print(p)
+```
 
+#### Biomarkers (log10 fold rise values) by regimen
+```{r display_p3, out.width= "200%"}
+for (p in p3) print(p)
+```
+
+#### Biomarkers (log10 fold decline values) by regimen
+```{r display_p4, out.width= "200%"}
+for (p in p4) print(p)
+```
+
+### Fitting Cox-PH Models
 ```{r, results='asis'}
 # Define exposures with filters
 exposures <- list(
@@ -225,24 +271,32 @@ show_exposure_results <- function(df_exp, exp_name) {
     ) %>% 
     select(biomarker, `log(HR)`, CI, pvalue, p_adjusted, significant, ph_test, coxph_asssumption) %>%
     kbl(
-      caption = paste("Cox PH Results for", exp_name),
+      caption = paste("Table: Cox-PH Results for", exp_name),
       align = "c",
-      format = "html"
+      format = "html",
+      table.attr = 'style="caption-side: top; font-size:18px;"',
+      escape = F
     ) %>%
-    kable_classic(full_width = FALSE) %>%
+    kable_styling(full_width = FALSE, 
+                  font_size = 12,
+                  bootstrap_options = c("striped", "hover"),
+                  position = "center") %>%
+    column_spec(3, width = "150px") %>%
     footnote(
       general = c(
-        "Results from Cox PH models adjusted for Regimen.",
-        "PH test p-value should be > 0.05; significant indicates FDR < 0.20."
+        "Results from Cox-PH models adjusted for Regimen.",
+        "PH test p-value should be > 0.05; significant indicates FDR < 0.2."
       ),
       footnote_as_chunk = TRUE
     ) %>%
     print()
+  cat('<div style="margin-bottom: 20px;"></div>')
+
 }
 
 # Display for each exposure
 for (exp_label in names(results_split)) {
-  show_exposure_results(results_split[[exp_label]], exp_label)
+  show_exposure_results(results_split[[exp_label]], exp_label) 
 }
 ```
 
