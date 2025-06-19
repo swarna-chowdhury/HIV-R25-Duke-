@@ -15,8 +15,12 @@ We explored the counts of missing data by antigens. We also visualized the distr
 
 ### Data Preparation and Imputation
 
-We prepared the data by filtering according to SAP and creating fold change variable. We utilized the MICE package to do missing value imputation. We also performed dimension reduction methods, such as PCA and UMAP. We finally did K-means clustering for PCA and UMAP to explore any patterns.
+We prepared the data by filtering according to SAP and creating fold change variable. We utilized the MICE package to do missing value imputation. 
 
 ## Fitting Cox-PH Models (Aim 1)
 
-We will fit the Cox-PH models as per the aim 1 in SAP.
+We fit the Cox-PH models as per the aim 1 in SAP.
+
+## Fitting GeM-LR Model (Aim 2)
+
+We fit the GeM-LR models as per the aim 2 in SAP. For exploratory purpose, we performed dimension reduction methods, such as PCA and UMAP along with K-means clustering for PCA and UMAP to reveal any pattern if exists.
