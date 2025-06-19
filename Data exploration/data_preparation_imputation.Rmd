@@ -1,11 +1,12 @@
 ---
 title: "Data Preparation and Imputation"
 author: "Swarna Chowdhury"
+date: "`r  Sys.Date()`"
 output: github_document
 ---  
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo=T, fig.align = "center", fig.pos = "H", out.extra = '', warning = FALSE, message= FALSE)
+knitr::opts_chunk$set(echo= F, fig.align = "center", fig.pos = "H", out.extra = '', warning = FALSE, message= FALSE)
 ```
 
 ```{r Baseinfo,eval=FALSE}
@@ -23,6 +24,7 @@ knitr::opts_chunk$set(echo=T, fig.align = "center", fig.pos = "H", out.extra = '
 # Modified 20250610: added imputed column, log10 transformed AUC
 # Modified 20250613: added fold change variables using fibackgroundnegative
 # Modified 20250616: updated fold change calculation by using FI_bkgd_new (setting <1 to 1 from fibackgroundnegative) and imputation on log10 scale
+# Modified 20250619: excluded PCA and UMAP and hid R codes in knitted file
 #              
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
 #--- --- --- --- --- --- --- --- --- --- --- --- --- 
@@ -35,13 +37,12 @@ library(knitr)
 library(mice)
 library(VIM)
 library(ggplot2)
-library(umap)
 library(e1071) 
 ```
 
 # Introduction
 
-Reading in the NHP 13-19 data, creating fold rise and fold decline variables, and impute the missing data (on log10 scale) for peak immunity and pre-challenge time points using the MICE package (predictive mean matching). Also, we project the 34 immunogenicity measurements (log AUC) into 2 (latent) dimensions for visualization using two different dimension reduction methods: principal component analysis (PCA), and uniform manifold approximation and projection (UMAP). Lastly, performed K-means clustering for both PCA and UMAP.
+Reading in the NHP 13-19 data, creating fold rise and fold decline variables, and impute the missing data (on log10 scale) for peak immunity and pre-challenge time points using the MICE package (predictive mean matching). 
 
 ## Prepare the data
 ```{r readdata, options}
@@ -104,7 +105,7 @@ df_complete_wk72 <- df_filtered %>%
 df_complete_all <- bind_rows(df_complete_wk3, df_complete_wk56, df_complete_wk72)
 ```
 
-We'll now calculate the fold change variable on the log10 scale:
+We'll next calculate the fold change variable on the log10 scale:
 
 -	Log10-transformed Fold rise: calculated as log10(FI_bkgd_new) at week 56 (peak) - log10(FI_bkgd_new) at week 3 (baseline).
 -	Log10-transformed Fold decline: calculated as log10(FI_bkgd_new) at week 56 (peak) - log10(FI_bkgd_new) at week 72 (pre-challenge).
@@ -164,6 +165,8 @@ aggr_plot <- aggr(df_complete_all, col=c('navyblue','red'), numbers=TRUE, sortVa
 ```
 
 ## Implementing Mice to impute the missing data
+
+We imputed the missing data (on log10 scale) for peak immunity and pre-challenge time points using predictive mean matching.
 ```{r impute, options, eval=F}
 # Use predictive mean matching
 temp <- mice(df_complete_all %>%
@@ -215,7 +218,7 @@ df_complete_all$imputed_fold  <- df_imputed$imputed_fold
 saveRDS(df_complete_all, "df_imputed.rds")
 ```
 
-## Distribution of Fold Rise
+### Distribution of Fold Rise
 ```{r foldrise_dist, options}
 # Read data
 df_imputed <- readRDS("df_imputed.rds")
@@ -233,7 +236,7 @@ qqnorm(df_rise$log_fold_change, main = "Q-Q Plot: log10(Fold Rise)")
 qqline(df_rise$log_fold_change)
 ```
 
-## Distribution of Fold decline
+### Distribution of Fold decline
 ```{r folddecline_dist, options}
 # Filter for fold decline rows (visitid == 72)
 df_decline <- df_imputed %>% filter(visitid == 72, fold_type == "decline")
@@ -248,117 +251,3 @@ qqnorm(df_decline$log_fold_change, main = "Q-Q Plot: log10(Fold Decline)")
 qqline(df_decline$log_fold_change)
 ```
 
-# Principal Component Analysis (PCA): log AUC
-```{r pca, options}
-# Peak immunity: Week 56
-df_wide_56 <- df_imputed %>%
-  filter(visitid == 56) %>%
-  pivot_wider(
-    id_cols = participantid,
-    names_from = analyte,
-    values_from = log_AUC
-  )
-
-# Pre-challenge: Week 72
-df_wide_72 <- df_imputed %>%
-  filter(visitid == 72) %>%
-  pivot_wider(
-    id_cols = participantid,
-    names_from = analyte,
-    values_from = log_AUC
-  )
-
-# PCA for Week 56
-pca_56 <- prcomp(df_wide_56 %>% select(-participantid), scale. = TRUE)
-
-# PCA for Week 72
-pca_72 <- prcomp(df_wide_72 %>% select(-participantid), scale. = TRUE)
-
-# PCA plot for Week 56
-pca_56_df <- data.frame(participantid = df_wide_56$participantid,
-                        PC1 = pca_56$x[,1],
-                        PC2 = pca_56$x[,2])
-
-ggplot(pca_56_df, aes(x = PC1, y = PC2)) +
-  geom_point() +
-  labs(title = "PCA: Week 56 (Peak Immunity)")
-
-# PCA plot for Week 72
-pca_72_df <- data.frame(participantid = df_wide_72$participantid,
-                        PC1 = pca_72$x[,1],
-                        PC2 = pca_72$x[,2])
-
-ggplot(pca_72_df, aes(x = PC1, y = PC2)) +
-  geom_point() +
-  labs(title = "PCA: Week 72 (Pre-challenge)")
-```
-
-# Uniform Manifold Approximation and Projection (UMAP): log AUC
-```{r}
-# UMAP for Week 56
-umap_56 <- umap(df_wide_56 %>% select(-participantid) %>% scale())
-
-# UMAP for Week 72
-umap_72 <- umap(df_wide_72 %>% select(-participantid) %>% scale())
-
-# UMAP plot for Week 56
-umap_56_df <- data.frame(participantid = df_wide_56$participantid,
-                         UMAP1 = umap_56$layout[,1],
-                         UMAP2 = umap_56$layout[,2])
-
-ggplot(umap_56_df, aes(x = UMAP1, y = UMAP2)) +
-  geom_point() +
-  labs(title = "UMAP: Week 56 (Peak Immunity)")
-
-# UMAP plot for Week 72
-umap_72_df <- data.frame(participantid = df_wide_72$participantid,
-                         UMAP1 = umap_72$layout[,1],
-                         UMAP2 = umap_72$layout[,2])
-
-ggplot(umap_72_df, aes(x = UMAP1, y = UMAP2)) +
-  geom_point() +
-  labs(title = "UMAP: Week 72 (Pre-challenge)")
-```
-# K-means clustering for peak-immunity: log AUC
-```{r}
-set.seed(123)
-kmeans_pca <- kmeans(pca_56_df[, c("PC1", "PC2")], centers = 2)
-pca_56_df$cluster <- as.factor(kmeans_pca$cluster)
-
-kmeans_umap <- kmeans(umap_56_df[, c("UMAP1", "UMAP2")], centers = 2)
-umap_56_df$cluster <- as.factor(kmeans_umap$cluster)
-
-# PCA cluster plot
-ggplot(pca_56_df, aes(x = PC1, y = PC2, color = cluster)) +
-  geom_point(size = 2) +
-  labs(title = "PCA with K-means Clusters (k=2) for week 56 (Peak Immunity)") +
-  theme_minimal()
-
-# UMAP cluster plot
-ggplot(umap_56_df, aes(x = UMAP1, y = UMAP2, color = cluster)) +
-  geom_point(size = 2) +
-  labs(title = "UMAP with K-means Clusters (k=2) for week 56 (Peak Immunity)") +
-  theme_minimal()
-```
-
-# K-means clustering for pre-challenge: log AUC
-```{r}
-set.seed(123)
-kmeans_pca <- kmeans(pca_72_df[, c("PC1", "PC2")], centers = 2)
-pca_72_df$cluster <- as.factor(kmeans_pca$cluster)
-
-kmeans_umap <- kmeans(umap_72_df[, c("UMAP1", "UMAP2")], centers = 2)
-umap_72_df$cluster <- as.factor(kmeans_umap$cluster)
-
-# PCA cluster plot
-ggplot(pca_72_df, aes(x = PC1, y = PC2, color = cluster)) +
-  geom_point(size = 2) +
-  labs(title = "PCA with K-means Clusters (k=2) for week 72 (Pre-challenge)") +
-  theme_minimal()
-
-# UMAP cluster plot
-ggplot(umap_72_df, aes(x = UMAP1, y = UMAP2, color = cluster)) +
-  geom_point(size = 2) +
-  labs(title = "UMAP with K-means Clusters (k=2) for week 72 (Pre-challenge)") +
-  theme_minimal()
-```
