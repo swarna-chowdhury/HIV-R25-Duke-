@@ -184,8 +184,8 @@ for (p in p3) print(p)
 for (p in p4) print(p)
 ```
 
-### Fitting Cox-PH Models
-```{r, results='asis'}
+## Fitting Cox-PH Models
+```{r coxph, options}
 # Define exposures with filters
 exposures <- list(
   list(name = "log_AUC", visit = 56, label = "log_AUC_wk56"),
@@ -248,7 +248,11 @@ results <- results %>%
          significant = p_adj < 0.2) %>%
   ungroup()
 
+# Save as RDS file
+saveRDS(results, "results_coxph.rds")
+```
 
+```{r show_results, options}
 # Split results by exposure
 results_split <- split(results, results$exposure)
 
@@ -293,12 +297,28 @@ show_exposure_results <- function(df_exp, exp_name) {
   cat('<div style="margin-bottom: 20px;"></div>')
 
 }
-
-# Display for each exposure
-for (exp_label in names(results_split)) {
-  show_exposure_results(results_split[[exp_label]], exp_label) 
-}
 ```
+
+### Table 1: Cox-PH Results for log10 AUC at week 56 (peak immunity) 
+```{r show_auc56, results='asis'}
+show_exposure_results(results_split[["log_AUC_wk56"]], "log_AUC_wk56") 
+```
+
+### Table 2: Cox-PH Results for log10 AUC at week 72 (pre-challenge) 
+```{r show_auc72, results='asis'}
+show_exposure_results(results_split[["log_AUC_wk72"]], "log_AUC_wk72") 
+```
+
+### Table 3: Cox-PH Results for log10 Fold Rise (peak to baseline)
+```{r show_fr, results='asis'}
+show_exposure_results(results_split[["log_fold_rise"]], "log_fold_rise") 
+```
+
+### Table 4: Cox-PH Results for log10 Fold Decline (peak to pre-challenge) 
+```{r show_fd, results='asis'}
+show_exposure_results(results_split[["log_fold_decline"]], "log_fold_decline") 
+```
+
 
 ## Summary of Findings
 
@@ -342,6 +362,8 @@ for (exp_label in names(results_split)) {
 4. Conversely, a higher fold rise in SF162.LS.D11gp120C.avi/293F correlates with increased risk, which is biologically intriguing and merits further examination.
 
 5. PH violations occur in isolated cases, maybe we can consider time-varying covariates.
+
+6. We decided to select the immunogenicity markers for aim 2 from these results based on a threshold of raw p-value < 0.2 (union of biomarkers that satisfy this rule across all 4 exposures).
 
 
 

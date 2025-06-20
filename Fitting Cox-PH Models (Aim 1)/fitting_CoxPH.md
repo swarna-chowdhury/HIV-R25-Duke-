@@ -1,7 +1,7 @@
 Aim 1 - Fitting Cox-PH Models
 ================
 Swarna Chowdhury
-2025-06-18
+2025-06-20
 
 # Introduction
 
@@ -62,7 +62,9 @@ through boxplots.
 
 <img src="fitting_CoxPH_files/figure-gfm/display_p4-1.png" width="200%"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/display_p4-2.png" width="200%"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/display_p4-3.png" width="200%"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/display_p4-4.png" width="200%"  style="display: block; margin: auto;" />
 
-### Fitting Cox-PH Models
+## Fitting Cox-PH Models
+
+### Table 1: Cox-PH Results for log10 AUC at week 56 (peak immunity)
 
 <table style="caption-side: top; font-size:18px; font-size: 12px; width: auto !important; margin-left: auto; margin-right: auto;border-bottom: 0;" class="table table-striped table-hover">
 <caption style="font-size: initial !important;">
@@ -997,6 +999,8 @@ be \> 0.05; significant indicates FDR \< 0.2.
 
 </div>
 
+### Table 2: Cox-PH Results for log10 AUC at week 72 (pre-challenge)
+
 <table style="caption-side: top; font-size:18px; font-size: 12px; width: auto !important; margin-left: auto; margin-right: auto;border-bottom: 0;" class="table table-striped table-hover">
 <caption style="font-size: initial !important;">
 Table: Cox-PH Results for log_AUC_wk72
@@ -1930,938 +1934,7 @@ be \> 0.05; significant indicates FDR \< 0.2.
 
 </div>
 
-<table style="caption-side: top; font-size:18px; font-size: 12px; width: auto !important; margin-left: auto; margin-right: auto;border-bottom: 0;" class="table table-striped table-hover">
-<caption style="font-size: initial !important;">
-Table: Cox-PH Results for log_fold_decline
-</caption>
-<thead>
-<tr>
-<th style="text-align:center;">
-biomarker
-</th>
-<th style="text-align:center;">
-log(HR)
-</th>
-<th style="text-align:center;">
-CI
-</th>
-<th style="text-align:center;">
-pvalue
-</th>
-<th style="text-align:center;">
-p_adjusted
-</th>
-<th style="text-align:center;">
-significant
-</th>
-<th style="text-align:center;">
-ph_test
-</th>
-<th style="text-align:center;">
-coxph_asssumption
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align:center;">
-SHIV-SF162P3 gp70 V1V2
-</td>
-<td style="text-align:center;">
--0.658
-</td>
-<td style="text-align:center;width: 150px; ">
--1.359, 0.043
-</td>
-<td style="text-align:center;">
-0.066
-</td>
-<td style="text-align:center;">
-0.263
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.615
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-700010058 V1V2
-</td>
-<td style="text-align:center;">
--0.375
-</td>
-<td style="text-align:center;width: 150px; ">
--0.926, 0.175
-</td>
-<td style="text-align:center;">
-0.181
-</td>
-<td style="text-align:center;">
-0.389
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.799
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-A244/PP V1V2
-</td>
-<td style="text-align:center;">
--0.287
-</td>
-<td style="text-align:center;width: 150px; ">
--0.714, 0.139
-</td>
-<td style="text-align:center;">
-0.187
-</td>
-<td style="text-align:center;">
-0.373
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.464
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-AE.A244 V1V2 Tags/293F
-</td>
-<td style="text-align:center;">
--0.365
-</td>
-<td style="text-align:center;width: 150px; ">
--0.968, 0.238
-</td>
-<td style="text-align:center;">
-0.235
-</td>
-<td style="text-align:center;">
-0.470
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.791
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-1012.11.TC21.3257 V1V2
-</td>
-<td style="text-align:center;">
--0.322
-</td>
-<td style="text-align:center;width: 150px; ">
--0.892, 0.248
-</td>
-<td style="text-align:center;">
-0.268
-</td>
-<td style="text-align:center;">
-0.757
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.415
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-C.1086C_V1_V2 Tags
-</td>
-<td style="text-align:center;">
--0.386
-</td>
-<td style="text-align:center;width: 150px; ">
--1.122, 0.350
-</td>
-<td style="text-align:center;">
-0.304
-</td>
-<td style="text-align:center;">
-0.608
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.147
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-62357.14 V1V2
-</td>
-<td style="text-align:center;">
--0.203
-</td>
-<td style="text-align:center;width: 150px; ">
--0.592, 0.187
-</td>
-<td style="text-align:center;">
-0.308
-</td>
-<td style="text-align:center;">
-0.410
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.300
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-001428.2.42 V1V2
-</td>
-<td style="text-align:center;">
--0.280
-</td>
-<td style="text-align:center;width: 150px; ">
--0.880, 0.320
-</td>
-<td style="text-align:center;">
-0.360
-</td>
-<td style="text-align:center;">
-0.720
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.449
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-A2441FD6
-</td>
-<td style="text-align:center;">
-0.322
-</td>
-<td style="text-align:center;width: 150px; ">
--0.409, 1.053
-</td>
-<td style="text-align:center;">
-0.387
-</td>
-<td style="text-align:center;">
-0.700
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.404
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-1086C_D7gp120.avi/293F
-</td>
-<td style="text-align:center;">
--0.624
-</td>
-<td style="text-align:center;width: 150px; ">
--2.070, 0.822
-</td>
-<td style="text-align:center;">
-0.398
-</td>
-<td style="text-align:center;">
-0.945
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.040
-</td>
-<td style="text-align:center;">
-Doesn’t hold
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-1012_11.TC21D11gp120.avi
-</td>
-<td style="text-align:center;">
--0.673
-</td>
-<td style="text-align:center;width: 150px; ">
--2.272, 0.926
-</td>
-<td style="text-align:center;">
-0.409
-</td>
-<td style="text-align:center;">
-0.409
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.080
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp41
-</td>
-<td style="text-align:center;">
--0.550
-</td>
-<td style="text-align:center;width: 150px; ">
--2.002, 0.902
-</td>
-<td style="text-align:center;">
-0.458
-</td>
-<td style="text-align:center;">
-0.611
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.902
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-1086C gp140C_avi
-</td>
-<td style="text-align:center;">
--0.493
-</td>
-<td style="text-align:center;width: 150px; ">
--2.070, 1.083
-</td>
-<td style="text-align:center;">
-0.540
-</td>
-<td style="text-align:center;">
-0.652
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.136
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-14281FD6
-</td>
-<td style="text-align:center;">
--0.271
-</td>
-<td style="text-align:center;width: 150px; ">
--1.137, 0.596
-</td>
-<td style="text-align:center;">
-0.540
-</td>
-<td style="text-align:center;">
-0.636
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.596
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-1394C9_G1.D11gp120.avi
-</td>
-<td style="text-align:center;">
--0.537
-</td>
-<td style="text-align:center;width: 150px; ">
--2.294, 1.220
-</td>
-<td style="text-align:center;">
-0.549
-</td>
-<td style="text-align:center;">
-0.952
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.040
-</td>
-<td style="text-align:center;">
-Doesn’t hold
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp140 Mos1 fibritin
-</td>
-<td style="text-align:center;">
--0.513
-</td>
-<td style="text-align:center;width: 150px; ">
--2.194, 1.167
-</td>
-<td style="text-align:center;">
-0.549
-</td>
-<td style="text-align:center;">
-0.677
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.209
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-BF1266_431a_V1V2
-</td>
-<td style="text-align:center;">
--0.127
-</td>
-<td style="text-align:center;width: 150px; ">
--0.561, 0.307
-</td>
-<td style="text-align:center;">
-0.568
-</td>
-<td style="text-align:center;">
-0.804
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.527
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-SHIVSF162P3.5gp140opt_avi/293F
-</td>
-<td style="text-align:center;">
--0.447
-</td>
-<td style="text-align:center;width: 150px; ">
--2.058, 1.163
-</td>
-<td style="text-align:center;">
-0.586
-</td>
-<td style="text-align:center;">
-0.952
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.073
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-Ce1086_B2 V1V2
-</td>
-<td style="text-align:center;">
--0.156
-</td>
-<td style="text-align:center;width: 150px; ">
--0.725, 0.413
-</td>
-<td style="text-align:center;">
-0.590
-</td>
-<td style="text-align:center;">
-0.590
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.484
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-1012_gp140C.avi/293F
-</td>
-<td style="text-align:center;">
--0.427
-</td>
-<td style="text-align:center;width: 150px; ">
--1.984, 1.130
-</td>
-<td style="text-align:center;">
-0.591
-</td>
-<td style="text-align:center;">
-0.775
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.070
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-Con S gp140 CFI
-</td>
-<td style="text-align:center;">
--0.578
-</td>
-<td style="text-align:center;width: 150px; ">
--2.722, 1.565
-</td>
-<td style="text-align:center;">
-0.597
-</td>
-<td style="text-align:center;">
-0.851
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.232
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-1428_gp140C.avi/293F
-</td>
-<td style="text-align:center;">
--0.378
-</td>
-<td style="text-align:center;width: 150px; ">
--1.836, 1.080
-</td>
-<td style="text-align:center;">
-0.611
-</td>
-<td style="text-align:center;">
-0.815
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.149
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-RHPA4259.7 V1V2
-</td>
-<td style="text-align:center;">
-0.115
-</td>
-<td style="text-align:center;width: 150px; ">
--0.355, 0.584
-</td>
-<td style="text-align:center;">
-0.632
-</td>
-<td style="text-align:center;">
-0.674
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.439
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-1428_D11gp120.avi/293F
-</td>
-<td style="text-align:center;">
--0.268
-</td>
-<td style="text-align:center;width: 150px; ">
--1.824, 1.287
-</td>
-<td style="text-align:center;">
-0.735
-</td>
-<td style="text-align:center;">
-0.735
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.488
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-BF1266_gp140C.avi/293F
-</td>
-<td style="text-align:center;">
--0.268
-</td>
-<td style="text-align:center;width: 150px; ">
--1.851, 1.314
-</td>
-<td style="text-align:center;">
-0.740
-</td>
-<td style="text-align:center;">
-0.915
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.033
-</td>
-<td style="text-align:center;">
-Doesn’t hold
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-1394C9G1 V1V2
-</td>
-<td style="text-align:center;">
-0.053
-</td>
-<td style="text-align:center;width: 150px; ">
--0.262, 0.367
-</td>
-<td style="text-align:center;">
-0.743
-</td>
-<td style="text-align:center;">
-0.781
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.831
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70_B.CaseA_V1_V2
-</td>
-<td style="text-align:center;">
-0.091
-</td>
-<td style="text-align:center;width: 150px; ">
--0.525, 0.707
-</td>
-<td style="text-align:center;">
-0.772
-</td>
-<td style="text-align:center;">
-0.772
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.438
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-SF162.LS.D11gp120C.avi/293F
-</td>
-<td style="text-align:center;">
--0.188
-</td>
-<td style="text-align:center;width: 150px; ">
--1.571, 1.195
-</td>
-<td style="text-align:center;">
-0.790
-</td>
-<td style="text-align:center;">
-0.854
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.011
-</td>
-<td style="text-align:center;">
-Doesn’t hold
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp140 C97ZA fibritin
-</td>
-<td style="text-align:center;">
--0.193
-</td>
-<td style="text-align:center;width: 150px; ">
--1.623, 1.236
-</td>
-<td style="text-align:center;">
-0.791
-</td>
-<td style="text-align:center;">
-0.888
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.159
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-1394C9_gp140C.avi/293F
-</td>
-<td style="text-align:center;">
--0.186
-</td>
-<td style="text-align:center;width: 150px; ">
--1.615, 1.243
-</td>
-<td style="text-align:center;">
-0.798
-</td>
-<td style="text-align:center;">
-0.993
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.018
-</td>
-<td style="text-align:center;">
-Doesn’t hold
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-SF162.LS.gp140C
-</td>
-<td style="text-align:center;">
--0.152
-</td>
-<td style="text-align:center;width: 150px; ">
--2.081, 1.777
-</td>
-<td style="text-align:center;">
-0.877
-</td>
-<td style="text-align:center;">
-0.995
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.150
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-9004S.gp140C.avi
-</td>
-<td style="text-align:center;">
--0.055
-</td>
-<td style="text-align:center;width: 150px; ">
--0.796, 0.687
-</td>
-<td style="text-align:center;">
-0.885
-</td>
-<td style="text-align:center;">
-0.990
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.999
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-gp70-9004SS_A3_4 V1V2
-</td>
-<td style="text-align:center;">
-0.006
-</td>
-<td style="text-align:center;width: 150px; ">
--0.411, 0.422
-</td>
-<td style="text-align:center;">
-0.979
-</td>
-<td style="text-align:center;">
-0.979
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.705
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-Con 6 gp120/B
-</td>
-<td style="text-align:center;">
--0.006
-</td>
-<td style="text-align:center;width: 150px; ">
--0.738, 0.726
-</td>
-<td style="text-align:center;">
-0.987
-</td>
-<td style="text-align:center;">
-0.987
-</td>
-<td style="text-align:center;">
-No
-</td>
-<td style="text-align:center;">
-0.993
-</td>
-<td style="text-align:center;">
-Holds
-</td>
-</tr>
-</tbody>
-<tfoot>
-<tr>
-<td style="padding: 0; " colspan="100%">
-<span style="font-style: italic;">Note: </span> <sup></sup> Results from
-Cox-PH models adjusted for Regimen. <sup></sup> PH test p-value should
-be \> 0.05; significant indicates FDR \< 0.2.
-</td>
-</tr>
-</tfoot>
-</table>
-
-<div style="margin-bottom: 20px;">
-
-</div>
+### Table 3: Cox-PH Results for log10 Fold Rise (peak to baseline)
 
 <table style="caption-side: top; font-size:18px; font-size: 12px; width: auto !important; margin-left: auto; margin-right: auto;border-bottom: 0;" class="table table-striped table-hover">
 <caption style="font-size: initial !important;">
@@ -3796,6 +2869,941 @@ be \> 0.05; significant indicates FDR \< 0.2.
 
 </div>
 
+### Table 4: Cox-PH Results for log10 Fold Decline (peak to pre-challenge)
+
+<table style="caption-side: top; font-size:18px; font-size: 12px; width: auto !important; margin-left: auto; margin-right: auto;border-bottom: 0;" class="table table-striped table-hover">
+<caption style="font-size: initial !important;">
+Table: Cox-PH Results for log_fold_decline
+</caption>
+<thead>
+<tr>
+<th style="text-align:center;">
+biomarker
+</th>
+<th style="text-align:center;">
+log(HR)
+</th>
+<th style="text-align:center;">
+CI
+</th>
+<th style="text-align:center;">
+pvalue
+</th>
+<th style="text-align:center;">
+p_adjusted
+</th>
+<th style="text-align:center;">
+significant
+</th>
+<th style="text-align:center;">
+ph_test
+</th>
+<th style="text-align:center;">
+coxph_asssumption
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+SHIV-SF162P3 gp70 V1V2
+</td>
+<td style="text-align:center;">
+-0.658
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.359, 0.043
+</td>
+<td style="text-align:center;">
+0.066
+</td>
+<td style="text-align:center;">
+0.263
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.615
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-700010058 V1V2
+</td>
+<td style="text-align:center;">
+-0.375
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.926, 0.175
+</td>
+<td style="text-align:center;">
+0.181
+</td>
+<td style="text-align:center;">
+0.389
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.799
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-A244/PP V1V2
+</td>
+<td style="text-align:center;">
+-0.287
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.714, 0.139
+</td>
+<td style="text-align:center;">
+0.187
+</td>
+<td style="text-align:center;">
+0.373
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.464
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+AE.A244 V1V2 Tags/293F
+</td>
+<td style="text-align:center;">
+-0.365
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.968, 0.238
+</td>
+<td style="text-align:center;">
+0.235
+</td>
+<td style="text-align:center;">
+0.470
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.791
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-1012.11.TC21.3257 V1V2
+</td>
+<td style="text-align:center;">
+-0.322
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.892, 0.248
+</td>
+<td style="text-align:center;">
+0.268
+</td>
+<td style="text-align:center;">
+0.757
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.415
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+C.1086C_V1_V2 Tags
+</td>
+<td style="text-align:center;">
+-0.386
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.122, 0.350
+</td>
+<td style="text-align:center;">
+0.304
+</td>
+<td style="text-align:center;">
+0.608
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.147
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-62357.14 V1V2
+</td>
+<td style="text-align:center;">
+-0.203
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.592, 0.187
+</td>
+<td style="text-align:center;">
+0.308
+</td>
+<td style="text-align:center;">
+0.410
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.300
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-001428.2.42 V1V2
+</td>
+<td style="text-align:center;">
+-0.280
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.880, 0.320
+</td>
+<td style="text-align:center;">
+0.360
+</td>
+<td style="text-align:center;">
+0.720
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.449
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+A2441FD6
+</td>
+<td style="text-align:center;">
+0.322
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.409, 1.053
+</td>
+<td style="text-align:center;">
+0.387
+</td>
+<td style="text-align:center;">
+0.700
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.404
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+1086C_D7gp120.avi/293F
+</td>
+<td style="text-align:center;">
+-0.624
+</td>
+<td style="text-align:center;width: 150px; ">
+-2.070, 0.822
+</td>
+<td style="text-align:center;">
+0.398
+</td>
+<td style="text-align:center;">
+0.945
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.040
+</td>
+<td style="text-align:center;">
+Doesn’t hold
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+1012_11.TC21D11gp120.avi
+</td>
+<td style="text-align:center;">
+-0.673
+</td>
+<td style="text-align:center;width: 150px; ">
+-2.272, 0.926
+</td>
+<td style="text-align:center;">
+0.409
+</td>
+<td style="text-align:center;">
+0.409
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.080
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp41
+</td>
+<td style="text-align:center;">
+-0.550
+</td>
+<td style="text-align:center;width: 150px; ">
+-2.002, 0.902
+</td>
+<td style="text-align:center;">
+0.458
+</td>
+<td style="text-align:center;">
+0.611
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.902
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+1086C gp140C_avi
+</td>
+<td style="text-align:center;">
+-0.493
+</td>
+<td style="text-align:center;width: 150px; ">
+-2.070, 1.083
+</td>
+<td style="text-align:center;">
+0.540
+</td>
+<td style="text-align:center;">
+0.652
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.136
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+14281FD6
+</td>
+<td style="text-align:center;">
+-0.271
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.137, 0.596
+</td>
+<td style="text-align:center;">
+0.540
+</td>
+<td style="text-align:center;">
+0.636
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.596
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+1394C9_G1.D11gp120.avi
+</td>
+<td style="text-align:center;">
+-0.537
+</td>
+<td style="text-align:center;width: 150px; ">
+-2.294, 1.220
+</td>
+<td style="text-align:center;">
+0.549
+</td>
+<td style="text-align:center;">
+0.952
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.040
+</td>
+<td style="text-align:center;">
+Doesn’t hold
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp140 Mos1 fibritin
+</td>
+<td style="text-align:center;">
+-0.513
+</td>
+<td style="text-align:center;width: 150px; ">
+-2.194, 1.167
+</td>
+<td style="text-align:center;">
+0.549
+</td>
+<td style="text-align:center;">
+0.677
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.209
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-BF1266_431a_V1V2
+</td>
+<td style="text-align:center;">
+-0.127
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.561, 0.307
+</td>
+<td style="text-align:center;">
+0.568
+</td>
+<td style="text-align:center;">
+0.804
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.527
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+SHIVSF162P3.5gp140opt_avi/293F
+</td>
+<td style="text-align:center;">
+-0.447
+</td>
+<td style="text-align:center;width: 150px; ">
+-2.058, 1.163
+</td>
+<td style="text-align:center;">
+0.586
+</td>
+<td style="text-align:center;">
+0.952
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.073
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-Ce1086_B2 V1V2
+</td>
+<td style="text-align:center;">
+-0.156
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.725, 0.413
+</td>
+<td style="text-align:center;">
+0.590
+</td>
+<td style="text-align:center;">
+0.590
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.484
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+1012_gp140C.avi/293F
+</td>
+<td style="text-align:center;">
+-0.427
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.984, 1.130
+</td>
+<td style="text-align:center;">
+0.591
+</td>
+<td style="text-align:center;">
+0.775
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.070
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+Con S gp140 CFI
+</td>
+<td style="text-align:center;">
+-0.578
+</td>
+<td style="text-align:center;width: 150px; ">
+-2.722, 1.565
+</td>
+<td style="text-align:center;">
+0.597
+</td>
+<td style="text-align:center;">
+0.851
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.232
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+1428_gp140C.avi/293F
+</td>
+<td style="text-align:center;">
+-0.378
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.836, 1.080
+</td>
+<td style="text-align:center;">
+0.611
+</td>
+<td style="text-align:center;">
+0.815
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.149
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-RHPA4259.7 V1V2
+</td>
+<td style="text-align:center;">
+0.115
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.355, 0.584
+</td>
+<td style="text-align:center;">
+0.632
+</td>
+<td style="text-align:center;">
+0.674
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.439
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+1428_D11gp120.avi/293F
+</td>
+<td style="text-align:center;">
+-0.268
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.824, 1.287
+</td>
+<td style="text-align:center;">
+0.735
+</td>
+<td style="text-align:center;">
+0.735
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.488
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+BF1266_gp140C.avi/293F
+</td>
+<td style="text-align:center;">
+-0.268
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.851, 1.314
+</td>
+<td style="text-align:center;">
+0.740
+</td>
+<td style="text-align:center;">
+0.915
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.033
+</td>
+<td style="text-align:center;">
+Doesn’t hold
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-1394C9G1 V1V2
+</td>
+<td style="text-align:center;">
+0.053
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.262, 0.367
+</td>
+<td style="text-align:center;">
+0.743
+</td>
+<td style="text-align:center;">
+0.781
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.831
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70_B.CaseA_V1_V2
+</td>
+<td style="text-align:center;">
+0.091
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.525, 0.707
+</td>
+<td style="text-align:center;">
+0.772
+</td>
+<td style="text-align:center;">
+0.772
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.438
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+SF162.LS.D11gp120C.avi/293F
+</td>
+<td style="text-align:center;">
+-0.188
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.571, 1.195
+</td>
+<td style="text-align:center;">
+0.790
+</td>
+<td style="text-align:center;">
+0.854
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.011
+</td>
+<td style="text-align:center;">
+Doesn’t hold
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp140 C97ZA fibritin
+</td>
+<td style="text-align:center;">
+-0.193
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.623, 1.236
+</td>
+<td style="text-align:center;">
+0.791
+</td>
+<td style="text-align:center;">
+0.888
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.159
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+1394C9_gp140C.avi/293F
+</td>
+<td style="text-align:center;">
+-0.186
+</td>
+<td style="text-align:center;width: 150px; ">
+-1.615, 1.243
+</td>
+<td style="text-align:center;">
+0.798
+</td>
+<td style="text-align:center;">
+0.993
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.018
+</td>
+<td style="text-align:center;">
+Doesn’t hold
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+SF162.LS.gp140C
+</td>
+<td style="text-align:center;">
+-0.152
+</td>
+<td style="text-align:center;width: 150px; ">
+-2.081, 1.777
+</td>
+<td style="text-align:center;">
+0.877
+</td>
+<td style="text-align:center;">
+0.995
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.150
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+9004S.gp140C.avi
+</td>
+<td style="text-align:center;">
+-0.055
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.796, 0.687
+</td>
+<td style="text-align:center;">
+0.885
+</td>
+<td style="text-align:center;">
+0.990
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.999
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+gp70-9004SS_A3_4 V1V2
+</td>
+<td style="text-align:center;">
+0.006
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.411, 0.422
+</td>
+<td style="text-align:center;">
+0.979
+</td>
+<td style="text-align:center;">
+0.979
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.705
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+Con 6 gp120/B
+</td>
+<td style="text-align:center;">
+-0.006
+</td>
+<td style="text-align:center;width: 150px; ">
+-0.738, 0.726
+</td>
+<td style="text-align:center;">
+0.987
+</td>
+<td style="text-align:center;">
+0.987
+</td>
+<td style="text-align:center;">
+No
+</td>
+<td style="text-align:center;">
+0.993
+</td>
+<td style="text-align:center;">
+Holds
+</td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<td style="padding: 0; " colspan="100%">
+<span style="font-style: italic;">Note: </span> <sup></sup> Results from
+Cox-PH models adjusted for Regimen. <sup></sup> PH test p-value should
+be \> 0.05; significant indicates FDR \< 0.2.
+</td>
+</tr>
+</tfoot>
+</table>
+
+<div style="margin-bottom: 20px;">
+
+</div>
+
 ## Summary of Findings
 
 ### 1. log_AUC_wk56 (Peak Immunity)
@@ -3861,3 +3869,7 @@ be \> 0.05; significant indicates FDR \< 0.2.
 
 5.  PH violations occur in isolated cases, maybe we can consider
     time-varying covariates.
+
+6.  We decided to select the immunogenicity markers for aim 2 from these
+    results based on a threshold of raw p-value \< 0.2 (union of
+    biomarkers that satisfy this rule across all 4 exposures).
