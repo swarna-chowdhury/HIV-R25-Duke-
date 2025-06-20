@@ -1,0 +1,266 @@
+---
+title: "Aim 2 - Fitting GeM-LR Model"
+author: "Swarna Chowdhury"
+date: "`r  Sys.Date()`"
+output: github_document
+---  
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo= F, fig.align = "center", fig.pos = "H", out.extra = '', warning = FALSE, message= FALSE)
+```
+
+```{r Baseinfo,eval=FALSE}
+# General info 
+#
+# Created: 2025-06-19
+#
+# Author: Swarna Chowdhury
+#
+# Program: fitting_GeMLR.rmd
+# 
+# Description: Implementation of aim 2 from the SAP. 
+#              
+#--- --- --- --- --- --- --- --- --- --- --- --- --- 
+#--- --- --- --- --- --- --- --- --- --- --- --- --- 
+```
+
+```{r libs}
+library(readxl)
+library(tidyverse)
+library(tidyr)
+library(dplyr)
+library(knitr)
+library(ggfortify)
+library(ggplot2)
+library(umap)
+```
+
+# Introduction
+
+## Study Objective
+
+To identify immune-based subgroups predictive of protection using GeMLR (machine learning clustering).
+
+## Analysis Approach
+
+We will implement the Generative Mixture of Logistic Regression (GeM-LR) framework using the binary outcome variable Uninfected (1 = uninfected, 0 = infected). The model will be fit separately at week 56 and week 72 using the log10-transformed variables as inputs. Variables for GeM-LR will be selected based on Aim 1 results. Top features will be selected for Aim 2 based on a threshold of p-value< 0.2.
+
+Before fitting the model, we will perform exploratory data analysis using Principal Component Analysis (PCA) and uniform manifold approximation and projection (UMAP) to understand overall data structure and variance across animals. Lastly, we will do K-means clustering for both PCA and UMAP.
+
+GeM-LR will be fit using a Gaussian Mixture Model (GMM) to define latent clusters. We will apply covariance shrinkage for GMM components using a shrinkage level of 0.9, and vary the number of components C from 2 to 4. To improve robustness, only the top few most variable biomarkers (by variance) will be used to define clusters, while the full feature set will be used in the logistic regressions within each cluster.
+
+First, we read in the original data and the imputed data (imputation of missing log10(AUC) and log10(fold change)). 
+```{r readdata, results= "hide"}
+# Path of files
+pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
+
+# Name of files
+file_nhp <-"13-19_NHP.xlsx"
+file_bama <-"Tomaras_Lab_BAMA_IgG_NHP_13_19_analysis_data_v1.xlsx"
+
+df_nhp <- read_excel(file.path(pathtofile,
+                               file_nhp)) %>% 
+  mutate(infected=ifelse(Uninfected==1, 0, 1))
+
+df_bama <- read_excel(file.path(pathtofile,
+                               file_bama))
+df_imputed <- readRDS("~/swarna-chowdhury-hiv-r25-2025/Data exploration/df_imputed.rds")
+
+# Data structure
+str(df_imputed)
+str(df_nhp)
+
+# Merge timeToInfection2 and infected info into df_imputed
+df_merged <- df_imputed %>%
+  left_join(df_nhp %>% select(animal_ID, timeToInfection2, infected, Regimen),
+            by = c("participantid" = "animal_ID"))
+```
+
+## Principal Component Analysis (PCA)
+
+```{r pca_regi, options}
+# Function to run PCA
+run_pca <- function(df, metric, visit) {
+  df_wide <- df %>%
+  filter(visitid == visit) %>%
+  select(participantid, analyte, !!sym(metric)) %>%
+  pivot_wider(names_from = analyte, values_from = !!sym(metric)) 
+  
+  prcomp(df_wide %>% select(-participantid), scale = F)
+}
+
+# Run PCA
+pca_a56       <- run_pca(df_merged, "log_AUC", 56)
+pca_a72       <- run_pca(df_merged, "log_AUC", 72)
+pca_frise     <- run_pca(df_merged, "log_fold_change", 56)
+pca_fdecline  <- run_pca(df_merged, "log_fold_change", 72)
+
+# Creating a function to plot the 4 PCA plots
+run_pca_plot <- function(df, visit, pca, title) {
+  # Store Regimen info
+  key <- df %>%
+    filter(visitid == visit) %>%
+    select(participantid, Regimen) %>%
+    distinct()
+
+  # Plot using autoplot from ggfortify
+  autoplot(pca,
+          data = key,
+          fill = 'Regimen',
+          color = "black",
+          loadings = F,
+          shape =21, size= 3,
+          main = paste(title)
+          ) +
+  theme_bw()
+}
+
+# Run PCA plots
+p_a56       <- run_pca_plot(df_merged, 56, pca_a56, "PCA: log10 AUC at Visit 56 (peak) grouped by regimen")
+p_a72       <- run_pca_plot(df_merged, 72, pca_a72, "PCA: log10 AUC at Visit 72 (pre-challenge) grouped by regimen")
+p_frise     <- run_pca_plot(df_merged, 56, pca_frise, "PCA: log10 Fold Rise (peak to baseline) grouped by regimen")
+p_fdecline  <- run_pca_plot(df_merged, 72, pca_fdecline, "PCA: log10 Fold Decline (peak to pre-challenge) grouped by regimen")
+
+# Display
+print(p_a56)
+print(p_a72)
+print(p_frise)
+print(p_fdecline)
+```
+
+### K-means Clustering on PCA 
+```{r kmeans_pca, options}
+# Run K-Means on PCA output
+run_kmeans_pca <- function(pca_res, n_clusters) {
+  kmeans(pca_res$x[,1:2], centers = n_clusters, nstart = 25)
+}
+
+km_pca_a56 <- run_kmeans_pca(pca_a56, n_clusters = 3)
+km_pca_a72 <- run_kmeans_pca(pca_a72, n_clusters = 3)
+km_pca_frise <- run_kmeans_pca(pca_frise, n_clusters = 3)
+km_pca_fdecline <- run_kmeans_pca(pca_fdecline, n_clusters = 3)
+
+# Plot PCA with clusters + regimen
+plot_pca_clusters <- function(pca_res, df, visit, clusters, title) {
+  # Key with Regimen
+  key <- df %>%
+    filter(visitid == visit) %>%
+    select(participantid, Regimen) %>%
+    distinct()
+  
+  # Re-add participantid
+  df_plot <- data.frame(
+    participantid = key$participantid,
+    PC1 = pca_res$x[, 1],
+    PC2 = pca_res$x[, 2],
+    cluster = factor(clusters$cluster)
+  ) %>%
+    left_join(key, by = "participantid")
+  
+  ggplot(df_plot, aes(x = PC1, y = PC2, color = Regimen, shape = cluster)) +
+    geom_point(size = 3) +
+    labs(title = title, shape = "Cluster") +
+    theme_bw()
+}
+
+
+# Plot results
+plot_pca_clusters(pca_a56, df_merged, 56, km_pca_a56, "PCA + K-Means: log10 AUC at Visit 56")
+plot_pca_clusters(pca_a72, df_merged, 72, km_pca_a72, "PCA + K-Means: log10 AUC at Visit 72")
+plot_pca_clusters(pca_frise, df_merged, 56, km_pca_frise, "PCA + K-Means: log10 Fold Rise")
+plot_pca_clusters(pca_fdecline, df_merged, 72, km_pca_fdecline, "PCA + K-Means: log10 Fold Decline")
+```
+
+# Uniform Manifold Approximation and Projection (UMAP)
+
+```{r umap_regi, options}
+# Function to run UMAP
+run_umap <- function(df, metric, visit) {
+  df_wide <- df %>%
+    filter(visitid == visit) %>%
+    select(participantid, analyte, !!sym(metric)) %>%
+    pivot_wider(names_from = analyte, values_from = !!sym(metric))
+  
+  out <- umap(df_wide %>% select(-participantid))
+  list(layout = out$layout, participantid = df_wide$participantid)
+}
+
+# Run UMAP
+umap_a56       <- run_umap(df_merged, "log_AUC", 56)
+umap_a72       <- run_umap(df_merged, "log_AUC", 72)
+umap_frise     <- run_umap(df_merged, "log_fold_change", 56)
+umap_fdecline  <- run_umap(df_merged, "log_fold_change", 72)
+
+# Creating a function to plot the 4 UMAP plots
+run_umap_plot <- function(df, visit, umap_out, title) {
+  key <- df %>% filter(visitid == visit) %>%
+    select(participantid, Regimen) %>% distinct()
+  umap_df <- data.frame(
+    participantid = umap_out$participantid,
+    UMAP1 = umap_out$layout[,1],
+    UMAP2 = umap_out$layout[,2]
+  ) %>% left_join(key, by = "participantid")
+  
+  ggplot(umap_df, aes(x = UMAP1, y = UMAP2, fill = Regimen)) +
+    geom_point(shape = 21, size = 3, color = "black", alpha = 0.7) +
+    theme_bw() +
+    labs(title = title)
+}
+
+# Generate UMAP plots
+u_a56      <- run_umap_plot(df_merged, 56, umap_a56, title = "UMAP: log10 AUC at Visit 56 (peak) grouped by regimen")
+u_a72      <- run_umap_plot(df_merged, 72, umap_a72, title = "UMAP: log10 AUC at Visit 72 (pre-challenge) grouped by regimen")
+u_frise    <- run_umap_plot(df_merged, 56, umap_frise, title = "UMAP: log10 Fold Rise (peak to baseline) grouped by regimen")
+u_fdecline <- run_umap_plot(df_merged, 72, umap_fdecline, title = "UMAP: log10 Fold Decline (peak to pre-challenge) grouped by regimen")
+
+# Display them
+print(u_a56)
+print(u_a72)
+print(u_frise)
+print(u_fdecline)
+```
+
+### K-means Clustering on UMAP
+```{r kmeans_umap, options}
+# K-means on UMAP output
+run_kmeans_umap <- function(umap_out, n_clusters = 3) {
+  kmeans(umap_out$layout, centers = n_clusters, nstart = 25)
+}
+
+km_umap_a56       <- run_kmeans_umap(umap_a56, 3)
+km_umap_a72       <- run_kmeans_umap(umap_a72, 3)
+km_umap_frise     <- run_kmeans_umap(umap_frise, 3)
+km_umap_fdecline  <- run_kmeans_umap(umap_fdecline, 3)
+
+# Plot UMAP with clusters + regimen
+plot_umap_clusters <- function(df, visit, umap_out, clusters, title) {
+  key <- df %>%
+    filter(visitid == visit) %>%
+    select(participantid, Regimen) %>%
+    distinct()
+
+  umap_df <- data.frame(
+    participantid = umap_out$participantid,
+    UMAP1 = umap_out$layout[,1],
+    UMAP2 = umap_out$layout[,2],
+    cluster = factor(clusters$cluster)
+  ) %>%
+    left_join(key, by = "participantid")
+  
+    
+  ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = Regimen, shape = cluster)) +
+    geom_point(size = 3,, alpha = 0.7) +
+    theme_bw() +
+    labs(title = title, shape = "Cluster")
+}
+
+# Plot them
+print(plot_umap_clusters(df_merged, 56, umap_a56, km_umap_a56, "UMAP + K-Means: log10 AUC at Visit 56"))
+print(plot_umap_clusters(df_merged, 72, umap_a72, km_umap_a72, "UMAP + K-Means: log10 AUC at Visit 72"))
+print(plot_umap_clusters(df_merged, 56, umap_frise, km_umap_frise, "UMAP + K-Means: log10 Fold Rise"))
+print(plot_umap_clusters(df_merged, 72, umap_fdecline, km_umap_fdecline, "UMAP + K-Means: log10 Fold Decline"))
+```
+
+
+
+
