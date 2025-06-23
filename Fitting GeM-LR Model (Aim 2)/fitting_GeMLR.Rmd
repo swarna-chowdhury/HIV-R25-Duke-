@@ -33,6 +33,7 @@ library(knitr)
 library(ggfortify)
 library(ggplot2)
 library(umap)
+library(reshape2)
 ```
 
 # Introduction
@@ -43,9 +44,9 @@ To identify immune-based subgroups predictive of protection using GeMLR (machine
 
 ## Analysis Approach
 
-We will implement the Generative Mixture of Logistic Regression (GeM-LR) framework using the binary outcome variable Uninfected (1 = uninfected, 0 = infected). The model will be fit separately at week 56 and week 72 using the log10-transformed variables as inputs. Variables for GeM-LR will be selected based on Aim 1 results. Top features will be selected for Aim 2 based on a threshold of p-value< 0.2.
+We will implement the Generative Mixture of Logistic Regression (GeM-LR) framework using the binary outcome variable Uninfected (1 = uninfected, 0 = infected). The model will be fit separately at week 56 and week 72 using the log10-transformed variables as inputs. Immunogenicity markers for GeM-LR will be selected based on Aim 1 results. Top features will be selected for Aim 2 based on a threshold of raw p-value<0.2 (union of biomarkers that satisfy this rule across all 4 exposures).
 
-Before fitting the model, we will perform exploratory data analysis using Principal Component Analysis (PCA) and uniform manifold approximation and projection (UMAP) to understand overall data structure and variance across animals. Lastly, we will do K-means clustering for both PCA and UMAP.
+Before fitting the model, we will perform exploratory data analysis using Principal Component Analysis (PCA) and uniform manifold approximation and projection (UMAP) along with k-means clustering to understand overall data structure and variance across animals. We will also plot correlation matrix heatmaps for those markers across the four exposures.
 
 GeM-LR will be fit using a Gaussian Mixture Model (GMM) to define latent clusters. We will apply covariance shrinkage for GMM components using a shrinkage level of 0.9, and vary the number of components C from 2 to 4. To improve robustness, only the top few most variable biomarkers (by variance) will be used to define clusters, while the full feature set will be used in the logistic regressions within each cluster.
 
@@ -90,10 +91,10 @@ run_pca <- function(df, metric, visit) {
 }
 
 # Run PCA
-pca_a56       <- run_pca(df_merged, "log_AUC", 56)
-pca_a72       <- run_pca(df_merged, "log_AUC", 72)
-pca_frise     <- run_pca(df_merged, "log_fold_change", 56)
-pca_fdecline  <- run_pca(df_merged, "log_fold_change", 72)
+pca_a56 <- run_pca(df_merged, "log_AUC", 56)
+pca_a72 <- run_pca(df_merged, "log_AUC", 72)
+pca_frise <- run_pca(df_merged, "log_fold_change", 56)
+pca_fdecline <- run_pca(df_merged, "log_fold_change", 72)
 
 # Creating a function to plot the 4 PCA plots
 run_pca_plot <- function(df, visit, pca, title) {
@@ -116,10 +117,10 @@ run_pca_plot <- function(df, visit, pca, title) {
 }
 
 # Run PCA plots
-p_a56       <- run_pca_plot(df_merged, 56, pca_a56, "PCA: log10 AUC at Visit 56 (peak) grouped by regimen")
-p_a72       <- run_pca_plot(df_merged, 72, pca_a72, "PCA: log10 AUC at Visit 72 (pre-challenge) grouped by regimen")
-p_frise     <- run_pca_plot(df_merged, 56, pca_frise, "PCA: log10 Fold Rise (peak to baseline) grouped by regimen")
-p_fdecline  <- run_pca_plot(df_merged, 72, pca_fdecline, "PCA: log10 Fold Decline (peak to pre-challenge) grouped by regimen")
+p_a56 <- run_pca_plot(df_merged, 56, pca_a56, "PCA: log10 AUC at Visit 56 (peak) grouped by regimen")
+p_a72 <- run_pca_plot(df_merged, 72, pca_a72, "PCA: log10 AUC at Visit 72 (pre-challenge) grouped by regimen")
+p_frise <- run_pca_plot(df_merged, 56, pca_frise, "PCA: log10 Fold Rise (peak to baseline) grouped by regimen")
+p_fdecline <- run_pca_plot(df_merged, 72, pca_fdecline, "PCA: log10 Fold Decline (peak to pre-challenge) grouped by regimen")
 
 # Display
 print(p_a56)
@@ -186,10 +187,10 @@ run_umap <- function(df, metric, visit) {
 }
 
 # Run UMAP
-umap_a56       <- run_umap(df_merged, "log_AUC", 56)
-umap_a72       <- run_umap(df_merged, "log_AUC", 72)
-umap_frise     <- run_umap(df_merged, "log_fold_change", 56)
-umap_fdecline  <- run_umap(df_merged, "log_fold_change", 72)
+umap_a56 <- run_umap(df_merged, "log_AUC", 56)
+umap_a72 <- run_umap(df_merged, "log_AUC", 72)
+umap_frise <- run_umap(df_merged, "log_fold_change", 56)
+umap_fdecline <- run_umap(df_merged, "log_fold_change", 72)
 
 # Creating a function to plot the 4 UMAP plots
 run_umap_plot <- function(df, visit, umap_out, title) {
@@ -208,9 +209,9 @@ run_umap_plot <- function(df, visit, umap_out, title) {
 }
 
 # Generate UMAP plots
-u_a56      <- run_umap_plot(df_merged, 56, umap_a56, title = "UMAP: log10 AUC at Visit 56 (peak) grouped by regimen")
-u_a72      <- run_umap_plot(df_merged, 72, umap_a72, title = "UMAP: log10 AUC at Visit 72 (pre-challenge) grouped by regimen")
-u_frise    <- run_umap_plot(df_merged, 56, umap_frise, title = "UMAP: log10 Fold Rise (peak to baseline) grouped by regimen")
+u_a56 <- run_umap_plot(df_merged, 56, umap_a56, title = "UMAP: log10 AUC at Visit 56 (peak) grouped by regimen")
+u_a72 <- run_umap_plot(df_merged, 72, umap_a72, title = "UMAP: log10 AUC at Visit 72 (pre-challenge) grouped by regimen")
+u_frise <- run_umap_plot(df_merged, 56, umap_frise, title = "UMAP: log10 Fold Rise (peak to baseline) grouped by regimen")
 u_fdecline <- run_umap_plot(df_merged, 72, umap_fdecline, title = "UMAP: log10 Fold Decline (peak to pre-challenge) grouped by regimen")
 
 # Display them
@@ -227,10 +228,10 @@ run_kmeans_umap <- function(umap_out, n_clusters = 3) {
   kmeans(umap_out$layout, centers = n_clusters, nstart = 25)
 }
 
-km_umap_a56       <- run_kmeans_umap(umap_a56, 3)
-km_umap_a72       <- run_kmeans_umap(umap_a72, 3)
-km_umap_frise     <- run_kmeans_umap(umap_frise, 3)
-km_umap_fdecline  <- run_kmeans_umap(umap_fdecline, 3)
+km_umap_a56 <- run_kmeans_umap(umap_a56, 3)
+km_umap_a72  <- run_kmeans_umap(umap_a72, 3)
+km_umap_frise <- run_kmeans_umap(umap_frise, 3)
+km_umap_fdecline <- run_kmeans_umap(umap_fdecline, 3)
 
 # Plot UMAP with clusters + regimen
 plot_umap_clusters <- function(df, visit, umap_out, clusters, title) {
@@ -261,6 +262,108 @@ print(plot_umap_clusters(df_merged, 56, umap_frise, km_umap_frise, "UMAP + K-Mea
 print(plot_umap_clusters(df_merged, 72, umap_fdecline, km_umap_fdecline, "UMAP + K-Means: log10 Fold Decline"))
 ```
 
+## Correlation Matrix Heatmaps
 
+```{r heatmap, out.width= "120%"}
+# List of 34 biomarkers
+biomarkers <- unique(df_merged$analyte)
+
+# Function to compute correlation 
+compute_corr <- function(df, metric, visit, biomarkers) {
+  # Subset and reshape to wide format
+  mat <- df %>%
+    filter(visitid == visit, analyte %in% biomarkers) %>%
+    select(participantid, analyte, !!sym(metric)) %>%
+    pivot_wider(names_from = analyte, values_from = !!sym(metric)) %>%
+    select(-participantid) %>%
+    as.matrix()
+
+  # Compute pairwise Pearson correlations
+  cor(mat)
+}
+
+# Compute correlation 
+cormat_auc56 <- compute_corr(df_merged, "log_AUC", 56, biomarkers)
+cormat_auc72 <- compute_corr(df_merged, "log_AUC", 72, biomarkers)
+cormat_frise <- compute_corr(df_merged, "log_fold_change", 56, biomarkers)
+cormat_fdecline <- compute_corr(df_merged, "log_fold_change", 72, biomarkers)
+
+# Function to plot correlation heatmap
+plot_corr_heatmap <- function(cormat, title, ax_textsize) {
+  # Keep upper triangle only to avoid duplicates
+  get_upper_tri <- function(c) {
+    c[lower.tri(c)] <- NA
+    c
+  }
+  upper_tri <- get_upper_tri(cormat)
+
+  # Convert to long format
+  melted <- melt(upper_tri, na.rm = TRUE)
+
+  # Plot
+  ggplot(melted, aes(x = Var2, y = Var1, fill = value)) +
+    geom_tile(color = "white") +
+    scale_fill_gradient2(
+      low = "blue", high = "red", mid = "white",
+      midpoint = 0, limit = c(-1, 1),
+      name = "Pearson\nCorrelation"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1, size = ax_textsize),
+      axis.text.y = element_text(size = ax_textsize)
+    ) +
+    coord_fixed() +
+    labs(
+      title = title,
+      x = "", y = ""
+    )
+}
+
+# Generate and display heatmaps
+heatmap_a56 <- plot_corr_heatmap(cormat_auc56, "Correlation Heatmap: log10 AUC at Visit 56", 5)
+heatmap_a72 <- plot_corr_heatmap(cormat_auc72, "Correlation Heatmap: log10 AUC at Visit 72", 5)
+heatmap_frise <- plot_corr_heatmap(cormat_frise, "Correlation Heatmap: log10 Fold Rise", 5)
+heatmap_fdecline <- plot_corr_heatmap(cormat_fdecline, "Correlation Heatmap: log10 Fold Decline", 5)
+
+print(heatmap_a56)
+print(heatmap_a72)
+print(heatmap_frise)
+print(heatmap_fdecline)
+```
+
+### Heatmaps for selected biomarkers
+
+We will use the Cox-PH results from aim 1 to filter biomarkers for which raw p-value<0.2 across all exposures and plot the heatmaps for these selected biomarkers here.
+
+```{r filter_markers, options}
+# Read the results df from aim1
+results_coxph <- readRDS("~/swarna-chowdhury-hiv-r25-2025/Fitting Cox-PH Models (Aim 1)/results_coxph.rds")
+
+# Identify biomarkers with any raw p_value < 0.2 across exposures
+markers_for_aim2 <- results_coxph %>%
+  filter(p_value < 0.2) %>%
+  distinct(biomarker) %>%
+  pull(biomarker)
+
+# Show the names
+cat("Selected biomarkers:")
+print(markers_for_aim2)
+```
+
+```{r heatmap_fil, options}
+# Compute correlation for selected biomarkers
+cormat_auc56_fil <- compute_corr(df_merged, "log_AUC", 56, markers_for_aim2)
+cormat_auc72_fil <- compute_corr(df_merged, "log_AUC", 72, markers_for_aim2)
+cormat_frise_fil <- compute_corr(df_merged, "log_fold_change", 56, markers_for_aim2)
+cormat_fdecline_fil <- compute_corr(df_merged, "log_fold_change", 72, markers_for_aim2)
+
+# Display heatmaps for selected biomarkers
+plot_corr_heatmap(cormat_auc56_fil, "Correlation Heatmap: log10 AUC at Visit 56 for selected biomarkers", 10)
+plot_corr_heatmap(cormat_auc72_fil, "Correlation Heatmap: log10 AUC at Visit 72 for selected biomarkers", 10)
+plot_corr_heatmap(cormat_frise_fil, "Correlation Heatmap: log10 Fold Rise for selected biomarkers", 10)
+plot_corr_heatmap(cormat_fdecline_fil, "Correlation Heatmap: log10 Fold Decline for selected biomarkers", 10)
+
+```
 
 
