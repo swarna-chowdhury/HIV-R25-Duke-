@@ -1,7 +1,7 @@
 Aim 2 - Fitting GeM-LR Model
 ================
 Swarna Chowdhury
-2025-06-20
+2025-06-25
 
 # Introduction
 
@@ -41,21 +41,135 @@ missing log10(AUC) and log10(fold change)).
 
 <img src="fitting_GeMLR_files/figure-gfm/pca_regi, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/pca_regi, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/pca_regi, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/pca_regi, options-4.png"  style="display: block; margin: auto;" />
 
+#### **1. PCA: log10 AUC at Visit 56 (Peak Immunity)**
+
+**Axes variance explained:** PC1 = 48.6%, PC2 = 11.7%
+**Interpretation:**
+
+- **High separation along PC1:** Suggests that nearly half of the
+  variance in peak AUC values is captured by this first component.
+- **Clustering by Regimen:** Moderate visual overlap, but some potential
+  differences among groups (e.g., Ad26/Ad26 appears more scattered or
+  isolated).
+- **Conclusion:** Biomarker profiles at peak immunity show substantial
+  variability, with some influence of vaccine regimen, though clusters
+  are not fully distinct.
+
+#### **2. PCA: log10 AUC at Visit 72 (Pre-challenge)**
+
+**Axes variance explained:** PC1 = 49.8%, PC2 = 12.4%
+**Interpretation:**
+
+- **Similar variance pattern to Visit 56:** Most variation is still
+  explained by PC1, though the overall spread is somewhat tighter.
+- **Group overlap:** Even more overlap across regimens, indicating
+  convergence of immune profiles before challenge.
+- **Conclusion:** While peak responses are more variable, pre-challenge
+  AUC responses are more homogeneous, reducing regimen separation.
+
+#### **3. PCA: log10 Fold Rise (Peak to Baseline)**
+
+**Axes variance explained:** PC1 = 36.6%, PC2 = 13.7%
+**Interpretation:**
+
+- **Lower explained variance by PC1:** Indicates more complex structure
+  in fold-rise data, suggesting individual-level heterogeneity in immune
+  boost from baseline.
+- **Conclusion:** Fold rise from baseline captures more nuanced
+  variation than raw AUC, but still does not strongly segregate
+  regimens.
+
+#### **4. PCA: log10 Fold Decline (Peak to Pre-challenge)**
+
+**Axes variance explained:** PC1 = 33.0%, PC2 = 11.3%
+**Interpretation:**
+
+- **Even lower variance explained by PC1:** Indicates a highly
+  individual pattern of immune waning.
+- **Most overlap across regimens:** Fold decline profiles are fairly
+  uniform across regimens in PCA space.
+- **Conclusion:** Decline patterns are less driven by regimen and more
+  by within-subject or other individual-level factors.
+
+#### **Overall Summary**
+
+- **Strongest signal** (most variation and mild regimen separation):
+  **log10 AUC at Visit 56**
+- **Most homogeneous responses:** **log10 AUC at Visit 72** and **Fold
+  Decline**
+- **Highest complexity (lowest PC1 variance):** **Fold Rise** and **Fold
+  Decline**, which may still capture biologically meaningful response
+  patterns
+
+These plots suggest that for GeMLR or clustering, the **log10 AUC at
+Visit 56** may provide the clearest separation signal, while fold
+changes may require more sophisticated modeling to extract latent
+structure.
+
 ### K-means Clustering on PCA
 
 <img src="fitting_GeMLR_files/figure-gfm/kmeans_pca, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca, options-4.png"  style="display: block; margin: auto;" />
+
+The PCA + K-means clustering results across all four exposures (log10
+AUC at weeks 56 and 72, log10 fold rise, and log10 fold decline) reveal
+three distinct clusters that are not strictly aligned with the vaccine
+regimens. While some overlap exists between regimen and cluster
+membership, the clusters often contain animals from multiple regimens,
+indicating that immune response profiles (captured by these exposures)
+vary within regimens and are better grouped by underlying patterns in
+the biomarker data. Notably, the clusters appear more clearly separated
+in the fold change exposures, especially for fold rise, suggesting that
+dynamic changes in antibody levels may capture more informative
+variation for grouping animals than static AUC measures. These clusters
+can now be explored further using GeMLR to assess their predictive
+relevance for infection risk.
 
 # Uniform Manifold Approximation and Projection (UMAP)
 
 <img src="fitting_GeMLR_files/figure-gfm/umap_regi, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/umap_regi, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/umap_regi, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/umap_regi, options-4.png"  style="display: block; margin: auto;" />
 
+The UMAP plots show that there is modest separation of samples by
+vaccine regimen, especially for log10 AUC at Visit 56 (peak) where we
+observe some curved structure with partial grouping (e.g., Ad26/Env and
+Ad26/MVA+Env appearing more to the left/top while Ad26/Ad26 leans toward
+the bottom right). However, for Visit 72 AUC and both fold change
+exposures (rise and decline), the samples appear more intermixed across
+regimens, indicating less discrimination in the reduced 2D UMAP space.
+This suggests that while some immunological signatures at peak may be
+somewhat regimen-informative, the fold change variables show weaker
+structure. Overall, the UMAP results are consistent with what PCA
+suggested—peak responses (Visit 56 AUC) offer the clearest structure,
+while the other exposures have no strong separation.
+
 ### K-means Clustering on UMAP
 
 <img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-4.png"  style="display: block; margin: auto;" />
+The K-means clustering on UMAP projections reveals moderately
+well-separated clusters across the four exposures, with some degree of
+overlap between regimens. At Visit 56 (log10 AUC), clusters show spatial
+stratification, particularly along UMAP2, with some alignment to regimen
+groups. Visit 72 (log10 AUC) displays more diffuse clustering with
+increased mixing across regimens. For log10 Fold Rise, clusters appear
+more distinct along both UMAP dimensions, indicating stronger separation
+of immune response profiles post-vaccination. In contrast, log10 Fold
+Decline exhibits relatively weaker clustering structure and greater
+intermixing, suggesting that differences in waning responses are less
+pronounced across groups.
 
 ## Correlation Matrix Heatmaps
 
 <img src="fitting_GeMLR_files/figure-gfm/heatmap-1.png" width="120%"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/heatmap-2.png" width="120%"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/heatmap-3.png" width="120%"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/heatmap-4.png" width="120%"  style="display: block; margin: auto;" />
+
+The four heatmaps display pairwise Pearson correlations among the
+selected biomarkers across different exposures. At Week 56 and Week 72
+for log10 AUC, many biomarkers exhibit strong positive correlations
+(deep red), indicating high redundancy or shared response patterns
+across markers. The fold-rise heatmap also shows clusters of correlated
+markers, though with slightly more variability and a few weak or
+negative correlations. In contrast, the fold-decline heatmap displays
+the greatest heterogeneity, with several weak or even negative
+correlations, suggesting that this measure captures more diverse or
+independent immune response patterns.
 
 ### Heatmaps for selected biomarkers
 
@@ -63,13 +177,147 @@ We will use the Cox-PH results from aim 1 to filter biomarkers for which
 raw p-value\<0.2 across all exposures and plot the heatmaps for these
 selected biomarkers here.
 
-    ## Selected biomarkers:
+<table class=" lightable-classic table" style="font-family: Helvetica; width: auto !important; margin-left: auto; margin-right: auto; font-size: 12px; margin-left: auto; margin-right: auto;">
 
-    ##  [1] "1012_11.TC21D11gp120.avi"    "1428_D11gp120.avi/293F"     
-    ##  [3] "14281FD6"                    "gp70-62357.14 V1V2"         
-    ##  [5] "gp70-700010058 V1V2"         "gp70-9004SS_A3_4 V1V2"      
-    ##  [7] "gp70-A244/PP V1V2"           "AE.A244 V1V2 Tags/293F"     
-    ##  [9] "gp41"                        "gp70-Ce1086_B2 V1V2"        
-    ## [11] "SF162.LS.D11gp120C.avi/293F" "SHIV-SF162P3 gp70 V1V2"
+<thead>
+
+<tr>
+
+<th style="padding-bottom:0; padding-left:3px;padding-right:3px;text-align: center; font-weight: bold; " colspan="3">
+
+<div style="border-bottom: 1px solid #111111; margin-bottom: -1px; ">
+
+Table: Selected biomarkers for Aim 2
+
+</div>
+
+</th>
+
+</tr>
+
+<tr>
+
+<th style="border-bottom:hidden;padding-bottom:0; padding-left:3px;padding-right:3px;text-align: center; " colspan="3">
+
+<div style="border-bottom: 1px solid #ddd; padding-bottom: 5px; ">
+
+Biomarkers
+
+</div>
+
+</th>
+
+</tr>
+
+<tr>
+
+<th style="text-align:left;">
+
+</th>
+
+<th style="text-align:left;">
+
+</th>
+
+<th style="text-align:left;">
+
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:left;">
+
+1012_11.TC21D11gp120.avi
+</td>
+
+<td style="text-align:left;">
+
+gp70-700010058 V1V2
+</td>
+
+<td style="text-align:left;">
+
+gp41
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+1428_D11gp120.avi/293F
+</td>
+
+<td style="text-align:left;">
+
+gp70-9004SS_A3_4 V1V2
+</td>
+
+<td style="text-align:left;">
+
+gp70-Ce1086_B2 V1V2
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+14281FD6
+</td>
+
+<td style="text-align:left;">
+
+gp70-A244/PP V1V2
+</td>
+
+<td style="text-align:left;">
+
+SF162.LS.D11gp120C.avi/293F
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:left;">
+
+gp70-62357.14 V1V2
+</td>
+
+<td style="text-align:left;">
+
+AE.A244 V1V2 Tags/293F
+</td>
+
+<td style="text-align:left;">
+
+SHIV-SF162P3 gp70 V1V2
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
 
 <img src="fitting_GeMLR_files/figure-gfm/heatmap_fil, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/heatmap_fil, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/heatmap_fil, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/heatmap_fil, options-4.png"  style="display: block; margin: auto;" />
+The heatmaps for the selected biomarkers across the four exposures
+(log10 AUC at Visit 56 and 72, and log10 fold rise and decline) reveal
+moderate to strong positive correlations among most pairs, suggesting a
+degree of shared immunogenic response patterns. At both Visit 56 and 72,
+AUC biomarkers generally show tighter correlation structure compared to
+fold metrics. For the fold rise and decline measures, while many
+correlations remain moderate, there are some weaker and even negative
+associations indicating greater heterogeneity in how biomarkers respond
+over time. Overall, the selected biomarkers exhibit sufficient
+correlation diversity to suggest exploration in predictive clustering
+while avoiding severe redundancy.
