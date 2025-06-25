@@ -428,7 +428,6 @@ markers_matrix <- matrix(markers_padded, nrow = n_rows, byrow = FALSE)
 
 # Create table without column names
 kbl(markers_matrix, col.names = rep("", n_cols), escape = FALSE) %>%
-  add_header_above(c("Biomarkers" = n_cols)) %>%
   kable_classic(full_width = FALSE, html_font = "Helvetica") %>%
   kable_styling(position = "center", font_size = 12) %>%
   kableExtra::add_header_above(c("Table: Selected biomarkers for Aim 2" = n_cols), bold = TRUE)
