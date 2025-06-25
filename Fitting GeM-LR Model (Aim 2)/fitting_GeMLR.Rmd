@@ -188,7 +188,7 @@ print(p_fdecline)
 These plots suggest that for GeMLR or clustering, the **log10 AUC at Visit 56** may provide the clearest separation signal, while fold changes may require more sophisticated modeling to extract latent structure.
 
 
-### K-means Clustering on PCA 
+### K-means Clustering on PCA by Regimen
 ```{r kmeans_pca, options}
 # Run K-Means on PCA output
 run_kmeans_pca <- function(pca_res, n_clusters) {
@@ -233,6 +233,41 @@ plot_pca_clusters(pca_fdecline, df_merged, 72, km_pca_fdecline, "PCA + K-Means: 
 
 The PCA + K-means clustering results across all four exposures (log10 AUC at weeks 56 and 72, log10 fold rise, and log10 fold decline) reveal three distinct clusters that are not strictly aligned with the vaccine regimens. While some overlap exists between regimen and cluster membership, the clusters often contain animals from multiple regimens, indicating that immune response profiles (captured by these exposures) vary within regimens and are better grouped by underlying patterns in the biomarker data. Notably, the clusters appear more clearly separated in the fold change exposures, especially for fold rise, suggesting that dynamic changes in antibody levels may capture more informative variation for grouping animals than static AUC measures. These clusters can now be explored further using GeMLR to assess their predictive relevance for infection risk.
 
+### K-means Clustering on PCA by Protection Status
+```{r kmeans_pca_protection, options}
+# Plot PCA with clusters + protection Status
+plot_pca_clusters_protection <- function(pca_res, df, visit, clusters, title) {
+  # Key with protection Status
+  key <- df %>%
+    filter(visitid == visit) %>%
+    select(participantid, infected) %>%
+    distinct()
+  
+  # Re-add participantid
+  df_plot <- data.frame(
+    participantid = key$participantid,
+    PC1 = pca_res$x[, 1],
+    PC2 = pca_res$x[, 2],
+    cluster = factor(clusters$cluster)
+  ) %>%
+    left_join(key, by = "participantid")%>%
+    mutate(
+      infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))
+    )
+
+  ggplot(df_plot, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+    geom_point(size = 3) +
+    labs(title = title, shape = "Cluster", color = "Status") +
+    theme_bw()
+}
+
+
+# Plot results
+plot_pca_clusters_protection(pca_a56, df_merged, 56, km_pca_a56, "PCA + K-Means: log10 AUC at Visit 56")
+plot_pca_clusters_protection(pca_a72, df_merged, 72, km_pca_a72, "PCA + K-Means: log10 AUC at Visit 72")
+plot_pca_clusters_protection(pca_frise, df_merged, 56, km_pca_frise, "PCA + K-Means: log10 Fold Rise")
+plot_pca_clusters_protection(pca_fdecline, df_merged, 72, km_pca_fdecline, "PCA + K-Means: log10 Fold Decline")
+```
 
 # Uniform Manifold Approximation and Projection (UMAP)
 
@@ -285,7 +320,7 @@ print(u_fdecline)
 
 The UMAP plots show that there is modest separation of samples by vaccine regimen, especially for log10 AUC at Visit 56 (peak) where we observe some curved structure with partial grouping (e.g., Ad26/Env and Ad26/MVA+Env appearing more to the left/top while Ad26/Ad26 leans toward the bottom right). However, for Visit 72 AUC and both fold change exposures (rise and decline), the samples appear more intermixed across regimens, indicating less discrimination in the reduced 2D UMAP space. This suggests that while some immunological signatures at peak may be somewhat regimen-informative, the fold change variables show weaker structure. Overall, the UMAP results are consistent with what PCA suggested—peak responses (Visit 56 AUC) offer the clearest structure, while the other exposures have no strong separation.
 
-### K-means Clustering on UMAP
+### K-means Clustering on UMAP by Regimen
 ```{r kmeans_umap, options}
 # K-means on UMAP output
 run_kmeans_umap <- function(umap_out, n_clusters = 3) {
@@ -326,6 +361,39 @@ print(plot_umap_clusters(df_merged, 56, umap_frise, km_umap_frise, "UMAP + K-Mea
 print(plot_umap_clusters(df_merged, 72, umap_fdecline, km_umap_fdecline, "UMAP + K-Means: log10 Fold Decline"))
 ```
 The K-means clustering on UMAP projections reveals moderately well-separated clusters across the four exposures, with some degree of overlap between regimens. At Visit 56 (log10 AUC), clusters show spatial stratification, particularly along UMAP2, with some alignment to regimen groups. Visit 72 (log10 AUC) displays more diffuse clustering with increased mixing across regimens. For log10 Fold Rise, clusters appear more distinct along both UMAP dimensions, indicating stronger separation of immune response profiles post-vaccination. In contrast, log10 Fold Decline exhibits relatively weaker clustering structure and greater intermixing, suggesting that differences in waning responses are less pronounced across groups. 
+
+### K-means Clustering on UMAP by Protection Status
+```{r kmeans_umap_protection, options}
+# Plot UMAP with clusters + protection status
+plot_umap_clusters_protection <- function(df, visit, umap_out, clusters, title) {
+  key <- df %>%
+    filter(visitid == visit) %>%
+    select(participantid, infected) %>%
+    distinct()
+
+  umap_df <- data.frame(
+    participantid = umap_out$participantid,
+    UMAP1 = umap_out$layout[,1],
+    UMAP2 = umap_out$layout[,2],
+    cluster = factor(clusters$cluster)
+  ) %>%
+    left_join(key, by = "participantid")%>%
+    mutate(
+      infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))
+    )
+  
+  ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+    geom_point(size = 3) +
+    labs(title = title, shape = "Cluster", color = "Status") +
+    theme_bw()
+}
+
+# Plot them
+print(plot_umap_clusters_protection(df_merged, 56, umap_a56, km_umap_a56, "UMAP + K-Means: log10 AUC at Visit 56"))
+print(plot_umap_clusters_protection(df_merged, 72, umap_a72, km_umap_a72, "UMAP + K-Means: log10 AUC at Visit 72"))
+print(plot_umap_clusters_protection(df_merged, 56, umap_frise, km_umap_frise, "UMAP + K-Means: log10 Fold Rise"))
+print(plot_umap_clusters_protection(df_merged, 72, umap_fdecline, km_umap_fdecline, "UMAP + K-Means: log10 Fold Decline"))
+```
 
 ## Correlation Matrix Heatmaps
 

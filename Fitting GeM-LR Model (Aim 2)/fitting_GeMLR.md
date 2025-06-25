@@ -110,7 +110,7 @@ Visit 56** may provide the clearest separation signal, while fold
 changes may require more sophisticated modeling to extract latent
 structure.
 
-### K-means Clustering on PCA
+### K-means Clustering on PCA by Regimen
 
 <img src="fitting_GeMLR_files/figure-gfm/kmeans_pca, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca, options-4.png"  style="display: block; margin: auto;" />
 
@@ -127,6 +127,10 @@ dynamic changes in antibody levels may capture more informative
 variation for grouping animals than static AUC measures. These clusters
 can now be explored further using GeMLR to assess their predictive
 relevance for infection risk.
+
+### K-means Clustering on PCA by Protection Status
+
+<img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_protection, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_protection, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_protection, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_protection, options-4.png"  style="display: block; margin: auto;" />
 
 # Uniform Manifold Approximation and Projection (UMAP)
 
@@ -145,7 +149,7 @@ structure. Overall, the UMAP results are consistent with what PCA
 suggested—peak responses (Visit 56 AUC) offer the clearest structure,
 while the other exposures have no strong separation.
 
-### K-means Clustering on UMAP
+### K-means Clustering on UMAP by Regimen
 
 <img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-4.png"  style="display: block; margin: auto;" />
 The K-means clustering on UMAP projections reveals moderately
@@ -159,6 +163,10 @@ of immune response profiles post-vaccination. In contrast, log10 Fold
 Decline exhibits relatively weaker clustering structure and greater
 intermixing, suggesting that differences in waning responses are less
 pronounced across groups.
+
+### K-means Clustering on UMAP by Protection Status
+
+<img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_protection, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_protection, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_protection, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_protection, options-4.png"  style="display: block; margin: auto;" />
 
 ## Correlation Matrix Heatmaps
 
