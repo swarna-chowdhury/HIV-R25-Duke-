@@ -134,7 +134,9 @@ print(p_fdecline)
 
 #### **1. PCA: log10 AUC at Visit 56 (Peak Immunity)**
 
-**Axes variance explained:** PC1 = 48.6%, PC2 = 11.7%
+**Axes variance explained:** PC1 = 48.6%, PC2 = 11.7%. 
+\newline
+
 **Interpretation:**
 
 - **High separation along PC1:** Suggests that nearly half of the variance in peak AUC values is captured by this first component.
@@ -144,7 +146,9 @@ print(p_fdecline)
 
 #### **2. PCA: log10 AUC at Visit 72 (Pre-challenge)**
 
-**Axes variance explained:** PC1 = 49.8%, PC2 = 12.4%
+**Axes variance explained:** PC1 = 49.8%, PC2 = 12.4%. 
+\newline
+
 **Interpretation:**
 
 - **Similar variance pattern to Visit 56:** Most variation is still explained by PC1, though the overall spread is somewhat tighter.
@@ -154,7 +158,9 @@ print(p_fdecline)
 
 #### **3. PCA: log10 Fold Rise (Peak to Baseline)**
 
-**Axes variance explained:** PC1 = 36.6%, PC2 = 13.7%
+**Axes variance explained:** PC1 = 36.6%, PC2 = 13.7%. 
+\newline
+
 **Interpretation:**
 
 - **Lower explained variance by PC1:** Indicates more complex structure in fold-rise data, suggesting individual-level heterogeneity in immune boost from baseline.
@@ -163,7 +169,9 @@ print(p_fdecline)
 
 #### **4. PCA: log10 Fold Decline (Peak to Pre-challenge)**
 
-**Axes variance explained:** PC1 = 33.0%, PC2 = 11.3%
+**Axes variance explained:** PC1 = 33.0%, PC2 = 11.3%. 
+\newline
+
 **Interpretation:**
 
 - **Even lower variance explained by PC1:** Indicates a highly individual pattern of immune waning.
@@ -173,9 +181,9 @@ print(p_fdecline)
 
 #### **Overall Summary**
 
-- **Strongest signal** (most variation and mild regimen separation): **log10 AUC at Visit 56**
-- **Most homogeneous responses:** **log10 AUC at Visit 72** and **Fold Decline**
-- **Highest complexity (lowest PC1 variance):** **Fold Rise** and **Fold Decline**, which may still capture biologically meaningful response patterns
+- **Strongest signal** (most variation and mild regimen separation): **log10 AUC at Visit 56**.
+- **Most homogeneous responses:** **log10 AUC at Visit 72** and **Fold Decline**.
+- **Highest complexity (lowest PC1 variance):** **Fold Rise** and **Fold Decline**, which may still capture biologically meaningful response patterns.
 
 These plots suggest that for GeMLR or clustering, the **log10 AUC at Visit 56** may provide the clearest separation signal, while fold changes may require more sophisticated modeling to extract latent structure.
 

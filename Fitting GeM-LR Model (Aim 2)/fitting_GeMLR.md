@@ -43,7 +43,8 @@ missing log10(AUC) and log10(fold change)).
 
 #### **1. PCA: log10 AUC at Visit 56 (Peak Immunity)**
 
-**Axes variance explained:** PC1 = 48.6%, PC2 = 11.7%
+**Axes variance explained:** PC1 = 48.6%, PC2 = 11.7%.
+
 **Interpretation:**
 
 - **High separation along PC1:** Suggests that nearly half of the
@@ -57,7 +58,8 @@ missing log10(AUC) and log10(fold change)).
 
 #### **2. PCA: log10 AUC at Visit 72 (Pre-challenge)**
 
-**Axes variance explained:** PC1 = 49.8%, PC2 = 12.4%
+**Axes variance explained:** PC1 = 49.8%, PC2 = 12.4%.
+
 **Interpretation:**
 
 - **Similar variance pattern to Visit 56:** Most variation is still
@@ -69,7 +71,8 @@ missing log10(AUC) and log10(fold change)).
 
 #### **3. PCA: log10 Fold Rise (Peak to Baseline)**
 
-**Axes variance explained:** PC1 = 36.6%, PC2 = 13.7%
+**Axes variance explained:** PC1 = 36.6%, PC2 = 13.7%.
+
 **Interpretation:**
 
 - **Lower explained variance by PC1:** Indicates more complex structure
@@ -81,7 +84,8 @@ missing log10(AUC) and log10(fold change)).
 
 #### **4. PCA: log10 Fold Decline (Peak to Pre-challenge)**
 
-**Axes variance explained:** PC1 = 33.0%, PC2 = 11.3%
+**Axes variance explained:** PC1 = 33.0%, PC2 = 11.3%.
+
 **Interpretation:**
 
 - **Even lower variance explained by PC1:** Indicates a highly
@@ -94,12 +98,12 @@ missing log10(AUC) and log10(fold change)).
 #### **Overall Summary**
 
 - **Strongest signal** (most variation and mild regimen separation):
-  **log10 AUC at Visit 56**
+  **log10 AUC at Visit 56**.
 - **Most homogeneous responses:** **log10 AUC at Visit 72** and **Fold
-  Decline**
+  Decline**.
 - **Highest complexity (lowest PC1 variance):** **Fold Rise** and **Fold
   Decline**, which may still capture biologically meaningful response
-  patterns
+  patterns.
 
 These plots suggest that for GeMLR or clustering, the **log10 AUC at
 Visit 56** may provide the clearest separation signal, while fold
