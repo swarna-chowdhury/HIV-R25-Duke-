@@ -46,7 +46,7 @@ To identify immune-based subgroups predictive of protection using GeMLR (machine
 
 ## Analysis Approach
 
-We will implement the Generative Mixture of Logistic Regression (GeM-LR) framework using the binary outcome variable Uninfected (1 = uninfected, 0 = infected). The model will be fit separately at week 56 and week 72 using the log10-transformed variables as inputs. Immunogenicity markers for GeM-LR will be selected based on Aim 1 results. Top features will be selected for Aim 2 based on a threshold of raw p-value<0.2 (union of biomarkers that satisfy this rule across all 4 exposures).
+We will implement the Generative Mixture of Logistic Regression (GeM-LR) framework using the binary outcome variable Uninfected (1 = uninfected, 0 = infected). Since the vaccine group that matches the human efficacy trial (Ad prime/Ad+gp140 boost) is the primary interest of this analysis, we will include it as a binary indicator (vaccine_prim =1 for Ad prime/Ad+gp140 boost, and vaccine_prim =0 for all other regimens ). The model will be fit separately at week 56 and week 72 using the log10-transformed variables as inputs. Immunogenicity markers for GeM-LR will be selected based on Aim 1 results. Top features will be selected for Aim 2 based on a threshold of raw p-value<0.2 (union of biomarkers that satisfy this rule across all 4 exposures).
 
 Before fitting the model, we will perform exploratory data analysis using Principal Component Analysis (PCA) and uniform manifold approximation and projection (UMAP) along with k-means clustering to understand overall data structure and variance across animals. We will also plot correlation matrix heatmaps for those markers across the four exposures.
 
@@ -76,7 +76,8 @@ str(df_nhp)
 # Merge timeToInfection2 and infected info into df_imputed
 df_merged <- df_imputed %>%
   left_join(df_nhp %>% select(animal_ID, timeToInfection2, infected, Regimen),
-            by = c("participantid" = "animal_ID"))
+            by = c("participantid" = "animal_ID")) %>%
+  mutate(vaccine_prim = ifelse(Regimen == "Ad26 / Ad26+Env", 1, 0))
 ```
 
 ## Principal Component Analysis (PCA)
@@ -269,6 +270,42 @@ plot_pca_clusters_protection(pca_frise, df_merged, 56, km_pca_frise, "PCA + K-Me
 plot_pca_clusters_protection(pca_fdecline, df_merged, 72, km_pca_fdecline, "PCA + K-Means: log10 Fold Decline")
 ```
 
+### K-means Clustering on PCA by vaccine regime Ad prime/Ad+gp140 boost or not
+```{r kmeans_pca_vaccine, options}
+# Plot PCA with clusters + primary vaccine regime
+plot_pca_clusters_vaccine <- function(pca_res, df, visit, clusters, title) {
+  # Key with primary vaccine regime
+  key <- df %>%
+    filter(visitid == visit) %>%
+    select(participantid, vaccine_prim) %>%
+    distinct()
+  
+  # Re-add participantid
+  df_plot <- data.frame(
+    participantid = key$participantid,
+    PC1 = pca_res$x[, 1],
+    PC2 = pca_res$x[, 2],
+    cluster = factor(clusters$cluster)
+  ) %>%
+    left_join(key, by = "participantid")%>%
+    mutate(
+      vaccine_prim = factor(vaccine_prim, levels = c(1, 0), labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))
+    )
+
+  ggplot(df_plot, aes(x = PC1, y = PC2, color = vaccine_prim, shape = cluster)) +
+    geom_point(size = 3) +
+    labs(title = title, shape = "Cluster", color = "Vaccine") +
+    theme_bw()
+}
+
+
+# Plot results
+plot_pca_clusters_vaccine(pca_a56, df_merged, 56, km_pca_a56, "PCA + K-Means: log10 AUC at Visit 56")
+plot_pca_clusters_vaccine(pca_a72, df_merged, 72, km_pca_a72, "PCA + K-Means: log10 AUC at Visit 72")
+plot_pca_clusters_vaccine(pca_frise, df_merged, 56, km_pca_frise, "PCA + K-Means: log10 Fold Rise")
+plot_pca_clusters_vaccine(pca_fdecline, df_merged, 72, km_pca_fdecline, "PCA + K-Means: log10 Fold Decline")
+```
+
 # Uniform Manifold Approximation and Projection (UMAP)
 
 ```{r umap_regi, options}
@@ -360,6 +397,7 @@ print(plot_umap_clusters(df_merged, 72, umap_a72, km_umap_a72, "UMAP + K-Means: 
 print(plot_umap_clusters(df_merged, 56, umap_frise, km_umap_frise, "UMAP + K-Means: log10 Fold Rise"))
 print(plot_umap_clusters(df_merged, 72, umap_fdecline, km_umap_fdecline, "UMAP + K-Means: log10 Fold Decline"))
 ```
+
 The K-means clustering on UMAP projections reveals moderately well-separated clusters across the four exposures, with some degree of overlap between regimens. At Visit 56 (log10 AUC), clusters show spatial stratification, particularly along UMAP2, with some alignment to regimen groups. Visit 72 (log10 AUC) displays more diffuse clustering with increased mixing across regimens. For log10 Fold Rise, clusters appear more distinct along both UMAP dimensions, indicating stronger separation of immune response profiles post-vaccination. In contrast, log10 Fold Decline exhibits relatively weaker clustering structure and greater intermixing, suggesting that differences in waning responses are less pronounced across groups. 
 
 ### K-means Clustering on UMAP by Protection Status
@@ -393,6 +431,39 @@ print(plot_umap_clusters_protection(df_merged, 56, umap_a56, km_umap_a56, "UMAP 
 print(plot_umap_clusters_protection(df_merged, 72, umap_a72, km_umap_a72, "UMAP + K-Means: log10 AUC at Visit 72"))
 print(plot_umap_clusters_protection(df_merged, 56, umap_frise, km_umap_frise, "UMAP + K-Means: log10 Fold Rise"))
 print(plot_umap_clusters_protection(df_merged, 72, umap_fdecline, km_umap_fdecline, "UMAP + K-Means: log10 Fold Decline"))
+```
+
+### K-means Clustering on UMAP by vaccine regime Ad prime/Ad+gp140 boost or not
+```{r kmeans_umap_vaccine, options}
+# Plot UMAP with clusters + primary vaccine regime
+plot_umap_clusters_vaccine <- function(df, visit, umap_out, clusters, title) {
+  key <- df %>%
+    filter(visitid == visit) %>%
+    select(participantid, vaccine_prim) %>%
+    distinct()
+
+  umap_df <- data.frame(
+    participantid = umap_out$participantid,
+    UMAP1 = umap_out$layout[,1],
+    UMAP2 = umap_out$layout[,2],
+    cluster = factor(clusters$cluster)
+  ) %>%
+    left_join(key, by = "participantid")%>%
+    mutate(
+      vaccine_prim = factor(vaccine_prim, levels = c(1, 0), labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))
+    )
+  
+  ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = vaccine_prim, shape = cluster)) +
+    geom_point(size = 3) +
+    labs(title = title, shape = "Cluster", color = "Vaccine") +
+    theme_bw()
+}
+
+# Plot them
+print(plot_umap_clusters_vaccine(df_merged, 56, umap_a56, km_umap_a56, "UMAP + K-Means: log10 AUC at Visit 56"))
+print(plot_umap_clusters_vaccine(df_merged, 72, umap_a72, km_umap_a72, "UMAP + K-Means: log10 AUC at Visit 72"))
+print(plot_umap_clusters_vaccine(df_merged, 56, umap_frise, km_umap_frise, "UMAP + K-Means: log10 Fold Rise"))
+print(plot_umap_clusters_vaccine(df_merged, 72, umap_fdecline, km_umap_fdecline, "UMAP + K-Means: log10 Fold Decline"))
 ```
 
 ## Correlation Matrix Heatmaps
@@ -516,6 +587,7 @@ plot_corr_heatmap(cormat_frise_fil, "Correlation Heatmap: log10 Fold Rise for se
 plot_corr_heatmap(cormat_fdecline_fil, "Correlation Heatmap: log10 Fold Decline for selected biomarkers", 10)
 
 ```
+
 The heatmaps for the selected biomarkers across the four exposures (log10 AUC at Visit 56 and 72, and log10 fold rise and decline) reveal moderate to strong positive correlations among most pairs, suggesting a degree of shared immunogenic response patterns. At both Visit 56 and 72, AUC biomarkers generally show tighter correlation structure compared to fold metrics. For the fold rise and decline measures, while many correlations remain moderate, there are some weaker and even negative associations indicating greater heterogeneity in how biomarkers respond over time. Overall, the selected biomarkers exhibit sufficient correlation diversity to suggest exploration in predictive clustering while avoiding severe redundancy.
 
 

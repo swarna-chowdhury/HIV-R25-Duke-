@@ -1,7 +1,7 @@
 Aim 2 - Fitting GeM-LR Model
 ================
 Swarna Chowdhury
-2025-06-25
+2025-06-26
 
 # Introduction
 
@@ -14,11 +14,15 @@ To identify immune-based subgroups predictive of protection using GeMLR
 
 We will implement the Generative Mixture of Logistic Regression (GeM-LR)
 framework using the binary outcome variable Uninfected (1 = uninfected,
-0 = infected). The model will be fit separately at week 56 and week 72
-using the log10-transformed variables as inputs. Immunogenicity markers
-for GeM-LR will be selected based on Aim 1 results. Top features will be
-selected for Aim 2 based on a threshold of raw p-value\<0.2 (union of
-biomarkers that satisfy this rule across all 4 exposures).
+0 = infected). Since the vaccine group that matches the human efficacy
+trial (Ad prime/Ad+gp140 boost) is the primary interest of this
+analysis, we will include it as a binary indicator (vaccine_prim =1 for
+Ad prime/Ad+gp140 boost, and vaccine_prim =0 for all other regimens ).
+The model will be fit separately at week 56 and week 72 using the
+log10-transformed variables as inputs. Immunogenicity markers for GeM-LR
+will be selected based on Aim 1 results. Top features will be selected
+for Aim 2 based on a threshold of raw p-value\<0.2 (union of biomarkers
+that satisfy this rule across all 4 exposures).
 
 Before fitting the model, we will perform exploratory data analysis
 using Principal Component Analysis (PCA) and uniform manifold
@@ -132,6 +136,10 @@ relevance for infection risk.
 
 <img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_protection, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_protection, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_protection, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_protection, options-4.png"  style="display: block; margin: auto;" />
 
+### K-means Clustering on PCA by vaccine regime Ad prime/Ad+gp140 boost or not
+
+<img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_vaccine, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_vaccine, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_vaccine, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_pca_vaccine, options-4.png"  style="display: block; margin: auto;" />
+
 # Uniform Manifold Approximation and Projection (UMAP)
 
 <img src="fitting_GeMLR_files/figure-gfm/umap_regi, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/umap_regi, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/umap_regi, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/umap_regi, options-4.png"  style="display: block; margin: auto;" />
@@ -152,6 +160,7 @@ while the other exposures have no strong separation.
 ### K-means Clustering on UMAP by Regimen
 
 <img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap, options-4.png"  style="display: block; margin: auto;" />
+
 The K-means clustering on UMAP projections reveals moderately
 well-separated clusters across the four exposures, with some degree of
 overlap between regimens. At Visit 56 (log10 AUC), clusters show spatial
@@ -167,6 +176,10 @@ pronounced across groups.
 ### K-means Clustering on UMAP by Protection Status
 
 <img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_protection, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_protection, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_protection, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_protection, options-4.png"  style="display: block; margin: auto;" />
+
+### K-means Clustering on UMAP by vaccine regime Ad prime/Ad+gp140 boost or not
+
+<img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_vaccine, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_vaccine, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_vaccine, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/kmeans_umap_vaccine, options-4.png"  style="display: block; margin: auto;" />
 
 ## Correlation Matrix Heatmaps
 
@@ -308,6 +321,7 @@ SHIV-SF162P3 gp70 V1V2
 </table>
 
 <img src="fitting_GeMLR_files/figure-gfm/heatmap_fil, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/heatmap_fil, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/heatmap_fil, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/heatmap_fil, options-4.png"  style="display: block; margin: auto;" />
+
 The heatmaps for the selected biomarkers across the four exposures
 (log10 AUC at Visit 56 and 72, and log10 fold rise and decline) reveal
 moderate to strong positive correlations among most pairs, suggesting a
