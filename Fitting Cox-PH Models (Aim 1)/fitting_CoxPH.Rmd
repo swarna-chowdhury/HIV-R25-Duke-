@@ -3,6 +3,7 @@ title: "Aim 1 - Fitting Cox-PH Models"
 author: "Swarna Chowdhury"
 date: "`r  Sys.Date()`"
 output:  github_document
+always_allow_html: true
 ---
 
 ```{r setup, include=FALSE}
@@ -95,6 +96,8 @@ ggsurvplot(our_fit)$plot +
     legend.key.size = unit(0.8, "cm")           
   )
 ```
+
+
 Next, we merge the phenotype data (df_nhp), and immunological data (df_imputed).
 ```{r mergedata, options}
 # Merge timeToInfection2 and infected info into df_imputed
@@ -364,6 +367,208 @@ show_exposure_results(results_split[["log_fold_decline"]], "log_fold_decline")
 5. PH violations occur in isolated cases, maybe we can consider time-varying covariates.
 
 6. We decided to select the immunogenicity markers for aim 2 from these results based on a threshold of raw p-value < 0.2 (union of biomarkers that satisfy this rule across all 4 exposures).
+
+## Results for presentation
+
+### Visualizing AUC and Fold Change
+```{r example, options}
+# Example 1: AUC for one animal
+df_example1 <- df_bama %>% 
+  arrange(participantid, -visitid, analyte) %>% 
+  filter(participantid == participantid[1],
+         visitid == visitid[1],
+         analyte == analyte[1])
+
+# Extract ID and antigen name
+animal_id <- df_example1$participantid[1]
+biomarker <- df_example1$analyte[1]
+
+# Plot with dynamic title
+df_example1 %>% 
+  ggplot(aes(x = dilution, y = fibackgroundnegative)) +
+  geom_point() +
+  geom_line() +
+  geom_area(fill = "lightblue", alpha = 0.5) +
+  scale_x_log10() +
+  theme_bw() +
+  labs(
+    title = paste("Example: AUC Curve for Animal", animal_id, "\nBiomarker:", biomarker),
+    x = "Dilution",
+    y = "fibackgroundnegative"
+  ) +
+  theme_minimal(base_size = 14)+
+  theme(
+        strip.text = element_text(size = 12),
+        axis.text = element_text(size = 10),
+        axis.title = element_text(size = 12)
+      )
+
+
+# Example 2: Fold Change for one animal
+# Choose an example animal with strong fold rise and minimal decline
+# Optionally, filter later to match specific analyte (e.g., one of the significant ones)
+example_animal <- df_bama %>%
+  filter(dilution == 80, visitid %in% c(3, 56, 72)) %>%
+  mutate(
+    log_FI = log10(if_else(fibackgroundnegative < 1, 1, fibackgroundnegative))
+  ) %>%
+  group_by(participantid, analyte) %>%
+  summarize(
+    n_timepoints = n_distinct(visitid),
+    fold_rise = log_FI[visitid == 56] - log_FI[visitid == 3],
+    fold_decline = log_FI[visitid == 56] - log_FI[visitid == 72],
+    .groups = "drop"
+  ) %>%
+  filter(n_timepoints == 3) %>%
+  arrange(desc(fold_rise), fold_decline) %>%
+  slice(1)  # pick top example with high rise, low decline
+
+# Filter data to this animal/analyte
+df_plot <- df_bama %>%
+  filter(
+    participantid == example_animal$participantid,
+    analyte == example_animal$analyte,
+    visitid %in% c(3, 56, 72),
+    dilution == 80
+  ) %>%
+  mutate(
+    log_FI = log10(if_else(fibackgroundnegative < 1, 1, fibackgroundnegative)),
+    visit_week = case_when(
+      visitid == 3 ~ "Week 3",
+      visitid == 56 ~ "Week 56",
+      visitid == 72 ~ "Week 72"
+    )
+  )
+
+# Plot: log10(FI) over time
+ggplot(df_plot, aes(x = factor(visitid, levels = c(3, 56, 72)),
+                    y = log_FI, group = 1)) +
+  geom_line(color = "#377eb8", size = 1.2) +
+  geom_point(size = 3, color = "#377eb8") +
+  scale_x_discrete(labels = c("3" = "Week 3 (baseline)", "56" = "Week 56 (peak immunity)", "72" = "Week 72 (pre-challenge)")) +
+  labs(
+    title = paste("Example: Fold Change for Animal", df_plot$participantid[1],
+                  "\nBiomarker:", df_plot$analyte[1]),
+    x = "Timepoint",
+    y = expression(log[10]~"(FI_bkgd_new at dilution 80)")
+  ) +
+  theme_minimal(base_size = 14)+
+  theme(
+        strip.text = element_text(size = 12),
+        axis.text = element_text(size = 10),
+        axis.title = element_text(size = 12)
+      )
+
+```
+
+### Cox-PH Results
+
+```{r table_presentation, options}
+# Format results: wide format
+summary_table <- results %>%
+  mutate(p_label = sprintf("%.3f%s", p_value, ifelse(p_adj < 0.2, "*", ""))) %>%
+  select(biomarker, exposure, p_label) %>%
+  pivot_wider(names_from = exposure, values_from = p_label) 
+
+# Show formatted table
+kbl(summary_table, caption = "Cox-PH raw p-values by Biomarker and Exposure") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = F) %>%
+    footnote(general = "Astericks mean significance— FDR adjusted p-value<0.2", footnote_as_chunk = T)
+      
+```
+
+### Forestplot for the two significant biomarkers
+```{r forestplot, options}
+# Filter significant biomarkers from fold rise
+sig_fr <- results %>%
+  filter(exposure == "log_fold_rise", p_adj < 0.2) %>%
+  mutate(biomarker = factor(biomarker, levels = rev(biomarker)))  # reverse order for forest
+
+# Forest plot 
+ggplot(sig_fr, aes(x = logHR, y = biomarker)) +
+  geom_point(size = 3) +
+  geom_errorbarh(aes(xmin = CI_lower, xmax = CI_upper), height = 0.2) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  labs(
+    title = "Hazard Ratios (log scale) for Significant Fold Rise Biomarkers",
+    x = "log(HR)", y = "Biomarker"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+### Median-split and Quartile-based K-M Plot for the two significant biomarkers
+```{r km_example, options}
+# Define function to generate both KM plots
+generate_km_plots <- function(data, biomarker_name) {
+  
+  df_km <- data %>%
+    filter(analyte == biomarker_name, visitid == 56, fold_type == "rise") %>%
+    mutate(
+      biomarker_value = log_fold_change,
+      biomarker_binary = if_else(biomarker_value > median(biomarker_value, na.rm = TRUE),
+                                 "High (Above Median)", "Low (Below Median)"),
+      biomarker_quartile = ntile(biomarker_value, 4)
+    ) %>%
+    filter(!is.na(timeToInfection2), !is.na(infected))
+  
+  df_km$biomarker_binary <- factor(df_km$biomarker_binary, 
+                                   levels = c("Low (Below Median)", "High (Above Median)"))
+  
+  # Median split plot
+  fit_bin <- survfit(Surv(timeToInfection2, infected) ~ biomarker_binary, data = df_km)
+  p_median <- ggsurvplot(
+    fit_bin,
+    data = df_km,
+    pval = TRUE,
+    conf.int = TRUE,
+    risk.table = TRUE,
+    legend.title = "Fold Rise",
+    title = paste("K-M Plot:", biomarker_name, "\nStratified by Median Split"),
+    xlab = "Time to SHIV Infection (Weeks)",
+    ylab = "Survival Probability"
+  )
+  
+  # Quartile plot
+  fit_qt <- survfit(Surv(timeToInfection2, infected) ~ factor(biomarker_quartile), data = df_km)
+  p_quartile <- ggsurvplot(
+    fit_qt,
+    data = df_km,
+    pval = TRUE,
+    conf.int = FALSE,
+    risk.table = TRUE,
+    legend.title = "Fold Rise Quartile",
+    title = paste("K-M Plot:", biomarker_name, "\nStratified by Quartiles"),
+    xlab = "Time to SHIV Infection (Weeks)",
+    ylab = "Survival Probability"
+  )
+  
+  return(list(median_plot = p_median, quartile_plot = p_quartile))
+}
+
+# List of biomarkers to loop through
+significant_biomarkers <- c("gp70-Ce1086_B2 V1V2", "SF162.LS.D11gp120C.avi/293F")
+
+# Generate and display plots
+km_plots <- lapply(significant_biomarkers, function(bm) {
+  generate_km_plots(df_merged, bm)
+})
+
+# Display plots
+print(km_plots[[1]]$median_plot)
+print(km_plots[[1]]$quartile_plot)
+
+print(km_plots[[2]]$median_plot)
+print(km_plots[[2]]$quartile_plot)
+```
+
+
+
+
+
+
+
+
+
 
 
 
