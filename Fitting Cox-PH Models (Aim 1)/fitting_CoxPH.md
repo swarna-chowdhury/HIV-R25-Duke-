@@ -1,7 +1,7 @@
 Aim 1 - Fitting Cox-PH Models
 ================
 Swarna Chowdhury
-2025-06-30
+2025-07-01
 
 # Introduction
 
@@ -7506,5 +7506,16 @@ mean significance— FDR adjusted p-value\<0.2
 <img src="fitting_CoxPH_files/figure-gfm/forestplot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Median-split and Quartile-based K-M Plot for the two significant biomarkers
+
+    ## 
+    ## Biomarker: gp70-Ce1086_B2 V1V2 
+    ## Quartile Cutpoints (log10 fold rise):
+    ##   25%   50%   75% 
+    ## 2.345 3.558 4.103 
+    ## 
+    ## Biomarker: SF162.LS.D11gp120C.avi/293F 
+    ## Quartile Cutpoints (log10 fold rise):
+    ##   25%   50%   75% 
+    ## 2.066 2.370 2.727
 
 <img src="fitting_CoxPH_files/figure-gfm/km_example, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/km_example, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/km_example, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/km_example, options-4.png"  style="display: block; margin: auto;" />

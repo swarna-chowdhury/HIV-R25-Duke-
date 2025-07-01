@@ -392,7 +392,7 @@ df_example1 %>%
   scale_x_log10() +
   theme_bw() +
   labs(
-    title = paste("Example: AUC Curve for Animal", animal_id, "\nBiomarker:", biomarker),
+    title = paste("Example: AUC Curve for One Animal \nBiomarker:", biomarker),
     x = "Dilution",
     y = "fibackgroundnegative"
   ) +
@@ -447,8 +447,7 @@ ggplot(df_plot, aes(x = factor(visitid, levels = c(3, 56, 72)),
   geom_point(size = 3, color = "#377eb8") +
   scale_x_discrete(labels = c("3" = "Week 3 (baseline)", "56" = "Week 56 (peak immunity)", "72" = "Week 72 (pre-challenge)")) +
   labs(
-    title = paste("Example: Fold Change for Animal", df_plot$participantid[1],
-                  "\nBiomarker:", df_plot$analyte[1]),
+    title = paste("Example: Fold Change for One Animal \nBiomarker:", df_plot$analyte[1]),
     x = "Timepoint",
     y = expression(log[10]~"(FI_bkgd_new at dilution 80)")
   ) +
@@ -497,8 +496,9 @@ ggplot(sig_fr, aes(x = logHR, y = biomarker)) +
 ```
 
 ### Median-split and Quartile-based K-M Plot for the two significant biomarkers
+
 ```{r km_example, options}
-# Define function to generate both KM plots
+# Define function to generate both KM plots and show quartile cutpoints
 generate_km_plots <- function(data, biomarker_name) {
   
   df_km <- data %>%
@@ -506,20 +506,28 @@ generate_km_plots <- function(data, biomarker_name) {
     mutate(
       biomarker_value = log_fold_change,
       biomarker_binary = if_else(biomarker_value > median(biomarker_value, na.rm = TRUE),
-                                 "High (Above Median)", "Low (Below Median)"),
-      biomarker_quartile = ntile(biomarker_value, 4)
+                                 "High (Above Median)", "Low (Below Median)")
     ) %>%
-    filter(!is.na(timeToInfection2), !is.na(infected))
+    filter(!is.na(timeToInfection2), !is.na(infected)) %>%
+    mutate(
+      biomarker_quartile = ntile(biomarker_value, 4)
+    )
   
+  # Show quartile boundaries
+  quartile_bounds <- quantile(df_km$biomarker_value, probs = c(0.25, 0.5, 0.75), na.rm = TRUE)
+  cat("\nBiomarker:", biomarker_name, "\nQuartile Cutpoints (log10 fold rise):\n")
+  print(round(quartile_bounds, 3))
+  
+  # Ensure order for display
   df_km$biomarker_binary <- factor(df_km$biomarker_binary, 
                                    levels = c("Low (Below Median)", "High (Above Median)"))
   
-  # Median split plot
+  # Median split plot 
   fit_bin <- survfit(Surv(timeToInfection2, infected) ~ biomarker_binary, data = df_km)
   p_median <- ggsurvplot(
     fit_bin,
     data = df_km,
-    pval = TRUE,
+    pval = FALSE,               
     conf.int = TRUE,
     risk.table = TRUE,
     legend.title = "Fold Rise",
@@ -528,12 +536,12 @@ generate_km_plots <- function(data, biomarker_name) {
     ylab = "Survival Probability"
   )
   
-  # Quartile plot
+  # Quartile split plot 
   fit_qt <- survfit(Surv(timeToInfection2, infected) ~ factor(biomarker_quartile), data = df_km)
   p_quartile <- ggsurvplot(
     fit_qt,
     data = df_km,
-    pval = TRUE,
+    pval = FALSE,              
     conf.int = FALSE,
     risk.table = TRUE,
     legend.title = "Fold Rise Quartile",
@@ -545,23 +553,21 @@ generate_km_plots <- function(data, biomarker_name) {
   return(list(median_plot = p_median, quartile_plot = p_quartile))
 }
 
-# List of biomarkers to loop through
+# List of biomarkers
 significant_biomarkers <- c("gp70-Ce1086_B2 V1V2", "SF162.LS.D11gp120C.avi/293F")
 
-# Generate and display plots
+# Generate and display
 km_plots <- lapply(significant_biomarkers, function(bm) {
   generate_km_plots(df_merged, bm)
 })
 
-# Display plots
+# Show plots
 print(km_plots[[1]]$median_plot)
 print(km_plots[[1]]$quartile_plot)
 
 print(km_plots[[2]]$median_plot)
 print(km_plots[[2]]$quartile_plot)
 ```
-
-
 
 
 
