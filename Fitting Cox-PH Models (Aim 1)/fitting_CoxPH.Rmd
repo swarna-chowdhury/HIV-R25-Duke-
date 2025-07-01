@@ -530,7 +530,7 @@ generate_km_plots <- function(data, biomarker_name) {
     pval = FALSE,               
     conf.int = TRUE,
     risk.table = TRUE,
-    legend.title = "Fold Rise",
+    legend.title = "log Fold Rise",
     title = paste("K-M Plot:", biomarker_name, "\nStratified by Median Split"),
     xlab = "Time to SHIV Infection (Weeks)",
     ylab = "Survival Probability"
@@ -544,7 +544,7 @@ generate_km_plots <- function(data, biomarker_name) {
     pval = FALSE,              
     conf.int = FALSE,
     risk.table = TRUE,
-    legend.title = "Fold Rise Quartile",
+    legend.title = "log Fold Rise Quartile",
     title = paste("K-M Plot:", biomarker_name, "\nStratified by Quartiles"),
     xlab = "Time to SHIV Infection (Weeks)",
     ylab = "Survival Probability"
