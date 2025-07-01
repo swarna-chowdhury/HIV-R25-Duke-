@@ -74,13 +74,13 @@ missingness.
     ##  3rd Qu.: 50000   3rd Qu.: 1355.75   3rd Qu.: 1406.2   3rd Qu.: 457.2   
     ##  Max.   :250000   Max.   :22000.00   Max.   :22000.0   Max.   :2807.8   
     ##                                                        NA's   :33170    
-    ##  positivity_1        SAS_AUC_22KT     
-    ##  Length:42166       Min.   :    3.49  
-    ##  Class :character   1st Qu.:  250.56  
-    ##  Mode  :character   Median : 3451.43  
-    ##                     Mean   : 8876.67  
-    ##                     3rd Qu.:14944.20  
-    ##                     Max.   :58850.04  
+    ##  positivity_1        SAS_AUC_22KT      
+    ##  Length:42166       Min.   :    3.495  
+    ##  Class :character   1st Qu.:  250.559  
+    ##  Mode  :character   Median : 3451.427  
+    ##                     Mean   : 8876.669  
+    ##                     3rd Qu.:14944.197  
+    ##                     Max.   :58850.042  
     ##                     NA's   :35532
 
 ## Count of missing values per variable:

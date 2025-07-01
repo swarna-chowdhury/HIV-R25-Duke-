@@ -139,6 +139,7 @@ kable(missing_72)
 ggplot(df_filtered, aes(x = SAS_AUC_22KT)) +
   geom_histogram(bins = 30, fill = "skyblue", color = "white") +
   facet_wrap(~ visitid) +
+  theme_bw() +
   labs(title = "Distribution of AUC by Visit")
 ```
 
