@@ -36,6 +36,12 @@ library(ggplot2)
 library(umap)
 library(reshape2)
 library(kableExtra)
+
+library(GeMLR)
+library(caret)
+library(glmnet)
+library(ComplexHeatmap)
+library(circlize)
 ```
 
 # Introduction
@@ -73,7 +79,7 @@ df_imputed <- readRDS("~/swarna-chowdhury-hiv-r25-2025/Data exploration/df_imput
 str(df_imputed)
 str(df_nhp)
 
-# Merge timeToInfection2 and infected info into df_imputed
+# Merge timeToInfection2 and infected info into df_imputed and create a new vaccine indicator for Ad26 / Ad26+Env
 df_merged <- df_imputed %>%
   left_join(df_nhp %>% select(animal_ID, timeToInfection2, infected, Regimen),
             by = c("participantid" = "animal_ID")) %>%
@@ -590,5 +596,190 @@ plot_corr_heatmap(cormat_fdecline_fil, "Correlation Heatmap: log10 Fold Decline 
 
 The heatmaps for the selected biomarkers across the four exposures (log10 AUC at Visit 56 and 72, and log10 fold rise and decline) reveal moderate to strong positive correlations among most pairs, suggesting a degree of shared immunogenic response patterns. At both Visit 56 and 72, AUC biomarkers generally show tighter correlation structure compared to fold metrics. For the fold rise and decline measures, while many correlations remain moderate, there are some weaker and even negative associations indicating greater heterogeneity in how biomarkers respond over time. Overall, the selected biomarkers exhibit sufficient correlation diversity to suggest exploration in predictive clustering while avoiding severe redundancy.
 
+## Fitting GeM-LR
+
+### Week 56 AUC
+```{r wk56_gemlr, results='hide'}
+## WEEK 56 ------------------------
+
+# Prepare wide data
+df_56_wide <- df_merged %>%
+  filter(analyte %in% markers_for_aim2, visitid == 56) %>%
+  select(participantid, analyte, log_AUC, infected, vaccine_prim) %>%
+  pivot_wider(names_from = analyte, values_from = log_AUC) %>%
+  drop_na()
+
+# Prepare data for GeMLR input
+dat_56 <- df_56_wide %>%
+  select(infected, vaccine_prim, all_of(markers_for_aim2)) %>%
+  mutate(
+    infected = as.integer(infected),
+    vaccine_prim = as.integer(vaccine_prim)
+  )
+
+# Write file with no header
+write.table(dat_56, file = "df_wk56.txt", sep = ",", row.names = FALSE, col.names = FALSE)
+
+# Head of the dataset
+head(read.table("df_wk56.txt"))
+
+# Read into GeMLR
+result_56 <- read_data(dat_road = "df_wk56.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 12)
+
+# Extract necessary components
+dim_56 <- result_56$dim
+numdata_56 <- result_56$numdata
+rawdat_56 <- result_56$rawdat
+vargmm_56 <- result_56$vargmm
+vlasso_56 <- result_56$vlasso
+X_56 <- result_56$X
+Xs_56 <- result_56$Xs
+Y_56 <- result_56$Y
+Indi_56 <- result_56$Indi
+
+# Init options
+MLMoption_56 <- GeMLR::init_MLMoption(alphaLasso = 0.8, vlasso = vlasso_56, numcmp = 1,
+                                       stopratio = 1e-5, verbose = 0, minloop = 3,
+                                       maxloop = 5, constrain = 'DIAS', diagshrink = 0.9,
+                                       kmseed = 0, algorithm = 1, kappa = -1,
+                                       AUC = 1, DISTR = 'binomial', NOEM = 0, Yalpha = 1.0)
+
+# Cross-validation
+result_cv_56 <- runCV(k = 5, ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
+                      vargmm = vargmm_56, Y = Y_56, X = X_56, Indi = Indi_56,
+                      MLMoption = MLMoption_56)
+cv_mean_56 <- apply(result_cv_56$cvAUCfinal, 2, mean)
+cvAUC_56 <- result_cv_56$cvAUCfinal
+
+# Final model
+result_final_56 <- finalModel(cvAUC = cvAUC_56, 
+                              ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
+                              vargmm = vargmm_56, Y = Y_56, Xs = Xs_56, X = X_56,
+                              Indi = Indi_56, MLMoption = MLMoption_56)
+```
+
+```{r}
+cat("Week 56 Results: \n")
+result_final_56
+
+# Display the coefficients
+rownames(result_final_56$beta) <- c("Intercept", markers_for_aim2, "Indi")
+
+# Color scale function
+max_val <- max(abs(result_final_56$beta))
+col_fun <- colorRamp2(c(-max_val, 0, max_val), c("blue", "white", "red"))
+
+# Create heatmap object
+ht_56 <- Heatmap(result_final_56$beta,
+              name = "Coefficient",
+              col = col_fun,
+              cluster_columns = FALSE,
+              cluster_rows = FALSE,
+              border = TRUE,
+              column_names_side = "top",
+              column_names_centered = TRUE,
+              column_names_rot = 0,
+              column_names_gp = gpar(fontsize = 10),
+              row_names_side = "right",
+              row_names_gp = gpar(fontsize = 10),
+              show_row_names = TRUE,
+              row_title = "Variables",
+              column_title = "Clusters",
+              heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                          legend_height = unit(4, "cm")))
+
+draw(ht_56)
+```
+
+### Week 72 AUC
+```{r wk72_gemlr, results='hide'}
+## WEEK 72 ------------------------
+
+# Prepare wide data
+df_72_wide <- df_merged %>%
+  filter(analyte %in% markers_for_aim2, visitid == 72) %>%
+  select(participantid, analyte, log_AUC, infected, vaccine_prim) %>%
+  pivot_wider(names_from = analyte, values_from = log_AUC) %>%
+  drop_na()
+
+# Prepare data for GeMLR input
+dat_72 <- df_72_wide %>%
+  select(infected, vaccine_prim, all_of(markers_for_aim2)) %>%
+  mutate(
+    infected = as.integer(infected),
+    vaccine_prim = as.integer(vaccine_prim)
+  )
+
+# Write file with no header
+write.table(dat_72, file = "df_wk72.txt", sep = ",", row.names = FALSE, col.names = FALSE)
+
+# Read into GeMLR
+result_72 <- read_data(dat_road = "df_wk72.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 12)
+
+# Extract components
+dim_72 <- result_72$dim
+numdata_72 <- result_72$numdata
+rawdat_72 <- result_72$rawdat
+vargmm_72 <- result_72$vargmm
+vlasso_72 <- result_72$vlasso
+X_72 <- result_72$X
+Xs_72 <- result_72$Xs
+Y_72 <- result_72$Y
+Indi_72 <- result_72$Indi
+
+# Init options
+MLMoption_72 <- GeMLR::init_MLMoption(alphaLasso = 0.8, vlasso = vlasso_72, numcmp = 1,
+                                       stopratio = 1e-5, verbose = 0, minloop = 3,
+                                       maxloop = 5, constrain = 'DIAS', diagshrink = 0.9,
+                                       kmseed = 0, algorithm = 1, kappa = -1,
+                                       AUC = 1, DISTR = 'binomial', NOEM = 0, Yalpha = 1.0)
+
+# Cross-validation
+result_cv_72 <- runCV(k = 5, ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
+                      vargmm = vargmm_72, Y = Y_72, X = X_72, Indi = Indi_72,
+                      MLMoption = MLMoption_72)
+cv_mean_72 <- apply(result_cv_72$cvAUCfinal, 2, mean)
+cvAUC_72 <- result_cv_72$cvAUCfinal
+
+
+# Final model
+result_final_72 <- finalModel(cvAUC = result_cv_72$cvAUCfinal, 
+                              ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
+                              vargmm = vargmm_72, Y = Y_72, Xs = Xs_72, X = X_72,
+                              Indi = Indi_72, MLMoption = MLMoption_72)
+```
+
+```{r}
+cat("Week 72 Results: \n")
+result_final_72
+
+# Display the coefficients
+rownames(result_final_72$beta) <- c("Intercept", markers_for_aim2, "Indi")
+
+# Color scale function
+max_val <- max(abs(result_final_72$beta))
+col_fun <- colorRamp2(c(-max_val, 0, max_val), c("blue", "white", "red"))
+
+# Create heatmap object
+ht_72 <- Heatmap(result_final_72$beta,
+              name = "Coefficient",
+              col = col_fun,
+              cluster_columns = FALSE,
+              cluster_rows = FALSE,
+              border = TRUE,
+              column_names_side = "top",
+              column_names_centered = TRUE,
+              column_names_rot = 0,
+              column_names_gp = gpar(fontsize = 10),
+              row_names_side = "right",
+              row_names_gp = gpar(fontsize = 10),
+              show_row_names = TRUE,
+              row_title = "Variables",
+              column_title = "Clusters",
+              heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                          legend_height = unit(4, "cm")))
+
+draw(ht_72)
+```
 
 
