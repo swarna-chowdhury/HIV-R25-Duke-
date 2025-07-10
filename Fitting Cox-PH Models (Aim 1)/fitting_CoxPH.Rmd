@@ -79,7 +79,7 @@ df_nhp <- read_excel(file.path(pathtofile,
 
 df_bama <- read_excel(file.path(pathtofile,
                                file_bama))
-df_imputed <- readRDS("~/swarna-chowdhury-hiv-r25-2025/Data exploration/df_imputed.rds")
+df_imputed <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_imputed.rds")
 
 # Data structure
 str(df_imputed)
