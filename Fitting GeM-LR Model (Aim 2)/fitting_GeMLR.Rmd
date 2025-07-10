@@ -73,7 +73,7 @@ df_nhp <- read_excel(file.path(pathtofile,
 
 df_bama <- read_excel(file.path(pathtofile,
                                file_bama))
-df_imputed <- readRDS("~/swarna-chowdhury-hiv-r25-2025/Data exploration/df_imputed.rds")
+df_imputed <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_imputed.rds")
 
 # Data structure
 str(df_imputed)
@@ -552,7 +552,7 @@ We will use the Cox-PH results from aim 1 to filter biomarkers for which raw p-v
 
 ```{r filter_markers, options}
 # Read the results df from aim1
-results_coxph <- readRDS("~/swarna-chowdhury-hiv-r25-2025/Fitting Cox-PH Models (Aim 1)/results_coxph.rds")
+results_coxph <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_coxph.rds")
 
 # Identify biomarkers with any raw p_value < 0.2 across exposures
 markers_for_aim2 <- results_coxph %>%
@@ -618,13 +618,13 @@ dat_56 <- df_56_wide %>%
   )
 
 # Write file with no header
-write.table(dat_56, file = "df_wk56.txt", sep = ",", row.names = FALSE, col.names = FALSE)
+write.table(dat_56, file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56.txt", sep = ",", row.names = FALSE, col.names = FALSE)
 
 # Head of the dataset
-head(read.table("df_wk56.txt"))
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56.txt"))
 
 # Read into GeMLR
-result_56 <- read_data(dat_road = "df_wk56.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 12)
+result_56 <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 12)
 
 # Extract necessary components
 dim_56 <- result_56$dim
@@ -711,10 +711,10 @@ dat_72 <- df_72_wide %>%
   )
 
 # Write file with no header
-write.table(dat_72, file = "df_wk72.txt", sep = ",", row.names = FALSE, col.names = FALSE)
+write.table(dat_72, file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72.txt", sep = ",", row.names = FALSE, col.names = FALSE)
 
 # Read into GeMLR
-result_72 <- read_data(dat_road = "df_wk72.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 12)
+result_72 <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 12)
 
 # Extract components
 dim_72 <- result_72$dim
