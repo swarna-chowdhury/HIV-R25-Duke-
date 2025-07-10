@@ -176,12 +176,12 @@ temp <- mice(df_complete_all %>%
             m = 5,
             seed = 616)
 
-saveRDS(temp, "temp.rds")
+saveRDS(temp, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/temp.rds")
 ```
 
 ```{r imputed_results}
 # Load the RDS data
-temp <- readRDS("temp.rds")
+temp <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/temp.rds")
 
 # Create two indicators for imputation
 imputed_auc <- rep(0, nrow(df_complete_all))
@@ -215,13 +215,13 @@ df_complete_all$imputed_auc   <- df_imputed$imputed_auc
 df_complete_all$imputed_fold  <- df_imputed$imputed_fold
 
 # save as rds data
-saveRDS(df_complete_all, "df_imputed.rds")
+saveRDS(df_complete_all, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_imputed.rds")
 ```
 
 ### Distribution of Fold Rise
 ```{r foldrise_dist, options}
 # Read data
-df_imputed <- readRDS("df_imputed.rds")
+df_imputed <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_imputed.rds")
 
 # Filter for fold rise rows (visitid == 56)
 df_rise <- df_imputed %>% filter(visitid == 56, fold_type == "rise")
