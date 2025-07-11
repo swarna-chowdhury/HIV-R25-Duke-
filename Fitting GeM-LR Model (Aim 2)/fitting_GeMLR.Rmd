@@ -83,7 +83,12 @@ str(df_nhp)
 df_merged <- df_imputed %>%
   left_join(df_nhp %>% select(animal_ID, timeToInfection2, infected, Regimen),
             by = c("participantid" = "animal_ID")) %>%
-  mutate(vaccine_prim = ifelse(Regimen == "Ad26 / Ad26+Env", 1, 0))
+  mutate(vaccine_Ad26Ad26 = as.integer(Regimen == "Ad26 / Ad26"),
+    vaccine_Ad26Ad26Env = as.integer(Regimen == "Ad26 / Ad26+Env"),
+    vaccine_Ad26Env = as.integer(Regimen == "Ad26 / Env"),
+    vaccine_Ad26MVA = as.integer(Regimen == "Ad26 / MVA"),
+    vaccine_Ad26MVAEnv = as.integer(Regimen == "Ad26 / MVA+Env"),
+    vaccine_prim = vaccine_Ad26Ad26Env)
 ```
 
 ## Principal Component Analysis (PCA)
@@ -598,7 +603,7 @@ The heatmaps for the selected biomarkers across the four exposures (log10 AUC at
 
 ## Fitting GeM-LR
 
-### Week 56 AUC
+### Week 56 AUC — all 12 variables (markers) used in GMM
 ```{r wk56_gemlr, results='hide'}
 ## WEEK 56 ------------------------
 
@@ -659,9 +664,6 @@ result_final_56 <- finalModel(cvAUC = cvAUC_56,
 ```
 
 ```{r}
-cat("Week 56 Results: \n")
-result_final_56
-
 # Display the coefficients
 rownames(result_final_56$beta) <- c("Intercept", markers_for_aim2, "Indi")
 
@@ -691,7 +693,7 @@ ht_56 <- Heatmap(result_final_56$beta,
 draw(ht_56)
 ```
 
-### Week 72 AUC
+### Week 72 AUC — all 12 variables (markers) used in GMM
 ```{r wk72_gemlr, results='hide'}
 ## WEEK 72 ------------------------
 
@@ -750,9 +752,6 @@ result_final_72 <- finalModel(cvAUC = result_cv_72$cvAUCfinal,
 ```
 
 ```{r}
-cat("Week 72 Results: \n")
-result_final_72
-
 # Display the coefficients
 rownames(result_final_72$beta) <- c("Intercept", markers_for_aim2, "Indi")
 
@@ -782,4 +781,731 @@ ht_72 <- Heatmap(result_final_72$beta,
 draw(ht_72)
 ```
 
+### Week 56 AUC — top 5 variables (markers) used in GMM
+```{r, results='hide'}
+## WEEK 56 — num_gmm = 5 ------------------------
+
+# Read into GeMLR with only top 5 most variable features for GMM
+result_56_gmm5 <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 5)
+
+# Extract components
+dim_56_gmm5 <- result_56_gmm5$dim
+numdata_56_gmm5 <- result_56_gmm5$numdata
+vargmm_56_gmm5 <- result_56_gmm5$vargmm
+X_56_gmm5 <- result_56_gmm5$X
+Xs_56_gmm5 <- result_56_gmm5$Xs
+Y_56_gmm5 <- result_56_gmm5$Y
+Indi_56_gmm5 <- result_56_gmm5$Indi
+vlasso_56_gmm5 <- result_56_gmm5$vlasso
+
+# Init options
+MLMoption_56_gmm5 <- GeMLR::init_MLMoption(alphaLasso = 0.8, vlasso = vlasso_56_gmm5, numcmp = 1,
+                                            stopratio = 1e-5, verbose = 0, minloop = 3,
+                                            maxloop = 5, constrain = 'DIAS', diagshrink = 0.9,
+                                            kmseed = 0, algorithm = 1, kappa = -1,
+                                            AUC = 1, DISTR = 'binomial', NOEM = 0, Yalpha = 1.0)
+
+# Cross-validation
+result_cv_56_gmm5 <- runCV(k = 5, ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
+                           vargmm = vargmm_56_gmm5, Y = Y_56_gmm5, X = X_56_gmm5, Indi = Indi_56_gmm5,
+                           MLMoption = MLMoption_56_gmm5)
+cv_mean_56_gmm5 <- apply(result_cv_56_gmm5$cvAUCfinal, 2, mean)
+cvAUC_56_gmm5 <- result_cv_56_gmm5$cvAUCfinal
+
+# Final model
+result_final_56_gmm5 <- finalModel(cvAUC = cvAUC_56_gmm5,
+                                   ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
+                                   vargmm = vargmm_56_gmm5, Y = Y_56_gmm5,
+                                   Xs = Xs_56_gmm5, X = X_56_gmm5, Indi = Indi_56_gmm5,
+                                   MLMoption = MLMoption_56_gmm5)
+
+```
+
+```{r}
+# Display the coefficients
+rownames(result_final_56_gmm5$beta) <- c("Intercept", markers_for_aim2, "Indi")
+
+# Color scale function
+max_val <- max(abs(result_final_56_gmm5$beta))
+col_fun <- colorRamp2(c(-max_val, 0, max_val), c("blue", "white", "red"))
+
+# Create heatmap object
+ht_56_gmm5 <- Heatmap(result_final_56_gmm5$beta,
+              name = "Coefficient",
+              col = col_fun,
+              cluster_columns = FALSE,
+              cluster_rows = FALSE,
+              border = TRUE,
+              column_names_side = "top",
+              column_names_centered = TRUE,
+              column_names_rot = 0,
+              column_names_gp = gpar(fontsize = 10),
+              row_names_side = "right",
+              row_names_gp = gpar(fontsize = 10),
+              show_row_names = TRUE,
+              row_title = "Variables",
+              column_title = "Clusters",
+              heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                          legend_height = unit(4, "cm")))
+
+draw(ht_56_gmm5)
+```
+
+### Week 72 AUC — top 5 variables (markers) used in GMM
+
+```{r, results='hide'}
+## WEEK 72 — num_gmm = 5 ------------------------
+
+# Read into GeMLR with num_gmm = 5
+result_72_gmm5 <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 5)
+
+# Extract components
+dim_72_gmm5 <- result_72_gmm5$dim
+numdata_72_gmm5 <- result_72_gmm5$numdata
+vargmm_72_gmm5 <- result_72_gmm5$vargmm
+X_72_gmm5 <- result_72_gmm5$X
+Xs_72_gmm5 <- result_72_gmm5$Xs
+Y_72_gmm5 <- result_72_gmm5$Y
+Indi_72_gmm5 <- result_72_gmm5$Indi
+vlasso_72_gmm5 <- result_72_gmm5$vlasso
+
+# Init options
+MLMoption_72_gmm5 <- GeMLR::init_MLMoption(alphaLasso = 0.8, vlasso = vlasso_72_gmm5, numcmp = 1,
+                                            stopratio = 1e-5, verbose = 0, minloop = 3,
+                                            maxloop = 5, constrain = 'DIAS', diagshrink = 0.9,
+                                            kmseed = 0, algorithm = 1, kappa = -1,
+                                            AUC = 1, DISTR = 'binomial', NOEM = 0, Yalpha = 1.0)
+
+# Cross-validation
+result_cv_72_gmm5 <- runCV(k = 5, ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
+                           vargmm = vargmm_72_gmm5, Y = Y_72_gmm5, X = X_72_gmm5, Indi = Indi_72_gmm5,
+                           MLMoption = MLMoption_72_gmm5)
+cv_mean_72_gmm5 <- apply(result_cv_72_gmm5$cvAUCfinal, 2, mean)
+cvAUC_72_gmm5 <- result_cv_72_gmm5$cvAUCfinal
+
+# Final model
+result_final_72_gmm5 <- finalModel(cvAUC = cvAUC_72_gmm5,
+                                   ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
+                                   vargmm = vargmm_72_gmm5, Y = Y_72_gmm5,
+                                   Xs = Xs_72_gmm5, X = X_72_gmm5, Indi = Indi_72_gmm5,
+                                   MLMoption = MLMoption_72_gmm5)
+
+```
+
+```{r}
+# Display the coefficients
+rownames(result_final_72_gmm5$beta) <- c("Intercept", markers_for_aim2, "Indi")
+
+# Color scale function
+max_val <- max(abs(result_final_72_gmm5$beta))
+col_fun <- colorRamp2(c(-max_val, 0, max_val), c("blue", "white", "red"))
+
+# Create heatmap object
+ht_72_gmm5 <- Heatmap(result_final_72_gmm5$beta,
+              name = "Coefficient",
+              col = col_fun,
+              cluster_columns = FALSE,
+              cluster_rows = FALSE,
+              border = TRUE,
+              column_names_side = "top",
+              column_names_centered = TRUE,
+              column_names_rot = 0,
+              column_names_gp = gpar(fontsize = 10),
+              row_names_side = "right",
+              row_names_gp = gpar(fontsize = 10),
+              show_row_names = TRUE,
+              row_title = "Variables",
+              column_title = "Clusters",
+              heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                          legend_height = unit(4, "cm")))
+
+draw(ht_72_gmm5)
+```
+
+### Week 56 AUC — Multiple indicator columns
+
+```{r, results='hide'}
+## WEEK 56 — multi-vaccine indicators ------------------------
+
+# Prepare wide data
+df_56_wide <- df_merged %>%
+  filter(analyte %in% markers_for_aim2, visitid == 56) %>%
+  select(participantid, analyte, log_AUC, infected,
+         vaccine_Ad26Ad26,
+         vaccine_Ad26Ad26Env,
+         vaccine_Ad26Env,
+         vaccine_Ad26MVA,
+         vaccine_Ad26MVAEnv) %>%
+  pivot_wider(names_from = analyte, values_from = log_AUC) %>%
+  drop_na()
+
+# Format for GeMLR
+dat_56_multiIndi <- df_56_wide %>%
+  select(infected,
+         vaccine_Ad26Ad26,
+         vaccine_Ad26Ad26Env,
+         vaccine_Ad26Env,
+         vaccine_Ad26MVA,
+         vaccine_Ad26MVAEnv,
+         all_of(markers_for_aim2)) %>%
+  mutate(across(1:6, as.integer))
+
+write.table(dat_56_multiIndi,
+            file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56_multiIndi.txt",
+            sep = ",", row.names = FALSE, col.names = FALSE)
+
+# GeMLR read
+result_56_multiIndi <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56_multiIndi.txt",
+                                 sep_mark = ",",
+                                 ycol = 1,
+                                 Indi_col = 2:6,
+                                 num_gmm = 5)
+
+# Extract
+X_56_multi <- result_56_multiIndi$X
+Xs_56_multi <- result_56_multiIndi$Xs
+Y_56_multi <- result_56_multiIndi$Y
+Indi_56_multi <- result_56_multiIndi$Indi
+vargmm_56_multi <- result_56_multiIndi$vargmm
+vlasso_56_multi <- result_56_multiIndi$vlasso
+
+# Options
+MLMoption_56_multi <- GeMLR::init_MLMoption(alphaLasso = 0.8,
+                                            vlasso = vlasso_56_multi,
+                                            numcmp = 1,
+                                            stopratio = 1e-5,
+                                            verbose = 0,
+                                            minloop = 3,
+                                            maxloop = 5,
+                                            constrain = 'DIAS',
+                                            diagshrink = 0.9,
+                                            kmseed = 0,
+                                            algorithm = 1,
+                                            kappa = -1,
+                                            AUC = 1,
+                                            DISTR = 'binomial',
+                                            NOEM = 0,
+                                            Yalpha = 1.0)
+
+# CV
+result_cv_56_multi <- runCV(k = 5,
+                            ncmp = c(2, 3, 4),
+                            nseeds = 20,
+                            rangeSeed = 30,
+                            vargmm = vargmm_56_multi,
+                            Y = Y_56_multi,
+                            X = X_56_multi,
+                            Indi = Indi_56_multi,
+                            MLMoption = MLMoption_56_multi)
+
+cv_mean_56_multi <- apply(result_cv_56_multi$cvAUCfinal, 2, mean)
+cvAUC_56_multi <- result_cv_56_multi$cvAUCfinal
+
+# Final model
+result_final_56_multi <- finalModel(cvAUC = cvAUC_56_multi,
+                                    ncmp = c(2, 3, 4),
+                                    nseeds = 20,
+                                    rangeSeed = 30,
+                                    vargmm = vargmm_56_multi,
+                                    Y = Y_56_multi,
+                                    Xs = Xs_56_multi,
+                                    X = X_56_multi,
+                                    Indi = Indi_56_multi,
+                                    MLMoption = MLMoption_56_multi)
+```
+
+```{r}
+# Set row labels
+rownames(result_final_56_multi$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26", "Ad26 / Ad26+Env", "Ad26 / Env", "Ad26 / MVA", "Ad26 / MVA+Env")
+
+# Plot
+max_val_56 <- max(abs(result_final_56_multi$beta))
+col_fun_56 <- colorRamp2(c(-max_val_56, 0, max_val_56), c("blue", "white", "red"))
+
+ht_56_multi <- Heatmap(result_final_56_multi$beta,
+                       name = "Coefficient",
+                       col = col_fun_56,
+                       cluster_columns = FALSE,
+                       cluster_rows = FALSE,
+                       border = TRUE,
+                       column_names_side = "top",
+                       column_names_centered = TRUE,
+                       column_names_rot = 0,
+                       column_names_gp = gpar(fontsize = 10),
+                       row_names_side = "right",
+                       row_names_gp = gpar(fontsize = 10),
+                       show_row_names = TRUE,
+                       row_title = "Variables",
+                       column_title = "Clusters",
+                       heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                                   legend_height = unit(4, "cm")))
+
+draw(ht_56_multi)
+```
+
+### Week 72 AUC — Multiple indicator columns
+
+```{r, results='hide'}
+## WEEK 72 — multi-vaccine indicators ------------------------
+
+# Prepare wide data
+df_72_wide <- df_merged %>%
+  filter(analyte %in% markers_for_aim2, visitid == 72) %>%
+  select(participantid, analyte, log_AUC, infected,
+         vaccine_Ad26Ad26,
+         vaccine_Ad26Ad26Env,
+         vaccine_Ad26Env,
+         vaccine_Ad26MVA,
+         vaccine_Ad26MVAEnv) %>%
+  pivot_wider(names_from = analyte, values_from = log_AUC) %>%
+  drop_na()
+
+# Format for GeMLR
+dat_72_multiIndi <- df_72_wide %>%
+  select(infected,
+         vaccine_Ad26Ad26,
+         vaccine_Ad26Ad26Env,
+         vaccine_Ad26Env,
+         vaccine_Ad26MVA,
+         vaccine_Ad26MVAEnv,
+         all_of(markers_for_aim2)) %>%
+  mutate(across(1:6, as.integer))
+
+write.table(dat_72_multiIndi,
+            file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72_multiIndi.txt",
+            sep = ",", row.names = FALSE, col.names = FALSE)
+
+# GeMLR read
+result_72_multiIndi <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72_multiIndi.txt",
+                                 sep_mark = ",",
+                                 ycol = 1,
+                                 Indi_col = 2:6,
+                                 num_gmm = 5)
+
+# Extract
+X_72_multi <- result_72_multiIndi$X
+Xs_72_multi <- result_72_multiIndi$Xs
+Y_72_multi <- result_72_multiIndi$Y
+Indi_72_multi <- result_72_multiIndi$Indi
+vargmm_72_multi <- result_72_multiIndi$vargmm
+vlasso_72_multi <- result_72_multiIndi$vlasso
+
+# Options
+MLMoption_72_multi <- GeMLR::init_MLMoption(alphaLasso = 0.8,
+                                            vlasso = vlasso_72_multi,
+                                            numcmp = 1,
+                                            stopratio = 1e-5,
+                                            verbose = 0,
+                                            minloop = 3,
+                                            maxloop = 5,
+                                            constrain = 'DIAS',
+                                            diagshrink = 0.9,
+                                            kmseed = 0,
+                                            algorithm = 1,
+                                            kappa = -1,
+                                            AUC = 1,
+                                            DISTR = 'binomial',
+                                            NOEM = 0,
+                                            Yalpha = 1.0)
+
+# CV
+result_cv_72_multi <- runCV(k = 5,
+                            ncmp = c(2, 3, 4),
+                            nseeds = 20,
+                            rangeSeed = 30,
+                            vargmm = vargmm_72_multi,
+                            Y = Y_72_multi,
+                            X = X_72_multi,
+                            Indi = Indi_72_multi,
+                            MLMoption = MLMoption_72_multi)
+
+cv_mean_72_multi <- apply(result_cv_72_multi$cvAUCfinal, 2, mean)
+cvAUC_72_multi <- result_cv_72_multi$cvAUCfinal
+
+# Final model
+result_final_72_multi <- finalModel(cvAUC = cvAUC_72_multi,
+                                    ncmp = c(2, 3, 4),
+                                    nseeds = 20,
+                                    rangeSeed = 30,
+                                    vargmm = vargmm_72_multi,
+                                    Y = Y_72_multi,
+                                    Xs = Xs_72_multi,
+                                    X = X_72_multi,
+                                    Indi = Indi_72_multi,
+                                    MLMoption = MLMoption_72_multi)
+```
+
+```{r}
+# Set row labels
+rownames(result_final_72_multi$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26", "Ad26 / Ad26+Env", "Ad26 / Env", "Ad26 / MVA", "Ad26 / MVA+Env")
+
+# Plot
+max_val_72 <- max(abs(result_final_72_multi$beta))
+col_fun_72 <- colorRamp2(c(-max_val_72, 0, max_val_72), c("blue", "white", "red"))
+
+ht_72_multi <- Heatmap(result_final_72_multi$beta,
+                       name = "Coefficient",
+                       col = col_fun_72,
+                       cluster_columns = FALSE,
+                       cluster_rows = FALSE,
+                       border = TRUE,
+                       column_names_side = "top",
+                       column_names_centered = TRUE,
+                       column_names_rot = 0,
+                       column_names_gp = gpar(fontsize = 10),
+                       row_names_side = "right",
+                       row_names_gp = gpar(fontsize = 10),
+                       show_row_names = TRUE,
+                       row_title = "Variables",
+                       column_title = "Clusters",
+                       heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                                   legend_height = unit(4, "cm")))
+
+draw(ht_72_multi)
+```
+
+### Exposure-specific biomarkers based on raw Cox PH p-values per exposure
+
+```{r, results='hide'}
+# Split by exposure with p < 0.2
+markers_auc56 <- results_coxph %>% filter(exposure == "log_AUC_wk56", p_value < 0.2) %>% pull(biomarker)
+markers_auc72 <- results_coxph %>% filter(exposure == "log_AUC_wk72", p_value < 0.2) %>% pull(biomarker)
+markers_foldrise <- results_coxph %>% filter(exposure == "log_fold_rise", p_value < 0.2) %>% pull(biomarker)
+markers_folddecline <- results_coxph %>% filter(exposure == "log_fold_decline", p_value < 0.2) %>% pull(biomarker)
+
+# AUC at week 56
+df_auc56 <- df_merged %>%
+  filter(visitid == 56) %>%
+  select(participantid, analyte, log_AUC) %>%
+  mutate(varname = paste0(analyte, "_auc56")) %>%
+  select(participantid, varname, value = log_AUC)
+
+# AUC at week 72
+df_auc72 <- df_merged %>%
+  filter(visitid == 72) %>%
+  select(participantid, analyte, log_AUC) %>%
+  mutate(varname = paste0(analyte, "_auc72")) %>%
+  select(participantid, varname, value = log_AUC)
+
+# Fold rise
+df_foldrise <- df_merged %>%
+  filter(fold_type == "rise") %>%
+  select(participantid, analyte, log_fold_change) %>%
+  mutate(varname = paste0(analyte, "_foldrise")) %>%
+  select(participantid, varname, value = log_fold_change)
+
+# Fold decline
+df_folddecline <- df_merged %>%
+  filter(fold_type == "decline") %>%
+  select(participantid, analyte, log_fold_change) %>%
+  mutate(varname = paste0(analyte, "_folddecline")) %>%
+  select(participantid, varname, value = log_fold_change)
+
+# Combine all exposure-specific long-format tables
+df_exposure_all <- bind_rows(df_auc56, df_auc72, df_foldrise, df_folddecline)
+
+# Pivot wider to get one row per participantid
+df_exposure_wide <- df_exposure_all %>%
+  pivot_wider(names_from = varname, values_from = value)
+
+# Add outcome and indicator variables
+df_info <- df_merged %>%
+  select(participantid, infected, vaccine_prim) %>%
+  distinct()
+
+df_custom <- left_join(df_info, df_exposure_wide, by = "participantid") %>%
+  drop_na()
+
+# Combine feature names based on p < 0.2
+markers_custom <- c(
+  paste0(markers_auc56, "_auc56"),
+  paste0(markers_auc72, "_auc72"),
+  paste0(markers_foldrise, "_foldrise"),
+  paste0(markers_folddecline, "_folddecline")
+)
+
+# Ensure markers exist in df_custom
+available_markers <- intersect(markers_custom, colnames(df_custom))
+
+dat_custom <- df_custom %>%
+  select(infected, vaccine_prim, all_of(available_markers)) %>%
+  mutate(
+    infected = as.integer(infected),
+    vaccine_prim = as.integer(vaccine_prim)
+  )
+
+# Save exposure-specific feature matrix
+write.table(dat_custom,
+            file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom.txt",
+            sep = ",", row.names = FALSE, col.names = FALSE)
+
+# Read into GeMLR
+result_custom <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom.txt",
+                           sep_mark = ",",
+                           ycol = 1,
+                           Indi_col = 2,
+                           num_gmm = 5)
+
+# Extract inputs
+dim_custom <- result_custom$dim
+numdata_custom <- result_custom$numdata
+vargmm_custom <- result_custom$vargmm
+vlasso_custom <- result_custom$vlasso
+X_custom <- result_custom$X
+Xs_custom <- result_custom$Xs
+Y_custom <- result_custom$Y
+Indi_custom <- result_custom$Indi
+
+# Init options
+MLMoption_custom <- GeMLR::init_MLMoption(alphaLasso = 0.8,
+                                          vlasso = vlasso_custom,
+                                          numcmp = 1,
+                                          stopratio = 1e-5,
+                                          verbose = 0,
+                                          minloop = 3,
+                                          maxloop = 5,
+                                          constrain = 'DIAS',
+                                          diagshrink = 0.9,
+                                          kmseed = 0,
+                                          algorithm = 1,
+                                          kappa = -1,
+                                          AUC = 1,
+                                          DISTR = 'binomial',
+                                          NOEM = 0,
+                                          Yalpha = 1.0)
+
+# Cross-validation
+result_cv_custom <- runCV(k = 5,
+                          ncmp = c(2, 3, 4),
+                          nseeds = 20,
+                          rangeSeed = 30,
+                          vargmm = vargmm_custom,
+                          Y = Y_custom,
+                          X = X_custom,
+                          Indi = Indi_custom,
+                          MLMoption = MLMoption_custom)
+
+cv_mean_custom <- apply(result_cv_custom$cvAUCfinal, 2, mean)
+cvAUC_custom <- result_cv_custom$cvAUCfinal
+
+# Final model
+result_final_custom <- finalModel(cvAUC = cvAUC_custom,
+                                   ncmp = c(2, 3, 4),
+                                   nseeds = 20,
+                                   rangeSeed = 30,
+                                   vargmm = vargmm_custom,
+                                   Y = Y_custom,
+                                   Xs = Xs_custom,
+                                   X = X_custom,
+                                   Indi = Indi_custom,
+                                   MLMoption = MLMoption_custom)
+
+```
+```{r}
+# Assign readable variable names
+row_labels_custom <- c("Intercept", available_markers, "Indi")
+rownames(result_final_custom$beta) <- row_labels_custom
+
+max_val <- max(abs(result_final_custom$beta))
+col_fun <- colorRamp2(c(-max_val, 0, max_val), c("blue", "white", "red"))
+
+# Plot heatmap
+ht_custom <- Heatmap(result_final_custom$beta,
+                     name = "Coefficient",
+                     col = col_fun,
+                     cluster_columns = FALSE,
+                     cluster_rows = FALSE,
+                     border = TRUE,
+                     column_names_side = "top",
+                     column_names_centered = TRUE,
+                     column_names_rot = 0,
+                     column_names_gp = gpar(fontsize = 10),
+                     row_names_side = "right",
+                     row_names_gp = gpar(fontsize = 10),
+                     show_row_names = TRUE,
+                     row_title = "Variables",
+                     column_title = "Clusters",
+                     heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                                 legend_height = unit(4, "cm")))
+
+draw(ht_custom)
+```
+
+
+### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple indicator columns
+
+```{r, results='hide'}
+# Split by exposure with p < 0.2
+markers_auc56 <- results_coxph %>% filter(exposure == "log_AUC_wk56", p_value < 0.2) %>% pull(biomarker)
+markers_auc72 <- results_coxph %>% filter(exposure == "log_AUC_wk72", p_value < 0.2) %>% pull(biomarker)
+markers_foldrise <- results_coxph %>% filter(exposure == "log_fold_rise", p_value < 0.2) %>% pull(biomarker)
+markers_folddecline <- results_coxph %>% filter(exposure == "log_fold_decline", p_value < 0.2) %>% pull(biomarker)
+
+# AUC at week 56
+df_auc56 <- df_merged %>%
+  filter(visitid == 56) %>%
+  select(participantid, analyte, log_AUC) %>%
+  mutate(varname = paste0(analyte, "_auc56")) %>%
+  select(participantid, varname, value = log_AUC)
+
+# AUC at week 72
+df_auc72 <- df_merged %>%
+  filter(visitid == 72) %>%
+  select(participantid, analyte, log_AUC) %>%
+  mutate(varname = paste0(analyte, "_auc72")) %>%
+  select(participantid, varname, value = log_AUC)
+
+# Fold rise
+df_foldrise <- df_merged %>%
+  filter(fold_type == "rise") %>%
+  select(participantid, analyte, log_fold_change) %>%
+  mutate(varname = paste0(analyte, "_foldrise")) %>%
+  select(participantid, varname, value = log_fold_change)
+
+# Fold decline
+df_folddecline <- df_merged %>%
+  filter(fold_type == "decline") %>%
+  select(participantid, analyte, log_fold_change) %>%
+  mutate(varname = paste0(analyte, "_folddecline")) %>%
+  select(participantid, varname, value = log_fold_change)
+
+# Combine all exposure-specific long-format tables
+df_exposure_all <- bind_rows(df_auc56, df_auc72, df_foldrise, df_folddecline)
+
+# Pivot wider to get one row per participantid
+df_exposure_wide <- df_exposure_all %>%
+  pivot_wider(names_from = varname, values_from = value)
+
+# Add outcome and indicator variables
+df_info <- df_merged %>%
+  select(participantid, infected,
+         vaccine_Ad26Ad26,
+         vaccine_Ad26Ad26Env,
+         vaccine_Ad26Env,
+         vaccine_Ad26MVA,
+         vaccine_Ad26MVAEnv) %>%
+  distinct()
+
+df_custom <- left_join(df_info, df_exposure_wide, by = "participantid") %>%
+  drop_na()
+
+# Combine feature names based on p < 0.2
+markers_custom <- c(
+  paste0(markers_auc56, "_auc56"),
+  paste0(markers_auc72, "_auc72"),
+  paste0(markers_foldrise, "_foldrise"),
+  paste0(markers_folddecline, "_folddecline")
+)
+
+# Ensure markers exist in df_custom
+available_markers <- intersect(markers_custom, colnames(df_custom))
+
+dat_custom <- df_custom %>%
+  select(infected,
+         vaccine_Ad26Ad26,
+         vaccine_Ad26Ad26Env,
+         vaccine_Ad26Env,
+         vaccine_Ad26MVA,
+         vaccine_Ad26MVAEnv,
+         all_of(available_markers)) %>%
+  mutate(across(1:6, as.integer))  
+
+# Save exposure-specific feature matrix
+write.table(dat_custom,
+            file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom_multiIndi.txt",
+            sep = ",", row.names = FALSE, col.names = FALSE)
+
+# Read into GeMLR
+result_custom <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom_multiIndi.txt",
+                           sep_mark = ",",
+                           ycol = 1,
+                           Indi_col = 2:6,
+                           num_gmm = 5)
+
+# Extract inputs
+dim_custom <- result_custom$dim
+numdata_custom <- result_custom$numdata
+vargmm_custom <- result_custom$vargmm
+vlasso_custom <- result_custom$vlasso
+X_custom <- result_custom$X
+Xs_custom <- result_custom$Xs
+Y_custom <- result_custom$Y
+Indi_custom <- result_custom$Indi
+
+# Init options
+MLMoption_custom <- GeMLR::init_MLMoption(alphaLasso = 0.8,
+                                          vlasso = vlasso_custom,
+                                          numcmp = 1,
+                                          stopratio = 1e-5,
+                                          verbose = 0,
+                                          minloop = 3,
+                                          maxloop = 5,
+                                          constrain = 'DIAS',
+                                          diagshrink = 0.9,
+                                          kmseed = 0,
+                                          algorithm = 1,
+                                          kappa = -1,
+                                          AUC = 1,
+                                          DISTR = 'binomial',
+                                          NOEM = 0,
+                                          Yalpha = 1.0)
+
+# Cross-validation
+result_cv_custom <- runCV(k = 5,
+                          ncmp = c(2, 3, 4),
+                          nseeds = 20,
+                          rangeSeed = 30,
+                          vargmm = vargmm_custom,
+                          Y = Y_custom,
+                          X = X_custom,
+                          Indi = Indi_custom,
+                          MLMoption = MLMoption_custom)
+
+cv_mean_custom <- apply(result_cv_custom$cvAUCfinal, 2, mean)
+cvAUC_custom <- result_cv_custom$cvAUCfinal
+
+# Final model
+result_final_custom <- finalModel(cvAUC = cvAUC_custom,
+                                   ncmp = c(2, 3, 4),
+                                   nseeds = 20,
+                                   rangeSeed = 30,
+                                   vargmm = vargmm_custom,
+                                   Y = Y_custom,
+                                   Xs = Xs_custom,
+                                   X = X_custom,
+                                   Indi = Indi_custom,
+                                   MLMoption = MLMoption_custom)
+
+```
+
+```{r}
+# Assign readable variable names
+row_labels_custom <- c("Intercept", available_markers,
+                       "Ad26 / Ad26", "Ad26 / Ad26+Env", "Ad26 / Env", "Ad26 / MVA", "Ad26 / MVA+Env")
+rownames(result_final_custom$beta) <- row_labels_custom
+
+max_val <- max(abs(result_final_custom$beta))
+col_fun <- colorRamp2(c(-max_val, 0, max_val), c("blue", "white", "red"))
+
+# Plot heatmap
+ht_custom <- Heatmap(result_final_custom$beta,
+                     name = "Coefficient",
+                     col = col_fun,
+                     cluster_columns = FALSE,
+                     cluster_rows = FALSE,
+                     border = TRUE,
+                     column_names_side = "top",
+                     column_names_centered = TRUE,
+                     column_names_rot = 0,
+                     column_names_gp = gpar(fontsize = 10),
+                     row_names_side = "right",
+                     row_names_gp = gpar(fontsize = 10),
+                     show_row_names = TRUE,
+                     row_title = "Variables",
+                     column_title = "Clusters",
+                     heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                                 legend_height = unit(4, "cm")))
+
+draw(ht_custom)
+```
 
