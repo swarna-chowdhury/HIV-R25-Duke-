@@ -36,6 +36,7 @@ library(ggplot2)
 library(umap)
 library(reshape2)
 library(kableExtra)
+library(pROC)
 
 library(GeMLR)
 library(caret)
@@ -655,19 +656,61 @@ MLMoption_56 <- GeMLR::init_MLMoption(alphaLasso = 0.8, vlasso = vlasso_56, numc
 result_cv_56 <- runCV(k = 5, ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
                       vargmm = vargmm_56, Y = Y_56, X = X_56, Indi = Indi_56,
                       MLMoption = MLMoption_56)
-cv_mean_56 <- apply(result_cv_56$cvAUCfinal, 2, mean)
 cvAUC_56 <- result_cv_56$cvAUCfinal
+
+# Function to perform cross-validation for logistic regression
+cv_auc_lr <- function(data, outcome_col = "infected", k = 5, seed = 123) {
+  # Create CV folds
+  set.seed(seed)
+  folds <- createFolds(data[[outcome_col]], k = k, returnTrain = FALSE)
+
+  # Store AUCs
+  aucs <- numeric(k)
+
+  for (i in seq_len(k)) {
+    test_idx <- folds[[i]]
+    train_data <- data[-test_idx, ]
+    test_data <- data[test_idx, ]
+
+    # Fit logistic regression model
+    formula <- as.formula(paste(outcome_col, "~ ."))
+    model <- glm(formula, data = train_data, family = binomial())
+
+    # Predict probabilities
+    preds <- predict(model, newdata = test_data, type = "response")
+
+    # Compute AUC
+    roc_obj <- roc(test_data[[outcome_col]], preds)
+    aucs[i] <- auc(roc_obj)
+  }
+
+  return(list(per_fold_auc = aucs, mean_auc = mean(aucs)))
+}
+
+# Run CV AUC for LR
+lr_result_56 <- cv_auc_lr(dat_56)
+
+# Compare GeMLR and LR
+cvAUC_56_LR <- cbind(cvAUC_56, LR = lr_result_56$per_fold_auc)
 
 # Final model
 result_final_56 <- finalModel(cvAUC = cvAUC_56, 
                               ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
                               vargmm = vargmm_56, Y = Y_56, Xs = Xs_56, X = X_56,
                               Indi = Indi_56, MLMoption = MLMoption_56)
-# Save results as RDS file
+# Save results as RDS files
+saveRDS(cvAUC_56_LR, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr56.rds")
 saveRDS(result_final_56, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56.rds")
 ```
 
 ```{r wk56_gemlr_plot, options}
+# CV AUC comparison
+cvAUC_56_LR <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr56.rds")
+cat("AUC per fold \n")
+cvAUC_56_LR
+cat("Mean AUC \n")
+apply(cvAUC_56_LR, 2, mean)
+
 # Load the RDS data
 result_final_56 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56.rds")
 
@@ -752,9 +795,13 @@ MLMoption_72 <- GeMLR::init_MLMoption(alphaLasso = 0.8, vlasso = vlasso_72, numc
 result_cv_72 <- runCV(k = 5, ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
                       vargmm = vargmm_72, Y = Y_72, X = X_72, Indi = Indi_72,
                       MLMoption = MLMoption_72)
-cv_mean_72 <- apply(result_cv_72$cvAUCfinal, 2, mean)
 cvAUC_72 <- result_cv_72$cvAUCfinal
 
+# Run CV AUC for LR
+lr_result_72 <- cv_auc_lr(dat_72)
+
+# Compare GeMLR and LR
+cvAUC_72_LR <- cbind(cvAUC_72, LR = lr_result_72$per_fold_auc)
 
 # Final model
 result_final_72 <- finalModel(cvAUC = result_cv_72$cvAUCfinal, 
@@ -763,10 +810,18 @@ result_final_72 <- finalModel(cvAUC = result_cv_72$cvAUCfinal,
                               Indi = Indi_72, MLMoption = MLMoption_72)
 
 # Save results as RDS file
+saveRDS(cvAUC_72_LR, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr72.rds")
 saveRDS(result_final_72, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72.rds")
 ```
 
 ```{r wk72_gemlr_plot, options}
+# CV AUC comparison
+cvAUC_72_LR <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr72.rds")
+cat("AUC per fold \n")
+cvAUC_72_LR
+cat("Mean AUC \n")
+apply(cvAUC_72_LR, 2, mean)
+
 # Load the RDS data
 result_final_72 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72.rds")
 
@@ -830,8 +885,13 @@ MLMoption_56_gmm5 <- GeMLR::init_MLMoption(alphaLasso = 0.8, vlasso = vlasso_56_
 result_cv_56_gmm5 <- runCV(k = 5, ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
                            vargmm = vargmm_56_gmm5, Y = Y_56_gmm5, X = X_56_gmm5, Indi = Indi_56_gmm5,
                            MLMoption = MLMoption_56_gmm5)
-cv_mean_56_gmm5 <- apply(result_cv_56_gmm5$cvAUCfinal, 2, mean)
 cvAUC_56_gmm5 <- result_cv_56_gmm5$cvAUCfinal
+
+# Run CV AUC for LR
+lr_result_56_gmm5 <- cv_auc_lr(dat_56)
+
+# Compare GeMLR and LR
+cvAUC_56_LR_gmm5 <- cbind(cvAUC_56_gmm5, LR = lr_result_56_gmm5$per_fold_auc)
 
 # Final model
 result_final_56_gmm5 <- finalModel(cvAUC = cvAUC_56_gmm5,
@@ -840,10 +900,19 @@ result_final_56_gmm5 <- finalModel(cvAUC = cvAUC_56_gmm5,
                                    Xs = Xs_56_gmm5, X = X_56_gmm5, Indi = Indi_56_gmm5,
                                    MLMoption = MLMoption_56_gmm5)
 # Save results as RDS file
+saveRDS(cvAUC_56_LR_gmm5, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr56_gmm5.rds")
 saveRDS(result_final_56_gmm5, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_gmm5.rds")
 ```
 
+
 ```{r wk56_gemlr_gmm5_plot, options}
+# CV AUC comparison
+cvAUC_56_LR_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr56_gmm5.rds")
+cat("AUC per fold \n")
+cvAUC_56_LR_gmm5
+cat("Mean AUC \n")
+apply(cvAUC_56_LR_gmm5, 2, mean)
+
 # Load the RDS data
 result_final_56_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_gmm5.rds")
 
@@ -908,8 +977,13 @@ MLMoption_72_gmm5 <- GeMLR::init_MLMoption(alphaLasso = 0.8, vlasso = vlasso_72_
 result_cv_72_gmm5 <- runCV(k = 5, ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
                            vargmm = vargmm_72_gmm5, Y = Y_72_gmm5, X = X_72_gmm5, Indi = Indi_72_gmm5,
                            MLMoption = MLMoption_72_gmm5)
-cv_mean_72_gmm5 <- apply(result_cv_72_gmm5$cvAUCfinal, 2, mean)
 cvAUC_72_gmm5 <- result_cv_72_gmm5$cvAUCfinal
+
+# Run CV AUC for LR
+lr_result_72_gmm5 <- cv_auc_lr(dat_72)
+
+# Compare GeMLR and LR
+cvAUC_72_LR_gmm5 <- cbind(cvAUC_72_gmm5, LR = lr_result_72_gmm5$per_fold_auc)
 
 # Final model
 result_final_72_gmm5 <- finalModel(cvAUC = cvAUC_72_gmm5,
@@ -919,10 +993,18 @@ result_final_72_gmm5 <- finalModel(cvAUC = cvAUC_72_gmm5,
                                    MLMoption = MLMoption_72_gmm5)
 
 # Save results as RDS file
+saveRDS(cvAUC_72_LR_gmm5, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr72_gmm5.rds")
 saveRDS(result_final_72_gmm5, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_gmm5.rds")
 ```
 
 ```{r wk72_gemlr_gmm5_plot, options}
+# CV AUC comparison
+cvAUC_72_LR_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr72_gmm5.rds")
+cat("AUC per fold \n")
+cvAUC_72_LR_gmm5
+cat("Mean AUC \n")
+apply(cvAUC_72_LR_gmm5, 2, mean)
+
 # Load the RDS data
 result_final_72_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_gmm5.rds")
 
@@ -1036,8 +1118,13 @@ result_cv_56_multi <- runCV(k = 5,
                             Indi = Indi_56_multi,
                             MLMoption = MLMoption_56_multi)
 
-cv_mean_56_multi <- apply(result_cv_56_multi$cvAUCfinal, 2, mean)
 cvAUC_56_multi <- result_cv_56_multi$cvAUCfinal
+
+# Run CV AUC for LR
+lr_result_56_multi <- cv_auc_lr(dat_56_multiIndi)
+
+# Compare GeMLR and LR
+cvAUC_56_LR_multi <- cbind(cvAUC_56_multi, LR = lr_result_56_multi$per_fold_auc)
 
 # Final model
 result_final_56_multi <- finalModel(cvAUC = cvAUC_56_multi,
@@ -1051,10 +1138,18 @@ result_final_56_multi <- finalModel(cvAUC = cvAUC_56_multi,
                                     Indi = Indi_56_multi,
                                     MLMoption = MLMoption_56_multi)
 # Save results as RDS file
+saveRDS(cvAUC_56_LR_multi, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr56_multi.rds")
 saveRDS(result_final_56_multi, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_multi.rds")
 ```
 
 ```{r wk56_gemlr_multiIndi_plot, options}
+# CV AUC comparison
+cvAUC_56_LR_multi <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr56_multi.rds")
+cat("AUC per fold \n")
+cvAUC_56_LR_multi
+cat("Mean AUC \n")
+apply(cvAUC_56_LR_multi, 2, mean)
+
 # Load the RDS data
 result_final_56_multi <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_multi.rds")
 
@@ -1167,8 +1262,13 @@ result_cv_72_multi <- runCV(k = 5,
                             Indi = Indi_72_multi,
                             MLMoption = MLMoption_72_multi)
 
-cv_mean_72_multi <- apply(result_cv_72_multi$cvAUCfinal, 2, mean)
 cvAUC_72_multi <- result_cv_72_multi$cvAUCfinal
+
+# Run CV AUC for LR
+lr_result_72_multi <- cv_auc_lr(dat_72_multiIndi)
+
+# Compare GeMLR and LR
+cvAUC_72_LR_multi <- cbind(cvAUC_72_multi, LR = lr_result_72_multi$per_fold_auc)
 
 # Final model
 result_final_72_multi <- finalModel(cvAUC = cvAUC_72_multi,
@@ -1182,10 +1282,18 @@ result_final_72_multi <- finalModel(cvAUC = cvAUC_72_multi,
                                     Indi = Indi_72_multi,
                                     MLMoption = MLMoption_72_multi)
 # Save results as RDS file
+saveRDS(cvAUC_72_LR_multi, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr72_multi.rds")
 saveRDS(result_final_72_multi, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_multi.rds")
 ```
 
 ```{r wk72_gemlr_multiIndi_plot, options}
+# CV AUC comparison
+cvAUC_72_LR_multi <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr72_multi.rds")
+cat("AUC per fold \n")
+cvAUC_72_LR_multi
+cat("Mean AUC \n")
+apply(cvAUC_72_LR_multi, 2, mean)
+
 # Load the RDS data
 result_final_72_multi <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_multi.rds")
 
@@ -1343,8 +1451,13 @@ result_cv_custom <- runCV(k = 5,
                           Indi = Indi_custom,
                           MLMoption = MLMoption_custom)
 
-cv_mean_custom <- apply(result_cv_custom$cvAUCfinal, 2, mean)
 cvAUC_custom <- result_cv_custom$cvAUCfinal
+
+# Run CV AUC for LR
+lr_result_expobased <- cv_auc_lr(dat_custom)
+
+# Compare GeMLR and LR
+cvAUC_LR_expobased <- cbind(cvAUC_custom, LR = lr_result_expobased$per_fold_auc)
 
 # Final model
 result_final_custom <- finalModel(cvAUC = cvAUC_custom,
@@ -1359,10 +1472,18 @@ result_final_custom <- finalModel(cvAUC = cvAUC_custom,
                                    MLMoption = MLMoption_custom)
 
 # Save results as RDS file
+saveRDS(cvAUC_LR_expobased, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr_expobased.rds")
 saveRDS(result_final_custom, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased.rds")
 ```
 
 ```{r gemlr_expobased_plot, options}
+# CV AUC comparison
+cvAUC_LR_expobased <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr_expobased.rds")
+cat("AUC per fold \n")
+cvAUC_LR_expobased
+cat("Mean AUC \n")
+apply(cvAUC_LR_expobased, 2, mean)
+
 # Load the RDS data
 result_final_custom <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased.rds")
 
@@ -1530,8 +1651,13 @@ result_cv_custom <- runCV(k = 5,
                           Indi = Indi_custom,
                           MLMoption = MLMoption_custom)
 
-cv_mean_custom <- apply(result_cv_custom$cvAUCfinal, 2, mean)
 cvAUC_custom <- result_cv_custom$cvAUCfinal
+
+# Run CV AUC for LR
+lr_result_expobased_multi <- cv_auc_lr(dat_custom)
+
+# Compare GeMLR and LR
+cvAUC_LR_expobased_multi <- cbind(cvAUC_custom, LR = lr_result_expobased_multi$per_fold_auc)
 
 # Final model
 result_final_custom <- finalModel(cvAUC = cvAUC_custom,
@@ -1546,10 +1672,18 @@ result_final_custom <- finalModel(cvAUC = cvAUC_custom,
                                    MLMoption = MLMoption_custom)
 
 # Save results as RDS file
+saveRDS(cvAUC_LR_expobased_multi, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr_expobased_multiIndi.rds")
 saveRDS(result_final_custom, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased_multiIndi.rds")
 ```
 
 ```{r gemlr_expobased_multiIndi_plot, options}
+# CV AUC comparison
+cvAUC_LR_expobased_multi <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr_expobased_multiIndi.rds")
+cat("AUC per fold \n")
+cvAUC_LR_expobased_multi
+cat("Mean AUC \n")
+apply(cvAUC_LR_expobased_multi, 2, mean)
+
 # Load the RDS data
 result_final_custom <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased_multiIndi.rds")
 

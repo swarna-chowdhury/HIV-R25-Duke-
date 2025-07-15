@@ -338,32 +338,144 @@ while avoiding severe redundancy.
 
 ### Week 56 AUC — all 12 variables (markers) used in GMM
 
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.5714286 0.6285714 0.6285714 0.5925926
+    ## 2 fold 0.6296296 0.4444444 0.5925926 0.7187500
+    ## 3 fold 0.8000000 0.4000000 0.7500000 0.7500000
+    ## 4 fold 0.6296296 0.6296296 0.5185185 0.5857143
+    ## 5 fold 0.5925926 0.5555556 0.4444444 0.6000000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.6446561 0.5316402 0.5868254 0.6494114
+
 <img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Week 72 AUC — all 12 variables (markers) used in GMM
+
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.8285714 0.6000000 0.5714286 0.4444444
+    ## 2 fold 0.4814815 0.5555556 0.5185185 0.7812500
+    ## 3 fold 0.7000000 0.8500000 0.8000000 0.4687500
+    ## 4 fold 0.4814815 0.5555556 0.6666667 0.5142857
+    ## 5 fold 0.5555556 0.5555556 0.5555556 0.8500000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.6094180 0.6233333 0.6224339 0.6117460
 
 <img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Week 56 AUC — top 5 variables (markers) used in GMM
 
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.5428571 0.7714286 0.8285714 0.5925926
+    ## 2 fold 0.9259259 0.8518519 0.4444444 0.7187500
+    ## 3 fold 0.9000000 0.6000000 0.7000000 0.7500000
+    ## 4 fold 0.6296296 0.6296296 0.5555556 0.5857143
+    ## 5 fold 0.7407407 0.7407407 0.6666667 0.6000000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.7478307 0.7187302 0.6390476 0.6494114
+
 <img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Week 72 AUC — top 5 variables (markers) used in GMM
+
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.9142857 0.8000000 0.6857143 0.4444444
+    ## 2 fold 0.7037037 0.5925926 0.7037037 0.7812500
+    ## 3 fold 0.6000000 0.8500000 0.9000000 0.4687500
+    ## 4 fold 0.5185185 0.4444444 0.7407407 0.5142857
+    ## 5 fold 0.5555556 0.5925926 0.4444444 0.8500000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.6584127 0.6559259 0.6949206 0.6117460
 
 <img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Week 56 AUC — Multiple vaccine indicators
 
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.8000000 0.8285714 0.8285714 0.7777778
+    ## 2 fold 0.8148148 0.7407407 0.6296296 0.6875000
+    ## 3 fold 0.5000000 0.5500000 0.6000000 0.8437500
+    ## 4 fold 0.6296296 0.6666667 0.4444444 0.7000000
+    ## 5 fold 0.8148148 0.8148148 0.6296296 0.5500000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.7118519 0.7201587 0.6264550 0.7118056
+
 <img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Week 72 AUC — Multiple vaccine indicators
+
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.4285714 0.8285714 0.6000000 0.6481481
+    ## 2 fold 0.7777778 0.5185185 0.5185185 0.8437500
+    ## 3 fold 0.5500000 0.6000000 0.7500000 0.5000000
+    ## 4 fold 0.8148148 0.6296296 0.5925926 0.4000000
+    ## 5 fold 0.7037037 0.5925926 0.6296296 0.7500000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.6549735 0.6338624 0.6181481 0.6283796
 
 <img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure
 
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.7714286 0.6857143 0.5428571 0.6111111
+    ## 2 fold 0.7777778 0.7407407 0.6296296 0.6562500
+    ## 3 fold 0.6500000 0.6000000 0.5000000 0.7500000
+    ## 4 fold 0.6666667 0.6666667 0.5925926 0.5857143
+    ## 5 fold 0.7407407 0.8148148 0.8148148 0.5500000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.7213228 0.7015873 0.6159788 0.6306151
+
 <img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators
+
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.7714286 0.6857143 0.5428571 0.6851852
+    ## 2 fold 0.7777778 0.7407407 0.6296296 0.6250000
+    ## 3 fold 0.6500000 0.6000000 0.5000000 0.7187500
+    ## 4 fold 0.6666667 0.6666667 0.5925926 0.6000000
+    ## 5 fold 0.7407407 0.8148148 0.8148148 0.6000000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.7213228 0.7015873 0.6159788 0.6457870
 
 <img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" />
