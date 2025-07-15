@@ -1,7 +1,7 @@
 Aim 2 - Fitting GeM-LR Model
 ================
 Swarna Chowdhury
-2025-07-11
+2025-07-15
 
 # Introduction
 
@@ -338,32 +338,32 @@ while avoiding severe redundancy.
 
 ### Week 56 AUC — all 12 variables (markers) used in GMM
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-1-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Week 72 AUC — all 12 variables (markers) used in GMM
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-2-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Week 56 AUC — top 5 variables (markers) used in GMM
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-4-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Week 72 AUC — top 5 variables (markers) used in GMM
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" />
 
-### Week 56 AUC — Multiple indicator columns
+### Week 56 AUC — Multiple vaccine indicators
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" />
 
-### Week 72 AUC — Multiple indicator columns
+### Week 72 AUC — Multiple vaccine indicators
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" />
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-12-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_plot, options-1.png"  style="display: block; margin: auto;" />
 
-### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple indicator columns
+### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-14-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" />

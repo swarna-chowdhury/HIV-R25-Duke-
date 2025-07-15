@@ -604,7 +604,7 @@ The heatmaps for the selected biomarkers across the four exposures (log10 AUC at
 ## Fitting GeM-LR
 
 ### Week 56 AUC — all 12 variables (markers) used in GMM
-```{r wk56_gemlr, results='hide'}
+```{r wk56_gemlr_prep, results='hide'}
 ## WEEK 56 ------------------------
 
 # Prepare wide data
@@ -624,7 +624,9 @@ dat_56 <- df_56_wide %>%
 
 # Write file with no header
 write.table(dat_56, file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56.txt", sep = ",", row.names = FALSE, col.names = FALSE)
+```
 
+```{r wk56_gemlr_run, results='hide', eval=F}
 # Head of the dataset
 head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56.txt"))
 
@@ -661,9 +663,14 @@ result_final_56 <- finalModel(cvAUC = cvAUC_56,
                               ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
                               vargmm = vargmm_56, Y = Y_56, Xs = Xs_56, X = X_56,
                               Indi = Indi_56, MLMoption = MLMoption_56)
+# Save results as RDS file
+saveRDS(result_final_56, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56.rds")
 ```
 
-```{r}
+```{r wk56_gemlr_plot, options}
+# Load the RDS data
+result_final_56 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56.rds")
+
 # Display the coefficients
 rownames(result_final_56$beta) <- c("Intercept", markers_for_aim2, "Indi")
 
@@ -694,7 +701,7 @@ draw(ht_56)
 ```
 
 ### Week 72 AUC — all 12 variables (markers) used in GMM
-```{r wk72_gemlr, results='hide'}
+```{r wk72_gemlr_prep, results='hide'}
 ## WEEK 72 ------------------------
 
 # Prepare wide data
@@ -714,6 +721,11 @@ dat_72 <- df_72_wide %>%
 
 # Write file with no header
 write.table(dat_72, file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72.txt", sep = ",", row.names = FALSE, col.names = FALSE)
+```
+
+```{r wk72_gemlr_run, results='hide', eval=F}
+# Head of the dataset
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72.txt"))
 
 # Read into GeMLR
 result_72 <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 12)
@@ -749,9 +761,15 @@ result_final_72 <- finalModel(cvAUC = result_cv_72$cvAUCfinal,
                               ncmp = c(2, 3, 4), nseeds = 20, rangeSeed = 30,
                               vargmm = vargmm_72, Y = Y_72, Xs = Xs_72, X = X_72,
                               Indi = Indi_72, MLMoption = MLMoption_72)
+
+# Save results as RDS file
+saveRDS(result_final_72, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72.rds")
 ```
 
-```{r}
+```{r wk72_gemlr_plot, options}
+# Load the RDS data
+result_final_72 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72.rds")
+
 # Display the coefficients
 rownames(result_final_72$beta) <- c("Intercept", markers_for_aim2, "Indi")
 
@@ -782,8 +800,11 @@ draw(ht_72)
 ```
 
 ### Week 56 AUC — top 5 variables (markers) used in GMM
-```{r, results='hide'}
+```{r wk56_gemlr_gmm5_run, results='hide', eval=F}
 ## WEEK 56 — num_gmm = 5 ------------------------
+
+# Head of the dataset
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56.txt"))
 
 # Read into GeMLR with only top 5 most variable features for GMM
 result_56_gmm5 <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 5)
@@ -818,10 +839,14 @@ result_final_56_gmm5 <- finalModel(cvAUC = cvAUC_56_gmm5,
                                    vargmm = vargmm_56_gmm5, Y = Y_56_gmm5,
                                    Xs = Xs_56_gmm5, X = X_56_gmm5, Indi = Indi_56_gmm5,
                                    MLMoption = MLMoption_56_gmm5)
-
+# Save results as RDS file
+saveRDS(result_final_56_gmm5, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_gmm5.rds")
 ```
 
-```{r}
+```{r wk56_gemlr_gmm5_plot, options}
+# Load the RDS data
+result_final_56_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_gmm5.rds")
+
 # Display the coefficients
 rownames(result_final_56_gmm5$beta) <- c("Intercept", markers_for_aim2, "Indi")
 
@@ -853,8 +878,11 @@ draw(ht_56_gmm5)
 
 ### Week 72 AUC — top 5 variables (markers) used in GMM
 
-```{r, results='hide'}
+```{r wk72_gemlr_gmm5_run, results='hide', eval=F}
 ## WEEK 72 — num_gmm = 5 ------------------------
+
+# Head of the dataset
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72.txt"))
 
 # Read into GeMLR with num_gmm = 5
 result_72_gmm5 <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72.txt", sep_mark = ",", ycol = 1, Indi_col = 2, num_gmm = 5)
@@ -890,9 +918,14 @@ result_final_72_gmm5 <- finalModel(cvAUC = cvAUC_72_gmm5,
                                    Xs = Xs_72_gmm5, X = X_72_gmm5, Indi = Indi_72_gmm5,
                                    MLMoption = MLMoption_72_gmm5)
 
+# Save results as RDS file
+saveRDS(result_final_72_gmm5, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_gmm5.rds")
 ```
 
-```{r}
+```{r wk72_gemlr_gmm5_plot, options}
+# Load the RDS data
+result_final_72_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_gmm5.rds")
+
 # Display the coefficients
 rownames(result_final_72_gmm5$beta) <- c("Intercept", markers_for_aim2, "Indi")
 
@@ -922,9 +955,9 @@ ht_72_gmm5 <- Heatmap(result_final_72_gmm5$beta,
 draw(ht_72_gmm5)
 ```
 
-### Week 56 AUC — Multiple indicator columns
+### Week 56 AUC — Multiple vaccine indicators
 
-```{r, results='hide'}
+```{r wk56_gemlr_multiIndi_prep, results='hide'}
 ## WEEK 56 — multi-vaccine indicators ------------------------
 
 # Prepare wide data
@@ -953,6 +986,11 @@ dat_56_multiIndi <- df_56_wide %>%
 write.table(dat_56_multiIndi,
             file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56_multiIndi.txt",
             sep = ",", row.names = FALSE, col.names = FALSE)
+```
+
+```{r wk56_gemlr_multiIndi_run, results='hide', eval=FALSE}
+# Head of the dataset
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56_multiIndi.txt"))
 
 # GeMLR read
 result_56_multiIndi <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56_multiIndi.txt",
@@ -1012,9 +1050,14 @@ result_final_56_multi <- finalModel(cvAUC = cvAUC_56_multi,
                                     X = X_56_multi,
                                     Indi = Indi_56_multi,
                                     MLMoption = MLMoption_56_multi)
+# Save results as RDS file
+saveRDS(result_final_56_multi, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_multi.rds")
 ```
 
-```{r}
+```{r wk56_gemlr_multiIndi_plot, options}
+# Load the RDS data
+result_final_56_multi <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_multi.rds")
+
 # Set row labels
 rownames(result_final_56_multi$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26", "Ad26 / Ad26+Env", "Ad26 / Env", "Ad26 / MVA", "Ad26 / MVA+Env")
 
@@ -1043,9 +1086,9 @@ ht_56_multi <- Heatmap(result_final_56_multi$beta,
 draw(ht_56_multi)
 ```
 
-### Week 72 AUC — Multiple indicator columns
+### Week 72 AUC — Multiple vaccine indicators
 
-```{r, results='hide'}
+```{r wk72_gemlr_multiIndi_prep, results='hide'}
 ## WEEK 72 — multi-vaccine indicators ------------------------
 
 # Prepare wide data
@@ -1074,6 +1117,11 @@ dat_72_multiIndi <- df_72_wide %>%
 write.table(dat_72_multiIndi,
             file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72_multiIndi.txt",
             sep = ",", row.names = FALSE, col.names = FALSE)
+```
+
+```{r wk72_gemlr_multiIndi_run, results='hide', eval=FALSE}
+# Head of the dataset 
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72_multiIndi.txt"))
 
 # GeMLR read
 result_72_multiIndi <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72_multiIndi.txt",
@@ -1133,9 +1181,14 @@ result_final_72_multi <- finalModel(cvAUC = cvAUC_72_multi,
                                     X = X_72_multi,
                                     Indi = Indi_72_multi,
                                     MLMoption = MLMoption_72_multi)
+# Save results as RDS file
+saveRDS(result_final_72_multi, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_multi.rds")
 ```
 
-```{r}
+```{r wk72_gemlr_multiIndi_plot, options}
+# Load the RDS data
+result_final_72_multi <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_multi.rds")
+
 # Set row labels
 rownames(result_final_72_multi$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26", "Ad26 / Ad26+Env", "Ad26 / Env", "Ad26 / MVA", "Ad26 / MVA+Env")
 
@@ -1166,7 +1219,7 @@ draw(ht_72_multi)
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure
 
-```{r, results='hide'}
+```{r gemlr_expobased_prep, results='hide'}
 # Split by exposure with p < 0.2
 markers_auc56 <- results_coxph %>% filter(exposure == "log_AUC_wk56", p_value < 0.2) %>% pull(biomarker)
 markers_auc72 <- results_coxph %>% filter(exposure == "log_AUC_wk72", p_value < 0.2) %>% pull(biomarker)
@@ -1238,6 +1291,11 @@ dat_custom <- df_custom %>%
 write.table(dat_custom,
             file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom.txt",
             sep = ",", row.names = FALSE, col.names = FALSE)
+```
+
+```{r gemlr_expobased_run, results='hide', eval=FALSE}
+# Head of the dataset 
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom.txt"))
 
 # Read into GeMLR
 result_custom <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom.txt",
@@ -1300,8 +1358,14 @@ result_final_custom <- finalModel(cvAUC = cvAUC_custom,
                                    Indi = Indi_custom,
                                    MLMoption = MLMoption_custom)
 
+# Save results as RDS file
+saveRDS(result_final_custom, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased.rds")
 ```
-```{r}
+
+```{r gemlr_expobased_plot, options}
+# Load the RDS data
+result_final_custom <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased.rds")
+
 # Assign readable variable names
 row_labels_custom <- c("Intercept", available_markers, "Indi")
 rownames(result_final_custom$beta) <- row_labels_custom
@@ -1332,9 +1396,9 @@ draw(ht_custom)
 ```
 
 
-### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple indicator columns
+### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators 
 
-```{r, results='hide'}
+```{r gemlr_expobased_multiIndi_prep, results='hide'}
 # Split by exposure with p < 0.2
 markers_auc56 <- results_coxph %>% filter(exposure == "log_AUC_wk56", p_value < 0.2) %>% pull(biomarker)
 markers_auc72 <- results_coxph %>% filter(exposure == "log_AUC_wk72", p_value < 0.2) %>% pull(biomarker)
@@ -1414,6 +1478,11 @@ dat_custom <- df_custom %>%
 write.table(dat_custom,
             file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom_multiIndi.txt",
             sep = ",", row.names = FALSE, col.names = FALSE)
+```
+
+```{r gemlr_expobased_multiIndi_run, results='hide', eval=FALSE}
+# Head of the dataset 
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom_multiIndi.txt"))
 
 # Read into GeMLR
 result_custom <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom_multiIndi.txt",
@@ -1476,9 +1545,14 @@ result_final_custom <- finalModel(cvAUC = cvAUC_custom,
                                    Indi = Indi_custom,
                                    MLMoption = MLMoption_custom)
 
+# Save results as RDS file
+saveRDS(result_final_custom, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased_multiIndi.rds")
 ```
 
-```{r}
+```{r gemlr_expobased_multiIndi_plot, options}
+# Load the RDS data
+result_final_custom <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased_multiIndi.rds")
+
 # Assign readable variable names
 row_labels_custom <- c("Intercept", available_markers,
                        "Ad26 / Ad26", "Ad26 / Ad26+Env", "Ad26 / Env", "Ad26 / MVA", "Ad26 / MVA+Env")
