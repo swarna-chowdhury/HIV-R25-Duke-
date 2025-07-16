@@ -1,7 +1,7 @@
 Aim 2 - Fitting GeM-LR Model
 ================
 Swarna Chowdhury
-2025-07-15
+2025-07-16
 
 # Introduction
 
@@ -352,7 +352,9 @@ while avoiding severe redundancy.
     ## cluster=2 cluster=3 cluster=4        LR 
     ## 0.6446561 0.5316402 0.5868254 0.6494114
 
-<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_plot, options-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-1-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-1-2.png"  style="display: block; margin: auto;" />
 
 ### Week 72 AUC — all 12 variables (markers) used in GMM
 
@@ -370,7 +372,9 @@ while avoiding severe redundancy.
     ## cluster=2 cluster=3 cluster=4        LR 
     ## 0.6094180 0.6233333 0.6224339 0.6117460
 
-<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_plot, options-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-2-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-2-2.png"  style="display: block; margin: auto;" />
 
 ### Week 56 AUC — top 5 variables (markers) used in GMM
 
@@ -388,7 +392,9 @@ while avoiding severe redundancy.
     ## cluster=2 cluster=3 cluster=4        LR 
     ## 0.7478307 0.7187302 0.6390476 0.6494114
 
-<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm5_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-3-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-3-2.png"  style="display: block; margin: auto;" />
 
 ### Week 72 AUC — top 5 variables (markers) used in GMM
 
@@ -406,7 +412,9 @@ while avoiding severe redundancy.
     ## cluster=2 cluster=3 cluster=4        LR 
     ## 0.6584127 0.6559259 0.6949206 0.6117460
 
-<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm5_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-4-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-4-2.png"  style="display: block; margin: auto;" />
 
 ### Week 56 AUC — Multiple vaccine indicators
 
@@ -424,7 +432,9 @@ while avoiding severe redundancy.
     ## cluster=2 cluster=3 cluster=4        LR 
     ## 0.7118519 0.7201587 0.6264550 0.7118056
 
-<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-2.png"  style="display: block; margin: auto;" />
 
 ### Week 72 AUC — Multiple vaccine indicators
 
@@ -442,7 +452,9 @@ while avoiding severe redundancy.
     ## cluster=2 cluster=3 cluster=4        LR 
     ## 0.6549735 0.6338624 0.6181481 0.6283796
 
-<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-2.png"  style="display: block; margin: auto;" />
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure
 
@@ -460,7 +472,9 @@ while avoiding severe redundancy.
     ## cluster=2 cluster=3 cluster=4        LR 
     ## 0.7213228 0.7015873 0.6159788 0.6306151
 
-<img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_plot, options-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-7-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-7-2.png"  style="display: block; margin: auto;" />
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators
 
@@ -478,4 +492,6 @@ while avoiding severe redundancy.
     ## cluster=2 cluster=3 cluster=4        LR 
     ## 0.7213228 0.7015873 0.6159788 0.6457870
 
-<img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-2.png"  style="display: block; margin: auto;" />

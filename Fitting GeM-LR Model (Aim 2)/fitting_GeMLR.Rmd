@@ -43,6 +43,7 @@ library(caret)
 library(glmnet)
 library(ComplexHeatmap)
 library(circlize)
+library(nnet)
 ```
 
 # Introduction
@@ -711,6 +712,25 @@ cvAUC_56_LR
 cat("Mean AUC \n")
 apply(cvAUC_56_LR, 2, mean)
 
+# AUC data to long format
+auc_long <- as.data.frame(cvAUC_56_LR) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define a monochrome palette
+model_levels <- c(setdiff(unique(auc_long$Model), "LR"), "LR")
+shade_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels)) # Light to dark brown palette
+names(shade_palette) <- model_levels
+
+# Bar plot with mean +- CI
+ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = shade_palette) +
+  labs(title = "Cross-validated AUC by Method", y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
 # Load the RDS data
 result_final_56 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56.rds")
 
@@ -742,6 +762,41 @@ ht_56 <- Heatmap(result_final_56$beta,
 
 draw(ht_56)
 ```
+
+```{r}
+# Add cluster id to the data
+df_56_clustered <- df_56_wide %>%
+  mutate(cluster = factor(result_final_56$clusterid))
+
+# --- Barplot: Protection by Cluster
+df_prot <- df_56_clustered %>%
+  mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  theme_minimal()
+
+
+# --- Barplot: Vaccine by Cluster
+df_vax <- df_56_clustered %>%
+  mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
+                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
+  group_by(cluster, vaccine_prim) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Vaccine Regimen per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine") +
+  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+  theme_minimal()
+```
+
 
 ### Week 72 AUC — all 12 variables (markers) used in GMM
 ```{r wk72_gemlr_prep, results='hide'}
@@ -822,6 +877,25 @@ cvAUC_72_LR
 cat("Mean AUC \n")
 apply(cvAUC_72_LR, 2, mean)
 
+# AUC data to long format
+auc_long <- as.data.frame(cvAUC_72_LR) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define a monochrome palette
+model_levels <- c(setdiff(unique(auc_long$Model), "LR"), "LR")
+shade_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels)) # Light to dark brown palette
+names(shade_palette) <- model_levels
+
+# Bar plot with mean +- CI
+ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = shade_palette) +
+  labs(title = "Cross-validated AUC by Method", y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
 # Load the RDS data
 result_final_72 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72.rds")
 
@@ -852,6 +926,41 @@ ht_72 <- Heatmap(result_final_72$beta,
                                           legend_height = unit(4, "cm")))
 
 draw(ht_72)
+```
+
+
+```{r}
+# Add cluster id to the data
+df_72_clustered <- df_72_wide %>%
+  mutate(cluster = factor(result_final_72$clusterid))
+
+# --- Barplot: Protection by Cluster
+df_prot <- df_72_clustered %>%
+  mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  theme_minimal()
+
+
+# --- Barplot: Vaccine by Cluster
+df_vax <- df_72_clustered %>%
+  mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
+                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
+  group_by(cluster, vaccine_prim) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Vaccine Regimen per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine") +
+  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+  theme_minimal()
 ```
 
 ### Week 56 AUC — top 5 variables (markers) used in GMM
@@ -913,6 +1022,25 @@ cvAUC_56_LR_gmm5
 cat("Mean AUC \n")
 apply(cvAUC_56_LR_gmm5, 2, mean)
 
+# AUC data to long format
+auc_long <- as.data.frame(cvAUC_56_LR_gmm5) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define a monochrome palette
+model_levels <- c(setdiff(unique(auc_long$Model), "LR"), "LR")
+shade_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels)) # Light to dark brown palette
+names(shade_palette) <- model_levels
+
+# Bar plot with mean +- CI
+ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = shade_palette) +
+  labs(title = "Cross-validated AUC by Method", y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
 # Load the RDS data
 result_final_56_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_gmm5.rds")
 
@@ -943,6 +1071,39 @@ ht_56_gmm5 <- Heatmap(result_final_56_gmm5$beta,
                                           legend_height = unit(4, "cm")))
 
 draw(ht_56_gmm5)
+```
+
+```{r}
+# Add cluster id to the data
+df_56_clustered <- df_56_wide %>%
+  mutate(cluster = factor(result_final_56_gmm5$clusterid))
+
+# --- Barplot: Protection by Cluster
+df_prot <- df_56_clustered %>%
+  mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  theme_minimal()
+
+# --- Barplot: Vaccine by Cluster
+df_vax <- df_56_clustered %>%
+  mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
+                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
+  group_by(cluster, vaccine_prim) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Vaccine Regimen per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine") +
+  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+  theme_minimal()
 ```
 
 ### Week 72 AUC — top 5 variables (markers) used in GMM
@@ -1005,6 +1166,25 @@ cvAUC_72_LR_gmm5
 cat("Mean AUC \n")
 apply(cvAUC_72_LR_gmm5, 2, mean)
 
+# AUC data to long format
+auc_long <- as.data.frame(cvAUC_72_LR_gmm5) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define a monochrome palette
+model_levels <- c(setdiff(unique(auc_long$Model), "LR"), "LR")
+shade_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels)) # Light to dark brown palette
+names(shade_palette) <- model_levels
+
+# Bar plot with mean +- CI
+ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = shade_palette) +
+  labs(title = "Cross-validated AUC by Method", y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
 # Load the RDS data
 result_final_72_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_gmm5.rds")
 
@@ -1035,6 +1215,40 @@ ht_72_gmm5 <- Heatmap(result_final_72_gmm5$beta,
                                           legend_height = unit(4, "cm")))
 
 draw(ht_72_gmm5)
+```
+
+```{r}
+# Add cluster id to the data
+df_72_clustered <- df_72_wide %>%
+  mutate(cluster = factor(result_final_72_gmm5$clusterid))
+
+# --- Barplot: Protection by Cluster
+df_prot <- df_72_clustered %>%
+  mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  theme_minimal()
+
+
+# --- Barplot: Vaccine by Cluster
+df_vax <- df_72_clustered %>%
+  mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
+                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
+  group_by(cluster, vaccine_prim) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Vaccine Regimen per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine") +
+  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+  theme_minimal()
 ```
 
 ### Week 56 AUC — Multiple vaccine indicators
@@ -1150,6 +1364,26 @@ cvAUC_56_LR_multi
 cat("Mean AUC \n")
 apply(cvAUC_56_LR_multi, 2, mean)
 
+# Prepare long format
+auc_long_multi <- as.data.frame(cvAUC_56_LR_multi) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define color palette
+model_levels <- c(setdiff(unique(auc_long_multi$Model), "LR"), "LR")
+brown_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels))
+names(brown_palette) <- model_levels
+
+# Plot
+ggplot(auc_long_multi, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = brown_palette) +
+  labs(title = "Cross-validated AUC by Method",
+       y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
 # Load the RDS data
 result_final_56_multi <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_multi.rds")
 
@@ -1180,6 +1414,50 @@ ht_56_multi <- Heatmap(result_final_56_multi$beta,
 
 draw(ht_56_multi)
 ```
+
+```{r}
+# Add cluster info to df
+df_56_clustered_multi <- df_56_wide %>%
+  mutate(cluster = factor(result_final_56_multi$clusterid)) 
+
+# --- Barplot: Protection by Cluster
+df_prot_multi <- df_56_clustered_multi %>% 
+   mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot_multi, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  theme_minimal()
+
+# --- Barplot: Vaccine by Cluster
+
+# Assign a readable label based on which vaccine indicator is 1
+df_vax_multi <- df_56_clustered_multi %>%
+  mutate(
+    vaccine_label = case_when(
+      vaccine_Ad26Ad26 == 1 ~ "Ad26/Ad26",
+      vaccine_Ad26Ad26Env == 1 ~ "Ad26/Ad26+Env",
+      vaccine_Ad26Env == 1 ~ "Ad26/Env",
+      vaccine_Ad26MVA == 1 ~ "Ad26/MVA",
+      vaccine_Ad26MVAEnv == 1 ~ "Ad26/MVA+Env",
+      TRUE ~ "Other"
+    )
+  ) %>%
+  group_by(cluster, vaccine_label) %>%
+  summarise(n = n(), .groups = "drop")
+
+# Plot
+ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
+  geom_bar(stat = "identity") +
+  labs(title = "Vaccine Assignment per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
+  theme_minimal()
+```
+
 
 ### Week 72 AUC — Multiple vaccine indicators
 
@@ -1294,6 +1572,26 @@ cvAUC_72_LR_multi
 cat("Mean AUC \n")
 apply(cvAUC_72_LR_multi, 2, mean)
 
+# Prepare long format
+auc_long_multi <- as.data.frame(cvAUC_72_LR_multi) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define color palette
+model_levels <- c(setdiff(unique(auc_long_multi$Model), "LR"), "LR")
+brown_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels))
+names(brown_palette) <- model_levels
+
+# Plot
+ggplot(auc_long_multi, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = brown_palette) +
+  labs(title = "Cross-validated AUC by Method",
+       y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
 # Load the RDS data
 result_final_72_multi <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_multi.rds")
 
@@ -1323,6 +1621,49 @@ ht_72_multi <- Heatmap(result_final_72_multi$beta,
                                                    legend_height = unit(4, "cm")))
 
 draw(ht_72_multi)
+```
+
+```{r}
+# Add cluster info to df
+df_72_clustered_multi <- df_72_wide %>%
+  mutate(cluster = factor(result_final_72_multi$clusterid)) 
+
+# --- Barplot: Protection by Cluster
+df_prot_multi <- df_72_clustered_multi %>% 
+   mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot_multi, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  theme_minimal()
+
+# --- Barplot: Vaccine by Cluster
+
+# Assign a readable label based on which vaccine indicator is 1
+df_vax_multi <- df_72_clustered_multi %>%
+  mutate(
+    vaccine_label = case_when(
+      vaccine_Ad26Ad26 == 1 ~ "Ad26/Ad26",
+      vaccine_Ad26Ad26Env == 1 ~ "Ad26/Ad26+Env",
+      vaccine_Ad26Env == 1 ~ "Ad26/Env",
+      vaccine_Ad26MVA == 1 ~ "Ad26/MVA",
+      vaccine_Ad26MVAEnv == 1 ~ "Ad26/MVA+Env",
+      TRUE ~ "Other"
+    )
+  ) %>%
+  group_by(cluster, vaccine_label) %>%
+  summarise(n = n(), .groups = "drop")
+
+# Plot
+ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
+  geom_bar(stat = "identity") +
+  labs(title = "Vaccine Assignment per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
+  theme_minimal()
 ```
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure
@@ -1484,6 +1825,25 @@ cvAUC_LR_expobased
 cat("Mean AUC \n")
 apply(cvAUC_LR_expobased, 2, mean)
 
+# AUC data to long format
+auc_long <- as.data.frame(cvAUC_LR_expobased) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define a monochrome palette
+model_levels <- c(setdiff(unique(auc_long$Model), "LR"), "LR")
+shade_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels)) # Light to dark brown palette
+names(shade_palette) <- model_levels
+
+# Bar plot with mean +- CI
+ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = shade_palette) +
+  labs(title = "Cross-validated AUC by Method", y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
 # Load the RDS data
 result_final_custom <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased.rds")
 
@@ -1516,6 +1876,39 @@ ht_custom <- Heatmap(result_final_custom$beta,
 draw(ht_custom)
 ```
 
+```{r}
+# Add cluster id to the data
+df_custom_clustered <- df_custom %>%
+  mutate(cluster = factor(result_final_custom$clusterid))
+
+# --- Barplot: Protection by Cluster
+df_prot <- df_custom_clustered %>%
+  mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  theme_minimal()
+
+
+# --- Barplot: Vaccine by Cluster
+df_vax <- df_custom_clustered %>%
+  mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
+                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
+  group_by(cluster, vaccine_prim) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
+  geom_bar(stat = "identity", position = "stack") +
+  labs(title = "Vaccine Regimen per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine") +
+  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+  theme_minimal()
+```
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators 
 
@@ -1684,6 +2077,26 @@ cvAUC_LR_expobased_multi
 cat("Mean AUC \n")
 apply(cvAUC_LR_expobased_multi, 2, mean)
 
+# Prepare long format
+auc_long_expobased_multi <- as.data.frame(cvAUC_LR_expobased_multi) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define color palette
+model_levels <- c(setdiff(unique(auc_long_expobased_multi$Model), "LR"), "LR")
+brown_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels))
+names(brown_palette) <- model_levels
+
+# Plot
+ggplot(auc_long_expobased_multi, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = brown_palette) +
+  labs(title = "Cross-validated AUC by Method",
+       y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
 # Load the RDS data
 result_final_custom <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased_multiIndi.rds")
 
@@ -1717,3 +2130,45 @@ ht_custom <- Heatmap(result_final_custom$beta,
 draw(ht_custom)
 ```
 
+```{r}
+# Add cluster info to df
+df_custom_clustered_multi <- df_custom %>%
+  mutate(cluster = factor(result_final_custom$clusterid)) 
+
+# --- Barplot: Protection by Cluster
+df_prot_multi <- df_custom_clustered_multi %>% 
+   mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot_multi, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  theme_minimal()
+
+# --- Barplot: Vaccine by Cluster
+
+# Assign a readable label based on which vaccine indicator is 1
+df_vax_multi <- df_custom_clustered_multi %>%
+  mutate(
+    vaccine_label = case_when(
+      vaccine_Ad26Ad26 == 1 ~ "Ad26/Ad26",
+      vaccine_Ad26Ad26Env == 1 ~ "Ad26/Ad26+Env",
+      vaccine_Ad26Env == 1 ~ "Ad26/Env",
+      vaccine_Ad26MVA == 1 ~ "Ad26/MVA",
+      vaccine_Ad26MVAEnv == 1 ~ "Ad26/MVA+Env",
+      TRUE ~ "Other"
+    )
+  ) %>%
+  group_by(cluster, vaccine_label) %>%
+  summarise(n = n(), .groups = "drop")
+
+# Plot
+ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
+  geom_bar(stat = "identity") +
+  labs(title = "Vaccine Assignment per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
+  theme_minimal()
+```
