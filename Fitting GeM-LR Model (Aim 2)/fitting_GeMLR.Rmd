@@ -44,6 +44,9 @@ library(glmnet)
 library(ComplexHeatmap)
 library(circlize)
 library(nnet)
+library(uwot)
+library(FactoMineR)
+library(factoextra)
 ```
 
 # Introduction
@@ -54,11 +57,26 @@ To identify immune-based subgroups predictive of protection using GeMLR (machine
 
 ## Analysis Approach
 
-We will implement the Generative Mixture of Logistic Regression (GeM-LR) framework using the binary outcome variable Uninfected (1 = uninfected, 0 = infected). Since the vaccine group that matches the human efficacy trial (Ad prime/Ad+gp140 boost) is the primary interest of this analysis, we will include it as a binary indicator (vaccine_prim =1 for Ad prime/Ad+gp140 boost, and vaccine_prim =0 for all other regimens ). The model will be fit separately at week 56 and week 72 using the log10-transformed variables as inputs. Immunogenicity markers for GeM-LR will be selected based on Aim 1 results. Top features will be selected for Aim 2 based on a threshold of raw p-value<0.2 (union of biomarkers that satisfy this rule across all 4 exposures).
+We will implement the Generative Mixture of Logistic Regression (GeMLR) framework using the binary infection outcome (1 = uninfected, 0 = infected). The model will be fit separately for Week 56 and Week 72 timepoints. Our goal is to uncover subgroups of animals (latent clusters) for which specific immune markers predict protection.
 
-Before fitting the model, we will perform exploratory data analysis using Principal Component Analysis (PCA) and uniform manifold approximation and projection (UMAP) along with k-means clustering to understand overall data structure and variance across animals. We will also plot correlation matrix heatmaps for those markers across the four exposures.
+#### Vaccine Indicator Variables:
 
-GeM-LR will be fit using a Gaussian Mixture Model (GMM) to define latent clusters. We will apply covariance shrinkage for GMM components using a shrinkage level of 0.9, and vary the number of components C from 2 to 4. To improve robustness, only the top few most variable biomarkers (by variance) will be used to define clusters, while the full feature set will be used in the logistic regressions within each cluster.
+To adjust for vaccination regimen, we will include either:
+
+1.	A single binary indicator (vaccine_prim) representing the Ad26/Ad26+Env regimen (1 = Ad26/Ad26+Env, 0 = all others), or
+2.	A set of five dummy variables for all vaccine groups: vaccine_Ad26Ad26, vaccine_Ad26Ad26Env, vaccine_Ad26Env, vaccine_Ad26MVA, and vaccine_Ad26MVAEnv.
+These indicators will be included as covariates in the logistic regression portion of the GeMLR model. The framework allows multiple binary indicators simultaneously.
+
+#### Biomarker Feature Selection:
+
+We will include immune biomarkers (log10-transformed) selected based on Cox proportional hazards models from Aim 1. Two approaches will be implemented:
+
+1.	Pooled Variable Selection: Use the union of biomarkers with raw p-value < 0.2 across any of the four exposures (log AUC at Week 56, log AUC at Week 72, fold rise, fold decline). These will serve as the full set of candidate features and GeMLR will be implemented for log AUC at time point week 56 and 72.
+2.	Exposure-Specific Feature Creation (new): We will extract and construct exposure-specific variables such as gp41_auc56, gp70_foldrise, etc., by appending suffixes (_auc56, _auc72, _foldrise, _folddecline) to each biomarker name, based on its timepoint and exposure context. Markers will be selected separately for each exposure based on raw p < 0.2, and then combined.
+
+Before modeling, we will perform exploratory data analysis using Principal Component Analysis (PCA) and Uniform Manifold Approximation and Projection (UMAP) along with k-means clustering to understand the structure of the immune data and visualize animal-level variation. We will also generate correlation heatmaps across the four exposures to examine redundancy among markers.
+
+GeMLR will be fit using a Gaussian Mixture Model (GMM) to define latent clusters, using a covariance shrinkage level of 0.9. The number of clusters (C) will range from 2 to 4. We will start by using full selected feature set to define the GMM clusters.  To improve robustness, we will use only the top most variable biomarkers (based on variance) to define the GMM clusters (e.g., top 5), while the full selected feature set will be used in the logistic regressions within each cluster.
 
 First, we read in the original data and the imputed data (imputation of missing log10(AUC) and log10(fold change)). 
 ```{r readdata, results= "hide"}
@@ -302,7 +320,7 @@ plot_pca_clusters_vaccine <- function(pca_res, df, visit, clusters, title) {
   ) %>%
     left_join(key, by = "participantid")%>%
     mutate(
-      vaccine_prim = factor(vaccine_prim, levels = c(1, 0), labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))
+      vaccine_prim = factor(vaccine_prim, levels = c(1, 0), labels = c("Ad26 / Ad26+Env", "Other regimes"))
     )
 
   ggplot(df_plot, aes(x = PC1, y = PC2, color = vaccine_prim, shape = cluster)) +
@@ -329,7 +347,7 @@ run_umap <- function(df, metric, visit) {
     select(participantid, analyte, !!sym(metric)) %>%
     pivot_wider(names_from = analyte, values_from = !!sym(metric))
   
-  out <- umap(df_wide %>% select(-participantid))
+  out <- umap::umap(df_wide %>% select(-participantid))
   list(layout = out$layout, participantid = df_wide$participantid)
 }
 
@@ -463,7 +481,7 @@ plot_umap_clusters_vaccine <- function(df, visit, umap_out, clusters, title) {
   ) %>%
     left_join(key, by = "participantid")%>%
     mutate(
-      vaccine_prim = factor(vaccine_prim, levels = c(1, 0), labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))
+      vaccine_prim = factor(vaccine_prim, levels = c(1, 0), labels = c("Ad26 / Ad26+Env", "Other regimes"))
     )
   
   ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = vaccine_prim, shape = cluster)) +
@@ -735,7 +753,7 @@ ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = M
 result_final_56 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56.rds")
 
 # Display the coefficients
-rownames(result_final_56$beta) <- c("Intercept", markers_for_aim2, "Indi")
+rownames(result_final_56$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26+Env")
 
 # Color scale function
 max_val <- max(abs(result_final_56$beta))
@@ -762,6 +780,9 @@ ht_56 <- Heatmap(result_final_56$beta,
 
 draw(ht_56)
 ```
+In this analysis, logistic regression yielded the highest average cross-validated AUC (0.65), suggesting the best overall discriminatory power for predicting infection status. However, GeMLR with two clusters produced a comparable AUC (0.64), indicating that accounting for latent subgroups still captures meaningful structure in the data. 
+
+The coefficient heatmap reveals cluster-specific relationships between immune markers and protection. Notably, the gp41 marker exhibits a moderate protective association in Cluster 1 (negative coefficient), while this effect is much weaker in Cluster 2, suggesting heterogeneity in gp41’s relevance across subgroups. Similarly, the Ad26/Ad26+Env vaccine group (represented by the indicator variable) is associated with reduced odds of infection in both clusters, but the protective effect appears slightly stronger in Cluster 2 based on the more negative coefficient. 
 
 ```{r}
 # Add cluster id to the data
@@ -785,7 +806,7 @@ ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
 # --- Barplot: Vaccine by Cluster
 df_vax <- df_56_clustered %>%
   mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
-                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
+                               labels = c("Ad26 / Ad26+Env", "Other regimes"))) %>%
   group_by(cluster, vaccine_prim) %>%
   summarise(n = n(), .groups = "drop")
 
@@ -793,10 +814,56 @@ ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
   geom_bar(stat = "identity", position = "stack") +
   labs(title = "Vaccine Regimen per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine") +
-  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+  scale_fill_manual(values = c("Ad26 / Ad26+Env" = "#8C510A", "Other regimes" = "#DFC27D")) +
   theme_minimal()
 ```
 
+These plots evaluates whether the GeMLR-defined clusters correspond to meaningful differences in infection status or vaccine assignment. However, no clear patterns emerge. Both clusters contain a mix of infected and uninfected animals, and the distribution of vaccine regimens across clusters is relatively balanced. In particular, the Ad26/Ad26+Env group—the primary regimen of interest—is represented in both clusters without dominance in either. This suggests that while clusters are defined based on immune features, they do not strongly stratify animals by outcome or treatment group in this case.
+
+```{r}
+# ---- Prepare data for PCA and UMAP
+feature_data <- df_56_clustered %>%
+  select(all_of(markers_for_aim2)) %>%
+  scale()
+
+meta <- df_56_clustered %>%
+  select(participantid, infected, vaccine_prim, cluster) %>%
+  mutate(
+    infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+    vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
+                          labels = c("Ad26 / Ad26+Env", "Other regimes"))
+  )
+
+# ---- PCA
+pca_out <- prcomp(feature_data, scale = F)
+pca_df <- as.data.frame(pca_out$x[, 1:2]) %>%
+  mutate(participantid = df_56_clustered$participantid) %>%
+  left_join(meta, by = "participantid")
+
+# ---- UMAP
+set.seed(311)
+umap_out <- uwot::umap(feature_data)
+umap_df <- as.data.frame(umap_out) %>%
+  setNames(c("UMAP1", "UMAP2")) %>%
+  mutate(participantid = df_56_clustered$participantid) %>%
+  left_join(meta, by = "participantid")
+
+# ---- PCA Plot
+ggplot(pca_df, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of Week 56 AUC (12 Markers in GMM)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+
+# ---- UMAP Plot
+ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "UMAP of Week 56 AUC (12 Markers in GMM))",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+```
+
+The PCA and UMAP visualizations provide a spatial perspective of the GeMLR-defined clusters. While UMAP shows slightly more separation than PCA, neither method reveals well-defined, non-overlapping clusters. The GeMLR-defined clusters appear to partially overlap in both projections, indicating that the latent subgroups identified by the model may be embedded in more subtle, higher-dimensional structures not fully captured by these two-dimensional reductions.
 
 ### Week 72 AUC — all 12 variables (markers) used in GMM
 ```{r wk72_gemlr_prep, results='hide'}
@@ -900,7 +967,7 @@ ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = M
 result_final_72 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72.rds")
 
 # Display the coefficients
-rownames(result_final_72$beta) <- c("Intercept", markers_for_aim2, "Indi")
+rownames(result_final_72$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26+Env")
 
 # Color scale function
 max_val <- max(abs(result_final_72$beta))
@@ -927,7 +994,9 @@ ht_72 <- Heatmap(result_final_72$beta,
 
 draw(ht_72)
 ```
+In terms of predictive performance, all three GeMLR models with different cluster numbers (2–4) showed similar cross-validated AUCs, ranging from 0.609 to 0.623. Logistic regression (LR) achieved a comparable AUC of 0.611, slightly trailing behind the GeMLR models. This suggests that both the cluster-based and standard approaches are performing similarly at week 72, with no clear winner.
 
+In the coefficient heatmap from the GeMLR final model, several features stand out. The gp41 marker shows a moderate protective effect in Cluster 2, as indicated by its moderately negative coefficient, implying reduced odds of SHIV infection within this subgroup. The vaccine indicator for Ad26 / Ad26+Env is strongly protective in Cluster 1, where it exhibits a distinctly negative coefficient, and shows moderate protection in Cluster 2. These results suggest that the effect of biomarkers and vaccine status on infection risk may be cluster-specific.
 
 ```{r}
 # Add cluster id to the data
@@ -951,7 +1020,7 @@ ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
 # --- Barplot: Vaccine by Cluster
 df_vax <- df_72_clustered %>%
   mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
-                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
+                               labels = c("Ad26 / Ad26+Env", "Other regimes"))) %>%
   group_by(cluster, vaccine_prim) %>%
   summarise(n = n(), .groups = "drop")
 
@@ -959,9 +1028,55 @@ ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
   geom_bar(stat = "identity", position = "stack") +
   labs(title = "Vaccine Regimen per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine") +
-  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+  scale_fill_manual(values = c("Ad26 / Ad26+Env" = "#8C510A", "Other regimes" = "#DFC27D")) +
   theme_minimal()
 ```
+The stacked bar plots showing cluster composition by infection status and vaccine regimen do not reveal any strong patterns. Infection status is relatively balanced across clusters, and the distribution of Ad26 / Ad26+Env recipients versus other regimens does not strongly differentiate any single cluster. For example, Cluster 2 contains both infected and uninfected animals, as well as a mix of vaccine regimens, although it includes a slightly higher number of animals vaccinated with Ad26 / Ad26+Env. Overall, no clear biological or regimen-based stratification emerges from the cluster membership.
+
+```{r}
+# ---- Prepare data for PCA and UMAP
+feature_data <- df_72_clustered %>%
+  select(all_of(markers_for_aim2)) %>%
+  scale()
+
+meta <- df_72_clustered %>%
+  select(participantid, infected, vaccine_prim, cluster) %>%
+  mutate(
+    infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+    vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
+                          labels = c("Ad26 / Ad26+Env", "Other regimes"))
+  )
+
+# ---- PCA
+pca_out <- prcomp(feature_data, scale = F)
+pca_df <- as.data.frame(pca_out$x[, 1:2]) %>%
+  mutate(participantid = df_72_clustered$participantid) %>%
+  left_join(meta, by = "participantid")
+
+# ---- UMAP
+set.seed(311)
+umap_out <- uwot::umap(feature_data)
+umap_df <- as.data.frame(umap_out) %>%
+  setNames(c("UMAP1", "UMAP2")) %>%
+  mutate(participantid = df_72_clustered$participantid) %>%
+  left_join(meta, by = "participantid")
+
+# ---- PCA Plot
+ggplot(pca_df, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of Week 72 AUC (12 Markers in GMM)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+
+# ---- UMAP Plot
+ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "UMAP of Week 72 AUC (12 Markers in GMM))",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+```
+
+The clusters are somewhat separable in both projection spaces, particularly Clusters 2 and 3 in UMAP, though there is still a degree of overlap among clusters. No clear separation is observed between infected and uninfected animals, indicating that while the clustering algorithm identifies distinct subgroups based on antibody profiles, these subgroups do not correspond perfectly with infection outcome. 
 
 ### Week 56 AUC — top 5 variables (markers) used in GMM
 ```{r wk56_gemlr_gmm5_run, results='hide', eval=F}
@@ -1045,7 +1160,7 @@ ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = M
 result_final_56_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_gmm5.rds")
 
 # Display the coefficients
-rownames(result_final_56_gmm5$beta) <- c("Intercept", markers_for_aim2, "Indi")
+rownames(result_final_56_gmm5$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26+Env")
 
 # Color scale function
 max_val <- max(abs(result_final_56_gmm5$beta))
@@ -1073,6 +1188,10 @@ ht_56_gmm5 <- Heatmap(result_final_56_gmm5$beta,
 draw(ht_56_gmm5)
 ```
 
+In this analysis, GeMLR with 2 clusters achieved the highest mean cross-validated AUC (0.75), outperforming both logistic regression (AUC = 0.65) and other GeMLR configurations with 3 and 4 clusters. This suggests that, even when using a smaller subset of 5 biomarkers, the 2-cluster GeMLR model captured meaningful heterogeneity in the immune response associated with SHIV infection risk. 
+
+In the coefficient heatmap, several biomarkers in Cluster 2 show associations. Specifically, gp70-A244/PP V1V2 and gp70-Ce1086_B2 V1V2 exhibit moderately negative coefficients, indicating a protective effect (reduced odds of infection). In contrast, SHIV-SF162P3 gp70 V1V2 has a moderately positive coefficient, suggesting increased risk of infection in this subgroup. The vaccine indicator (Ad26/Ad26+Env) shows a negative coefficient in both clusters, but the magnitude is higher in Cluster 1, implying a stronger protective association in that subgroup.
+
 ```{r}
 # Add cluster id to the data
 df_56_clustered <- df_56_wide %>%
@@ -1094,7 +1213,7 @@ ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
 # --- Barplot: Vaccine by Cluster
 df_vax <- df_56_clustered %>%
   mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
-                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
+                               labels = c("Ad26 / Ad26+Env", "Other regimes"))) %>%
   group_by(cluster, vaccine_prim) %>%
   summarise(n = n(), .groups = "drop")
 
@@ -1102,9 +1221,55 @@ ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
   geom_bar(stat = "identity", position = "stack") +
   labs(title = "Vaccine Regimen per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine") +
-  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+  scale_fill_manual(values = c("Ad26 / Ad26+Env" = "#8C510A", "Other regimes" = "#DFC27D")) +
   theme_minimal()
 ```
+The cluster-wise distribution of infection status and vaccine regimens does not reveal a strong or consistent pattern. Both clusters contain a mix of infected and uninfected animals, as well as a mix of Ad26/Ad26+Env and other vaccine regimens. While Cluster 1 has a slightly larger number of uninfected animals and vaccinated animals overall, the differences are not pronounced. 
+
+```{r}
+# ---- Prepare data for PCA and UMAP
+feature_data <- df_56_clustered %>%
+  select(all_of(markers_for_aim2)) %>%
+  scale()
+
+meta <- df_56_clustered %>%
+  select(participantid, infected, vaccine_prim, cluster) %>%
+  mutate(
+    infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+    vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
+                          labels = c("Ad26 / Ad26+Env", "Other regimes"))
+  )
+
+# ---- PCA
+pca_out <- prcomp(feature_data, scale = F)
+pca_df <- as.data.frame(pca_out$x[, 1:2]) %>%
+  mutate(participantid = df_56_clustered$participantid) %>%
+  left_join(meta, by = "participantid")
+
+# ---- UMAP
+set.seed(311)
+umap_out <- uwot::umap(feature_data)
+umap_df <- as.data.frame(umap_out) %>%
+  setNames(c("UMAP1", "UMAP2")) %>%
+  mutate(participantid = df_56_clustered$participantid) %>%
+  left_join(meta, by = "participantid")
+
+# ---- PCA Plot
+ggplot(pca_df, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of Week 56 AUC (5 Markers in GMM)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+
+# ---- UMAP Plot
+ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "UMAP of Week 56 AUC (5 Markers in GMM))",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+```
+
+Although some separation between clusters is visible, particularly along the UMAP1 axis, there is still substantial overlap in the distribution of infected and uninfected animals. 
 
 ### Week 72 AUC — top 5 variables (markers) used in GMM
 
@@ -1189,7 +1354,7 @@ ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = M
 result_final_72_gmm5 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_gmm5.rds")
 
 # Display the coefficients
-rownames(result_final_72_gmm5$beta) <- c("Intercept", markers_for_aim2, "Indi")
+rownames(result_final_72_gmm5$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26+Env")
 
 # Color scale function
 max_val <- max(abs(result_final_72_gmm5$beta))
@@ -1217,6 +1382,10 @@ ht_72_gmm5 <- Heatmap(result_final_72_gmm5$beta,
 draw(ht_72_gmm5)
 ```
 
+Among the models, GeMLR with 4 clusters achieved the highest mean cross-validated AUC (0.69), followed by cluster=2 and cluster=3 solutions. All GeMLR configurations outperformed standard logistic regression (AUC = 0.61), suggesting that the clustering structure captured by GeMLR enhances predictive accuracy when limited to the top 5 biomarkers.
+
+In the coefficient heatmap, gp70-62357.14 V1V2 shows a moderate positive coefficient in Cluster 4, indicating it may be associated with increased risk of SHIV infection in that subgroup. In contrast, the marker 14281FD6 exhibits a strong negative coefficient in Cluster 2, suggesting a protective effect against infection in that latent group. Additionally, the vaccine indicator Ad26/Ad26+Env displays consistently negative coefficients across all clusters, with the strongest protection evident in Cluster 3, suggesting a cluster-specific benefit of the vaccine in reducing infection risk.
+
 ```{r}
 # Add cluster id to the data
 df_72_clustered <- df_72_wide %>%
@@ -1239,7 +1408,7 @@ ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
 # --- Barplot: Vaccine by Cluster
 df_vax <- df_72_clustered %>%
   mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
-                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
+                               labels = c("Ad26 / Ad26+Env", "Other regimes"))) %>%
   group_by(cluster, vaccine_prim) %>%
   summarise(n = n(), .groups = "drop")
 
@@ -1247,9 +1416,56 @@ ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
   geom_bar(stat = "identity", position = "stack") +
   labs(title = "Vaccine Regimen per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine") +
-  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+  scale_fill_manual(values = c("Ad26 / Ad26+Env" = "#8C510A", "Other regimes" = "#DFC27D")) +
   theme_minimal()
 ```
+
+The protection and vaccine distributions across the four clusters show no clear cluster-level patterns. Each cluster contains both infected and uninfected animals, and the proportion of Ad26/Ad26+Env recipients is relatively balanced across groups. While Cluster 1 has a slightly higher number of protected animals, this trend is not markedly distinct. Similarly, no cluster shows dominance by a particular vaccine group. 
+
+```{r}
+# ---- Prepare data for PCA and UMAP
+feature_data <- df_72_clustered %>%
+  select(all_of(markers_for_aim2)) %>%
+  scale()
+
+meta <- df_72_clustered %>%
+  select(participantid, infected, vaccine_prim, cluster) %>%
+  mutate(
+    infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+    vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
+                          labels = c("Ad26 / Ad26+Env", "Other regimes"))
+  )
+
+# ---- PCA
+pca_out <- prcomp(feature_data, scale = F)
+pca_df <- as.data.frame(pca_out$x[, 1:2]) %>%
+  mutate(participantid = df_72_clustered$participantid) %>%
+  left_join(meta, by = "participantid")
+
+# ---- UMAP
+set.seed(311)
+umap_out <- uwot::umap(feature_data)
+umap_df <- as.data.frame(umap_out) %>%
+  setNames(c("UMAP1", "UMAP2")) %>%
+  mutate(participantid = df_72_clustered$participantid) %>%
+  left_join(meta, by = "participantid")
+
+# ---- PCA Plot
+ggplot(pca_df, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of Week 72 AUC (5 Markers in GMM)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+
+# ---- UMAP Plot
+ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "UMAP of Week 72 AUC (5 Markers in GMM))",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+```
+
+The PCA and UMAP plots show moderate separation between clusters based on the top 5 AUC markers at week 72. While Clusters 2 and 4 appear slightly more localized in UMAP space, the overlap across clusters remains substantial in both visualizations. Furthermore, infection status is fairly intermixed within clusters, indicating that the clusters capture subtle immunological heterogeneity that is not linearly separable in reduced dimensions.
 
 ### Week 56 AUC — Multiple vaccine indicators
 
@@ -1415,6 +1631,10 @@ ht_56_multi <- Heatmap(result_final_56_multi$beta,
 draw(ht_56_multi)
 ```
 
+In terms of cross-validated AUC, the GeMLR model with 3 clusters performs slightly better than logistic regression (LR), with mean AUCs of 0.72 and 0.71 respectively. Cluster 2 also performs comparably, while cluster 4 shows the lowest AUC. This suggests that GeMLR with multiple vaccine indicators captures relevant subgroup patterns at least as well as LR.
+
+The coefficient heatmap reveals several interpretable markers. In Cluster 1, SHIV-SF162P3 gp70 V1V2 shows a strongly positive coefficient, indicating it may be associated with increased SHIV infection risk in that subgroup. In Cluster 2, the marker gp70-A244/PP V1V2 shows a strongly negative coefficient, suggesting a protective effect. Among vaccine regimens, Ad26/Ad26 shows increased infection risk in Cluster 3, while Ad26/Ad26+Env shows decreased infection risk in cluster 1 and 3. The other three vaccine regimes show no predictive effect.
+
 ```{r}
 # Add cluster info to df
 df_56_clustered_multi <- df_56_wide %>%
@@ -1458,6 +1678,59 @@ ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
   theme_minimal()
 ```
 
+The bar plots display protection status and vaccine assignment across clusters. No distinct pattern of protection is observed between clusters—each contains a mix of infected and uninfected animals. However, Cluster 3 appears to have more animals overall and a slightly higher count of infections. Similarly, vaccine assignment is relatively dispersed, with each cluster including a range of vaccine regimens. Cluster 3 has the largest number of animals, and it includes all five vaccine types, which may explain its higher variance in outcome. Overall, no clear association between vaccine type and cluster membership is evident here.
+
+```{r}
+# --- Feature matrix (only biomarkers, scaled)
+feature_data_multi <- df_56_clustered_multi %>%
+  select(all_of(markers_for_aim2)) %>%
+  scale()
+
+meta_multi <- df_56_clustered_multi %>%
+  select(participantid, infected, vaccine_Ad26Ad26, vaccine_Ad26Ad26Env, vaccine_Ad26Env, vaccine_Ad26MVA, vaccine_Ad26MVAEnv, cluster) %>%
+  mutate(
+    infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+    vaccine_label = case_when(
+      vaccine_Ad26Ad26 == 1 ~ "Ad26/Ad26",
+      vaccine_Ad26Ad26Env == 1 ~ "Ad26/Ad26+Env",
+      vaccine_Ad26Env == 1 ~ "Ad26/Env",
+      vaccine_Ad26MVA == 1 ~ "Ad26/MVA",
+      vaccine_Ad26MVAEnv == 1 ~ "Ad26/MVA+Env",
+      TRUE ~ "Other"
+    ),
+    cluster = factor(cluster)
+  )
+
+# --- PCA
+pca_out_multi <- prcomp(feature_data_multi, scale. = F)
+pca_df_multi <- as.data.frame(pca_out_multi$x[, 1:2]) %>%
+  mutate(participantid = df_56_clustered_multi$participantid) %>%
+  left_join(meta_multi, by = "participantid")
+
+# --- UMAP
+set.seed(311)
+umap_out_multi <- uwot::umap(feature_data_multi)
+umap_df_multi <- as.data.frame(umap_out_multi) %>%
+  setNames(c("UMAP1", "UMAP2")) %>%
+  mutate(participantid = df_56_clustered_multi$participantid) %>%
+  left_join(meta_multi, by = "participantid")
+
+# --- PCA Plot
+ggplot(pca_df_multi, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of Week 56 AUC (Multiple Indicator)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+
+# --- UMAP Plot
+ggplot(umap_df_multi, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "UMAP of Week 56 AUC (Multiple Indicator)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+```
+
+There is moderate clustering structure in both plots, with Cluster 1 and Cluster 2 generally separated along the principal axes, while Cluster 3 overlaps more broadly with both. The UMAP visualization shows slightly better spatial separation, suggesting some meaningful underlying subgroup structure captured by GeMLR. Infection status (color-coded) appears fairly mixed within clusters, indicating that additional biological or immunological features may be necessary to further explain protection patterns.
 
 ### Week 72 AUC — Multiple vaccine indicators
 
@@ -1623,6 +1896,10 @@ ht_72_multi <- Heatmap(result_final_72_multi$beta,
 draw(ht_72_multi)
 ```
 
+In terms of predictive performance, all GeMLR models (clusters 2–4) and logistic regression (LR) achieve similar mean cross-validated AUCs around 0.62–0.65, with cluster 2 achieving the highest (0.6549) and cluster 4 the lowest (0.6181). This suggests comparable classification ability across methods in this case, though none show a particularly strong advantage.
+
+In the coefficient heatmap, the Ad26/Ad26+Env vaccine regimen shows a moderately negative coefficient in cluster 2 and in the overall LR model, indicating a modest protective association with reduced SHIV infection risk in these settings. In contrast, Ad26/Ad26 shows a strongly positive coefficient in cluster 1, suggesting a potential association with increased infection risk. The marker 14281FD6 shows a moderately negative coefficient, suggesting a protective effect. 
+
 ```{r}
 # Add cluster info to df
 df_72_clustered_multi <- df_72_wide %>%
@@ -1666,249 +1943,59 @@ ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
   theme_minimal()
 ```
 
-### Exposure-specific biomarkers based on raw Cox PH p-values per exposure
-
-```{r gemlr_expobased_prep, results='hide'}
-# Split by exposure with p < 0.2
-markers_auc56 <- results_coxph %>% filter(exposure == "log_AUC_wk56", p_value < 0.2) %>% pull(biomarker)
-markers_auc72 <- results_coxph %>% filter(exposure == "log_AUC_wk72", p_value < 0.2) %>% pull(biomarker)
-markers_foldrise <- results_coxph %>% filter(exposure == "log_fold_rise", p_value < 0.2) %>% pull(biomarker)
-markers_folddecline <- results_coxph %>% filter(exposure == "log_fold_decline", p_value < 0.2) %>% pull(biomarker)
-
-# AUC at week 56
-df_auc56 <- df_merged %>%
-  filter(visitid == 56) %>%
-  select(participantid, analyte, log_AUC) %>%
-  mutate(varname = paste0(analyte, "_auc56")) %>%
-  select(participantid, varname, value = log_AUC)
-
-# AUC at week 72
-df_auc72 <- df_merged %>%
-  filter(visitid == 72) %>%
-  select(participantid, analyte, log_AUC) %>%
-  mutate(varname = paste0(analyte, "_auc72")) %>%
-  select(participantid, varname, value = log_AUC)
-
-# Fold rise
-df_foldrise <- df_merged %>%
-  filter(fold_type == "rise") %>%
-  select(participantid, analyte, log_fold_change) %>%
-  mutate(varname = paste0(analyte, "_foldrise")) %>%
-  select(participantid, varname, value = log_fold_change)
-
-# Fold decline
-df_folddecline <- df_merged %>%
-  filter(fold_type == "decline") %>%
-  select(participantid, analyte, log_fold_change) %>%
-  mutate(varname = paste0(analyte, "_folddecline")) %>%
-  select(participantid, varname, value = log_fold_change)
-
-# Combine all exposure-specific long-format tables
-df_exposure_all <- bind_rows(df_auc56, df_auc72, df_foldrise, df_folddecline)
-
-# Pivot wider to get one row per participantid
-df_exposure_wide <- df_exposure_all %>%
-  pivot_wider(names_from = varname, values_from = value)
-
-# Add outcome and indicator variables
-df_info <- df_merged %>%
-  select(participantid, infected, vaccine_prim) %>%
-  distinct()
-
-df_custom <- left_join(df_info, df_exposure_wide, by = "participantid") %>%
-  drop_na()
-
-# Combine feature names based on p < 0.2
-markers_custom <- c(
-  paste0(markers_auc56, "_auc56"),
-  paste0(markers_auc72, "_auc72"),
-  paste0(markers_foldrise, "_foldrise"),
-  paste0(markers_folddecline, "_folddecline")
-)
-
-# Ensure markers exist in df_custom
-available_markers <- intersect(markers_custom, colnames(df_custom))
-
-dat_custom <- df_custom %>%
-  select(infected, vaccine_prim, all_of(available_markers)) %>%
-  mutate(
-    infected = as.integer(infected),
-    vaccine_prim = as.integer(vaccine_prim)
-  )
-
-# Save exposure-specific feature matrix
-write.table(dat_custom,
-            file = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom.txt",
-            sep = ",", row.names = FALSE, col.names = FALSE)
-```
-
-```{r gemlr_expobased_run, results='hide', eval=FALSE}
-# Head of the dataset 
-head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom.txt"))
-
-# Read into GeMLR
-result_custom <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_custom.txt",
-                           sep_mark = ",",
-                           ycol = 1,
-                           Indi_col = 2,
-                           num_gmm = 5)
-
-# Extract inputs
-dim_custom <- result_custom$dim
-numdata_custom <- result_custom$numdata
-vargmm_custom <- result_custom$vargmm
-vlasso_custom <- result_custom$vlasso
-X_custom <- result_custom$X
-Xs_custom <- result_custom$Xs
-Y_custom <- result_custom$Y
-Indi_custom <- result_custom$Indi
-
-# Init options
-MLMoption_custom <- GeMLR::init_MLMoption(alphaLasso = 0.8,
-                                          vlasso = vlasso_custom,
-                                          numcmp = 1,
-                                          stopratio = 1e-5,
-                                          verbose = 0,
-                                          minloop = 3,
-                                          maxloop = 5,
-                                          constrain = 'DIAS',
-                                          diagshrink = 0.9,
-                                          kmseed = 0,
-                                          algorithm = 1,
-                                          kappa = -1,
-                                          AUC = 1,
-                                          DISTR = 'binomial',
-                                          NOEM = 0,
-                                          Yalpha = 1.0)
-
-# Cross-validation
-result_cv_custom <- runCV(k = 5,
-                          ncmp = c(2, 3, 4),
-                          nseeds = 20,
-                          rangeSeed = 30,
-                          vargmm = vargmm_custom,
-                          Y = Y_custom,
-                          X = X_custom,
-                          Indi = Indi_custom,
-                          MLMoption = MLMoption_custom)
-
-cvAUC_custom <- result_cv_custom$cvAUCfinal
-
-# Run CV AUC for LR
-lr_result_expobased <- cv_auc_lr(dat_custom)
-
-# Compare GeMLR and LR
-cvAUC_LR_expobased <- cbind(cvAUC_custom, LR = lr_result_expobased$per_fold_auc)
-
-# Final model
-result_final_custom <- finalModel(cvAUC = cvAUC_custom,
-                                   ncmp = c(2, 3, 4),
-                                   nseeds = 20,
-                                   rangeSeed = 30,
-                                   vargmm = vargmm_custom,
-                                   Y = Y_custom,
-                                   Xs = Xs_custom,
-                                   X = X_custom,
-                                   Indi = Indi_custom,
-                                   MLMoption = MLMoption_custom)
-
-# Save results as RDS file
-saveRDS(cvAUC_LR_expobased, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr_expobased.rds")
-saveRDS(result_final_custom, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased.rds")
-```
-
-```{r gemlr_expobased_plot, options}
-# CV AUC comparison
-cvAUC_LR_expobased <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr_expobased.rds")
-cat("AUC per fold \n")
-cvAUC_LR_expobased
-cat("Mean AUC \n")
-apply(cvAUC_LR_expobased, 2, mean)
-
-# AUC data to long format
-auc_long <- as.data.frame(cvAUC_LR_expobased) %>%
-  mutate(Fold = paste0("Fold ", row_number())) %>%
-  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
-
-# Define a monochrome palette
-model_levels <- c(setdiff(unique(auc_long$Model), "LR"), "LR")
-shade_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels)) # Light to dark brown palette
-names(shade_palette) <- model_levels
-
-# Bar plot with mean +- CI
-ggplot(auc_long, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
-  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
-  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
-  scale_fill_manual(values = shade_palette) +
-  labs(title = "Cross-validated AUC by Method", y = "AUC", x = "") +
-  theme_minimal() +
-  theme(legend.position = "none")
-
-# Load the RDS data
-result_final_custom <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr_expobased.rds")
-
-# Assign readable variable names
-row_labels_custom <- c("Intercept", available_markers, "Indi")
-rownames(result_final_custom$beta) <- row_labels_custom
-
-max_val <- max(abs(result_final_custom$beta))
-col_fun <- colorRamp2(c(-max_val, 0, max_val), c("blue", "white", "red"))
-
-# Plot heatmap
-ht_custom <- Heatmap(result_final_custom$beta,
-                     name = "Coefficient",
-                     col = col_fun,
-                     cluster_columns = FALSE,
-                     cluster_rows = FALSE,
-                     border = TRUE,
-                     column_names_side = "top",
-                     column_names_centered = TRUE,
-                     column_names_rot = 0,
-                     column_names_gp = gpar(fontsize = 10),
-                     row_names_side = "right",
-                     row_names_gp = gpar(fontsize = 10),
-                     show_row_names = TRUE,
-                     row_title = "Variables",
-                     column_title = "Clusters",
-                     heatmap_legend_param = list(title_position = "leftcenter-rot",
-                                                 legend_height = unit(4, "cm")))
-
-draw(ht_custom)
-```
+The protection status bar plot reveals a slightly higher number of uninfected animals in cluster 2, although the difference is not substantial enough to indicate a strong pattern. In terms of vaccine assignment, animals from all five vaccine regimens are distributed across both clusters, with no single regimen dominating a specific cluster. This suggests that the GeMLR clustering structure does not clearly separate animals based on infection status or vaccine assignment.
 
 ```{r}
-# Add cluster id to the data
-df_custom_clustered <- df_custom %>%
-  mutate(cluster = factor(result_final_custom$clusterid))
+# --- Feature matrix (only biomarkers, scaled)
+feature_data_multi <- df_72_clustered_multi %>%
+  select(all_of(markers_for_aim2)) %>%
+  scale()
 
-# --- Barplot: Protection by Cluster
-df_prot <- df_custom_clustered %>%
-  mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
-  group_by(cluster, infected) %>%
-  summarise(n = n(), .groups = "drop")
+meta_multi <- df_72_clustered_multi %>%
+  select(participantid, infected, vaccine_Ad26Ad26, vaccine_Ad26Ad26Env, vaccine_Ad26Env, vaccine_Ad26MVA, vaccine_Ad26MVAEnv, cluster) %>%
+  mutate(
+    infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+    vaccine_label = case_when(
+      vaccine_Ad26Ad26 == 1 ~ "Ad26/Ad26",
+      vaccine_Ad26Ad26Env == 1 ~ "Ad26/Ad26+Env",
+      vaccine_Ad26Env == 1 ~ "Ad26/Env",
+      vaccine_Ad26MVA == 1 ~ "Ad26/MVA",
+      vaccine_Ad26MVAEnv == 1 ~ "Ad26/MVA+Env",
+      TRUE ~ "Other"
+    ),
+    cluster = factor(cluster)
+  )
 
-ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
-  geom_bar(stat = "identity", position = "stack") +
-  labs(title = "Protection Status per Cluster",
-       x = "Cluster", y = "Count", fill = "Status") +
-  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+# --- PCA
+pca_out_multi <- prcomp(feature_data_multi, scale. = F)
+pca_df_multi <- as.data.frame(pca_out_multi$x[, 1:2]) %>%
+  mutate(participantid = df_72_clustered_multi$participantid) %>%
+  left_join(meta_multi, by = "participantid")
+
+# --- UMAP
+set.seed(311)
+umap_out_multi <- uwot::umap(feature_data_multi)
+umap_df_multi <- as.data.frame(umap_out_multi) %>%
+  setNames(c("UMAP1", "UMAP2")) %>%
+  mutate(participantid = df_72_clustered_multi$participantid) %>%
+  left_join(meta_multi, by = "participantid")
+
+# --- PCA Plot
+ggplot(pca_df_multi, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of Week 72 AUC (Multiple Indicator)",
+       color = "Infection Status", shape = "Cluster") +
   theme_minimal()
 
-
-# --- Barplot: Vaccine by Cluster
-df_vax <- df_custom_clustered %>%
-  mutate(vaccine_prim = factor(vaccine_prim, levels = c(1, 0),
-                               labels = c("Ad prime/Ad+gp140 boost regime", "Other regimes"))) %>%
-  group_by(cluster, vaccine_prim) %>%
-  summarise(n = n(), .groups = "drop")
-
-ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
-  geom_bar(stat = "identity", position = "stack") +
-  labs(title = "Vaccine Regimen per Cluster",
-       x = "Cluster", y = "Count", fill = "Vaccine") +
-  scale_fill_manual(values = c("Ad prime/Ad+gp140 boost regime" = "#8C510A", "Other regimes" = "#DFC27D")) +
+# --- UMAP Plot
+ggplot(umap_df_multi, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "UMAP of Week 72 AUC (Multiple Indicator)",
+       color = "Infection Status", shape = "Cluster") +
   theme_minimal()
 ```
+
+The PCA and UMAP plots show a modest separation between clusters 1 and 2 in the lower-dimensional space. Cluster 2 (triangles) appears to form a more compact grouping, particularly in the UMAP representation, while cluster 1 (circles) is more dispersed. However, infection status does not show a clear partitioning along either the PCA or UMAP axes, indicating that the cluster separation may not be primarily driven by infection outcome.
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators 
 
@@ -2130,6 +2217,10 @@ ht_custom <- Heatmap(result_final_custom$beta,
 draw(ht_custom)
 ```
 
+The GeMLR model using exposure-specific biomarkers and multiple vaccine indicators achieved the highest cross-validated AUC in cluster 2 (0.721), followed by cluster 3 (0.702), and cluster 4 (0.616). While logistic regression (LR) also performed well (AUC = 0.646), GeMLR clustering provided slightly better discrimination in most cases. 
+
+The coefficient heatmap highlights several variables contributing to cluster-specific risk. The biomarker 14281FD6_auc56 exhibited a moderate negative coefficient in cluster 1, suggesting a protective association against SHIV infection. Similarly, gp41_foldrise showed a slight negative effect in cluster 2, also pointing to a protective signal. On the other hand, the vaccine indicator Ad26/Ad26+Env had a clear negative coefficient in cluster 2, indicating that this regimen may offer reduced risk of infection in that subgroup. These findings reinforce the utility of incorporating exposure-specific information and multiple vaccine indicators when modeling immune correlates of protection.
+
 ```{r}
 # Add cluster info to df
 df_custom_clustered_multi <- df_custom %>%
@@ -2172,3 +2263,50 @@ ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
        x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
   theme_minimal()
 ```
+
+The distribution of protection status across clusters showed no strong pattern suggestive of enrichment. Both clusters 1 and 2 contain a mix of infected and uninfected animals, though cluster 2 had a slightly higher number of infected animals. Regarding vaccine assignment, both clusters contained a variety of regimens without a strong dominance of any one regimen within either cluster. Notably, the Ad26/Ad26+Env group, which showed protection in the coefficient plot, is present in both clusters at similar levels. Overall, there is no evident cluster-specific enrichment of protection or particular vaccine regimen.
+
+
+```{r}
+# --- Feature data for PCA/UMAP
+feature_data_custom <- df_custom_clustered_multi %>%
+  select(all_of(available_markers)) %>%
+  scale()
+
+meta_custom <- df_custom_clustered_multi %>%
+  select(participantid, infected, cluster) %>%
+  mutate(
+    infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+    cluster = factor(cluster)
+  )
+
+# --- PCA
+pca_out_custom <- prcomp(feature_data_custom, scale. = F)
+pca_df_custom <- as.data.frame(pca_out_custom$x[, 1:2]) %>%
+  mutate(participantid = df_custom_clustered_multi$participantid) %>%
+  left_join(meta_custom, by = "participantid")
+
+# --- UMAP
+set.seed(311)
+umap_out_custom <- uwot::umap(feature_data_custom)
+umap_df_custom <- as.data.frame(umap_out_custom) %>%
+  setNames(c("UMAP1", "UMAP2")) %>%
+  mutate(participantid = df_custom_clustered_multi$participantid) %>%
+  left_join(meta_custom, by = "participantid")
+
+# --- PCA plot
+ggplot(pca_df_custom, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of Exposure-Specific Biomarkers",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+
+# --- UMAP plot
+ggplot(umap_df_custom, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "UMAP of Exposure-Specific Biomarkers",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+```
+
+The PCA and UMAP projections do not reveal any clear separation or grouping of clusters based on the GeMLR results using exposure-specific biomarkers. The points corresponding to different clusters (shapes) are broadly intermixed, and there is substantial overlap in both PCA and UMAP spaces. Similarly, the infection status is scattered without any distinct cluster-specific trend. This suggests that the selected biomarkers do not exhibit strong latent structure that can visually distinguish protected from non-protected animals, at least in two dimensions. 

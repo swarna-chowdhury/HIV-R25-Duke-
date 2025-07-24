@@ -1,7 +1,7 @@
 Aim 2 - Fitting GeM-LR Model
 ================
 Swarna Chowdhury
-2025-07-16
+2025-07-24
 
 # Introduction
 
@@ -12,31 +12,57 @@ To identify immune-based subgroups predictive of protection using GeMLR
 
 ## Analysis Approach
 
-We will implement the Generative Mixture of Logistic Regression (GeM-LR)
-framework using the binary outcome variable Uninfected (1 = uninfected,
-0 = infected). Since the vaccine group that matches the human efficacy
-trial (Ad prime/Ad+gp140 boost) is the primary interest of this
-analysis, we will include it as a binary indicator (vaccine_prim =1 for
-Ad prime/Ad+gp140 boost, and vaccine_prim =0 for all other regimens ).
-The model will be fit separately at week 56 and week 72 using the
-log10-transformed variables as inputs. Immunogenicity markers for GeM-LR
-will be selected based on Aim 1 results. Top features will be selected
-for Aim 2 based on a threshold of raw p-value\<0.2 (union of biomarkers
-that satisfy this rule across all 4 exposures).
+We will implement the Generative Mixture of Logistic Regression (GeMLR)
+framework using the binary infection outcome (1 = uninfected, 0 =
+infected). The model will be fit separately for Week 56 and Week 72
+timepoints. Our goal is to uncover subgroups of animals (latent
+clusters) for which specific immune markers predict protection.
 
-Before fitting the model, we will perform exploratory data analysis
-using Principal Component Analysis (PCA) and uniform manifold
-approximation and projection (UMAP) along with k-means clustering to
-understand overall data structure and variance across animals. We will
-also plot correlation matrix heatmaps for those markers across the four
-exposures.
+#### Vaccine Indicator Variables:
 
-GeM-LR will be fit using a Gaussian Mixture Model (GMM) to define latent
-clusters. We will apply covariance shrinkage for GMM components using a
-shrinkage level of 0.9, and vary the number of components C from 2 to 4.
-To improve robustness, only the top few most variable biomarkers (by
-variance) will be used to define clusters, while the full feature set
-will be used in the logistic regressions within each cluster.
+To adjust for vaccination regimen, we will include either:
+
+1.  A single binary indicator (vaccine_prim) representing the
+    Ad26/Ad26+Env regimen (1 = Ad26/Ad26+Env, 0 = all others), or
+2.  A set of five dummy variables for all vaccine groups:
+    vaccine_Ad26Ad26, vaccine_Ad26Ad26Env, vaccine_Ad26Env,
+    vaccine_Ad26MVA, and vaccine_Ad26MVAEnv. These indicators will be
+    included as covariates in the logistic regression portion of the
+    GeMLR model. The framework allows multiple binary indicators
+    simultaneously.
+
+#### Biomarker Feature Selection:
+
+We will include immune biomarkers (log10-transformed) selected based on
+Cox proportional hazards models from Aim 1. Two approaches will be
+implemented:
+
+1.  Pooled Variable Selection: Use the union of biomarkers with raw
+    p-value \< 0.2 across any of the four exposures (log AUC at Week 56,
+    log AUC at Week 72, fold rise, fold decline). These will serve as
+    the full set of candidate features and GeMLR will be implemented for
+    log AUC at time point week 56 and 72.
+2.  Exposure-Specific Feature Creation (new): We will extract and
+    construct exposure-specific variables such as gp41_auc56,
+    gp70_foldrise, etc., by appending suffixes (\_auc56, \_auc72,
+    \_foldrise, \_folddecline) to each biomarker name, based on its
+    timepoint and exposure context. Markers will be selected separately
+    for each exposure based on raw p \< 0.2, and then combined.
+
+Before modeling, we will perform exploratory data analysis using
+Principal Component Analysis (PCA) and Uniform Manifold Approximation
+and Projection (UMAP) along with k-means clustering to understand the
+structure of the immune data and visualize animal-level variation. We
+will also generate correlation heatmaps across the four exposures to
+examine redundancy among markers.
+
+GeMLR will be fit using a Gaussian Mixture Model (GMM) to define latent
+clusters, using a covariance shrinkage level of 0.9. The number of
+clusters (C) will range from 2 to 4. We will start by using full
+selected feature set to define the GMM clusters. To improve robustness,
+we will use only the top most variable biomarkers (based on variance) to
+define the GMM clusters (e.g., top 5), while the full selected feature
+set will be used in the logistic regressions within each cluster.
 
 First, we read in the original data and the imputed data (imputation of
 missing log10(AUC) and log10(fold change)).
@@ -353,8 +379,43 @@ while avoiding severe redundancy.
     ## 0.6446561 0.5316402 0.5868254 0.6494114
 
 <img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_plot, options-2.png"  style="display: block; margin: auto;" />
+In this analysis, logistic regression yielded the highest average
+cross-validated AUC (0.65), suggesting the best overall discriminatory
+power for predicting infection status. However, GeMLR with two clusters
+produced a comparable AUC (0.64), indicating that accounting for latent
+subgroups still captures meaningful structure in the data.
+
+The coefficient heatmap reveals cluster-specific relationships between
+immune markers and protection. Notably, the gp41 marker exhibits a
+moderate protective association in Cluster 1 (negative coefficient),
+while this effect is much weaker in Cluster 2, suggesting heterogeneity
+in gp41’s relevance across subgroups. Similarly, the Ad26/Ad26+Env
+vaccine group (represented by the indicator variable) is associated with
+reduced odds of infection in both clusters, but the protective effect
+appears slightly stronger in Cluster 2 based on the more negative
+coefficient.
 
 <img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-1-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-1-2.png"  style="display: block; margin: auto;" />
+
+These plots evaluates whether the GeMLR-defined clusters correspond to
+meaningful differences in infection status or vaccine assignment.
+However, no clear patterns emerge. Both clusters contain a mix of
+infected and uninfected animals, and the distribution of vaccine
+regimens across clusters is relatively balanced. In particular, the
+Ad26/Ad26+Env group—the primary regimen of interest—is represented in
+both clusters without dominance in either. This suggests that while
+clusters are defined based on immune features, they do not strongly
+stratify animals by outcome or treatment group in this case.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-2-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-2-2.png"  style="display: block; margin: auto;" />
+
+The PCA and UMAP visualizations provide a spatial perspective of the
+GeMLR-defined clusters. While UMAP shows slightly more separation than
+PCA, neither method reveals well-defined, non-overlapping clusters. The
+GeMLR-defined clusters appear to partially overlap in both projections,
+indicating that the latent subgroups identified by the model may be
+embedded in more subtle, higher-dimensional structures not fully
+captured by these two-dimensional reductions.
 
 ### Week 72 AUC — all 12 variables (markers) used in GMM
 
@@ -373,8 +434,41 @@ while avoiding severe redundancy.
     ## 0.6094180 0.6233333 0.6224339 0.6117460
 
 <img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_plot, options-2.png"  style="display: block; margin: auto;" />
+In terms of predictive performance, all three GeMLR models with
+different cluster numbers (2–4) showed similar cross-validated AUCs,
+ranging from 0.609 to 0.623. Logistic regression (LR) achieved a
+comparable AUC of 0.611, slightly trailing behind the GeMLR models. This
+suggests that both the cluster-based and standard approaches are
+performing similarly at week 72, with no clear winner.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-2-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-2-2.png"  style="display: block; margin: auto;" />
+In the coefficient heatmap from the GeMLR final model, several features
+stand out. The gp41 marker shows a moderate protective effect in Cluster
+2, as indicated by its moderately negative coefficient, implying reduced
+odds of SHIV infection within this subgroup. The vaccine indicator for
+Ad26 / Ad26+Env is strongly protective in Cluster 1, where it exhibits a
+distinctly negative coefficient, and shows moderate protection in
+Cluster 2. These results suggest that the effect of biomarkers and
+vaccine status on infection risk may be cluster-specific.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-3-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-3-2.png"  style="display: block; margin: auto;" />
+The stacked bar plots showing cluster composition by infection status
+and vaccine regimen do not reveal any strong patterns. Infection status
+is relatively balanced across clusters, and the distribution of Ad26 /
+Ad26+Env recipients versus other regimens does not strongly
+differentiate any single cluster. For example, Cluster 2 contains both
+infected and uninfected animals, as well as a mix of vaccine regimens,
+although it includes a slightly higher number of animals vaccinated with
+Ad26 / Ad26+Env. Overall, no clear biological or regimen-based
+stratification emerges from the cluster membership.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-4-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-4-2.png"  style="display: block; margin: auto;" />
+
+The clusters are somewhat separable in both projection spaces,
+particularly Clusters 2 and 3 in UMAP, though there is still a degree of
+overlap among clusters. No clear separation is observed between infected
+and uninfected animals, indicating that while the clustering algorithm
+identifies distinct subgroups based on antibody profiles, these
+subgroups do not correspond perfectly with infection outcome.
 
 ### Week 56 AUC — top 5 variables (markers) used in GMM
 
@@ -394,7 +488,35 @@ while avoiding severe redundancy.
 
 <img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm5_plot, options-2.png"  style="display: block; margin: auto;" />
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-3-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-3-2.png"  style="display: block; margin: auto;" />
+In this analysis, GeMLR with 2 clusters achieved the highest mean
+cross-validated AUC (0.75), outperforming both logistic regression (AUC
+= 0.65) and other GeMLR configurations with 3 and 4 clusters. This
+suggests that, even when using a smaller subset of 5 biomarkers, the
+2-cluster GeMLR model captured meaningful heterogeneity in the immune
+response associated with SHIV infection risk.
+
+In the coefficient heatmap, several biomarkers in Cluster 2 show
+associations. Specifically, gp70-A244/PP V1V2 and gp70-Ce1086_B2 V1V2
+exhibit moderately negative coefficients, indicating a protective effect
+(reduced odds of infection). In contrast, SHIV-SF162P3 gp70 V1V2 has a
+moderately positive coefficient, suggesting increased risk of infection
+in this subgroup. The vaccine indicator (Ad26/Ad26+Env) shows a negative
+coefficient in both clusters, but the magnitude is higher in Cluster 1,
+implying a stronger protective association in that subgroup.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-2.png"  style="display: block; margin: auto;" />
+The cluster-wise distribution of infection status and vaccine regimens
+does not reveal a strong or consistent pattern. Both clusters contain a
+mix of infected and uninfected animals, as well as a mix of
+Ad26/Ad26+Env and other vaccine regimens. While Cluster 1 has a slightly
+larger number of uninfected animals and vaccinated animals overall, the
+differences are not pronounced.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-2.png"  style="display: block; margin: auto;" />
+
+Although some separation between clusters is visible, particularly along
+the UMAP1 axis, there is still substantial overlap in the distribution
+of infected and uninfected animals.
 
 ### Week 72 AUC — top 5 variables (markers) used in GMM
 
@@ -414,7 +536,41 @@ while avoiding severe redundancy.
 
 <img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm5_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm5_plot, options-2.png"  style="display: block; margin: auto;" />
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-4-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-4-2.png"  style="display: block; margin: auto;" />
+Among the models, GeMLR with 4 clusters achieved the highest mean
+cross-validated AUC (0.69), followed by cluster=2 and cluster=3
+solutions. All GeMLR configurations outperformed standard logistic
+regression (AUC = 0.61), suggesting that the clustering structure
+captured by GeMLR enhances predictive accuracy when limited to the top 5
+biomarkers.
+
+In the coefficient heatmap, gp70-62357.14 V1V2 shows a moderate positive
+coefficient in Cluster 4, indicating it may be associated with increased
+risk of SHIV infection in that subgroup. In contrast, the marker
+14281FD6 exhibits a strong negative coefficient in Cluster 2, suggesting
+a protective effect against infection in that latent group.
+Additionally, the vaccine indicator Ad26/Ad26+Env displays consistently
+negative coefficients across all clusters, with the strongest protection
+evident in Cluster 3, suggesting a cluster-specific benefit of the
+vaccine in reducing infection risk.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-7-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-7-2.png"  style="display: block; margin: auto;" />
+
+The protection and vaccine distributions across the four clusters show
+no clear cluster-level patterns. Each cluster contains both infected and
+uninfected animals, and the proportion of Ad26/Ad26+Env recipients is
+relatively balanced across groups. While Cluster 1 has a slightly higher
+number of protected animals, this trend is not markedly distinct.
+Similarly, no cluster shows dominance by a particular vaccine group.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-2.png"  style="display: block; margin: auto;" />
+
+The PCA and UMAP plots show moderate separation between clusters based
+on the top 5 AUC markers at week 72. While Clusters 2 and 4 appear
+slightly more localized in UMAP space, the overlap across clusters
+remains substantial in both visualizations. Furthermore, infection
+status is fairly intermixed within clusters, indicating that the
+clusters capture subtle immunological heterogeneity that is not linearly
+separable in reduced dimensions.
 
 ### Week 56 AUC — Multiple vaccine indicators
 
@@ -434,7 +590,45 @@ while avoiding severe redundancy.
 
 <img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-2.png"  style="display: block; margin: auto;" />
+In terms of cross-validated AUC, the GeMLR model with 3 clusters
+performs slightly better than logistic regression (LR), with mean AUCs
+of 0.72 and 0.71 respectively. Cluster 2 also performs comparably, while
+cluster 4 shows the lowest AUC. This suggests that GeMLR with multiple
+vaccine indicators captures relevant subgroup patterns at least as well
+as LR.
+
+The coefficient heatmap reveals several interpretable markers. In
+Cluster 1, SHIV-SF162P3 gp70 V1V2 shows a strongly positive coefficient,
+indicating it may be associated with increased SHIV infection risk in
+that subgroup. In Cluster 2, the marker gp70-A244/PP V1V2 shows a
+strongly negative coefficient, suggesting a protective effect. Among
+vaccine regimens, Ad26/Ad26 shows increased infection risk in Cluster 3,
+while Ad26/Ad26+Env shows decreased infection risk in cluster 1 and 3.
+The other three vaccine regimes show no predictive effect.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-9-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-9-2.png"  style="display: block; margin: auto;" />
+
+The bar plots display protection status and vaccine assignment across
+clusters. No distinct pattern of protection is observed between
+clusters—each contains a mix of infected and uninfected animals.
+However, Cluster 3 appears to have more animals overall and a slightly
+higher count of infections. Similarly, vaccine assignment is relatively
+dispersed, with each cluster including a range of vaccine regimens.
+Cluster 3 has the largest number of animals, and it includes all five
+vaccine types, which may explain its higher variance in outcome.
+Overall, no clear association between vaccine type and cluster
+membership is evident here.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-2.png"  style="display: block; margin: auto;" />
+
+There is moderate clustering structure in both plots, with Cluster 1 and
+Cluster 2 generally separated along the principal axes, while Cluster 3
+overlaps more broadly with both. The UMAP visualization shows slightly
+better spatial separation, suggesting some meaningful underlying
+subgroup structure captured by GeMLR. Infection status (color-coded)
+appears fairly mixed within clusters, indicating that additional
+biological or immunological features may be necessary to further explain
+protection patterns.
 
 ### Week 72 AUC — Multiple vaccine indicators
 
@@ -454,27 +648,41 @@ while avoiding severe redundancy.
 
 <img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-2.png"  style="display: block; margin: auto;" />
+In terms of predictive performance, all GeMLR models (clusters 2–4) and
+logistic regression (LR) achieve similar mean cross-validated AUCs
+around 0.62–0.65, with cluster 2 achieving the highest (0.6549) and
+cluster 4 the lowest (0.6181). This suggests comparable classification
+ability across methods in this case, though none show a particularly
+strong advantage.
 
-### Exposure-specific biomarkers based on raw Cox PH p-values per exposure
+In the coefficient heatmap, the Ad26/Ad26+Env vaccine regimen shows a
+moderately negative coefficient in cluster 2 and in the overall LR
+model, indicating a modest protective association with reduced SHIV
+infection risk in these settings. In contrast, Ad26/Ad26 shows a
+strongly positive coefficient in cluster 1, suggesting a potential
+association with increased infection risk. The marker 14281FD6 shows a
+moderately negative coefficient, suggesting a protective effect.
 
-    ## AUC per fold
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-11-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-11-2.png"  style="display: block; margin: auto;" />
 
-    ##        cluster=2 cluster=3 cluster=4        LR
-    ## 1 fold 0.7714286 0.6857143 0.5428571 0.6111111
-    ## 2 fold 0.7777778 0.7407407 0.6296296 0.6562500
-    ## 3 fold 0.6500000 0.6000000 0.5000000 0.7500000
-    ## 4 fold 0.6666667 0.6666667 0.5925926 0.5857143
-    ## 5 fold 0.7407407 0.8148148 0.8148148 0.5500000
+The protection status bar plot reveals a slightly higher number of
+uninfected animals in cluster 2, although the difference is not
+substantial enough to indicate a strong pattern. In terms of vaccine
+assignment, animals from all five vaccine regimens are distributed
+across both clusters, with no single regimen dominating a specific
+cluster. This suggests that the GeMLR clustering structure does not
+clearly separate animals based on infection status or vaccine
+assignment.
 
-    ## Mean AUC
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-12-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-12-2.png"  style="display: block; margin: auto;" />
 
-    ## cluster=2 cluster=3 cluster=4        LR 
-    ## 0.7213228 0.7015873 0.6159788 0.6306151
-
-<img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_plot, options-2.png"  style="display: block; margin: auto;" />
-
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-7-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-7-2.png"  style="display: block; margin: auto;" />
+The PCA and UMAP plots show a modest separation between clusters 1 and 2
+in the lower-dimensional space. Cluster 2 (triangles) appears to form a
+more compact grouping, particularly in the UMAP representation, while
+cluster 1 (circles) is more dispersed. However, infection status does
+not show a clear partitioning along either the PCA or UMAP axes,
+indicating that the cluster separation may not be primarily driven by
+infection outcome.
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators
 
@@ -494,4 +702,43 @@ while avoiding severe redundancy.
 
 <img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/gemlr_expobased_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-2.png"  style="display: block; margin: auto;" />
+The GeMLR model using exposure-specific biomarkers and multiple vaccine
+indicators achieved the highest cross-validated AUC in cluster 2
+(0.721), followed by cluster 3 (0.702), and cluster 4 (0.616). While
+logistic regression (LR) also performed well (AUC = 0.646), GeMLR
+clustering provided slightly better discrimination in most cases.
+
+The coefficient heatmap highlights several variables contributing to
+cluster-specific risk. The biomarker 14281FD6_auc56 exhibited a moderate
+negative coefficient in cluster 1, suggesting a protective association
+against SHIV infection. Similarly, gp41_foldrise showed a slight
+negative effect in cluster 2, also pointing to a protective signal. On
+the other hand, the vaccine indicator Ad26/Ad26+Env had a clear negative
+coefficient in cluster 2, indicating that this regimen may offer reduced
+risk of infection in that subgroup. These findings reinforce the utility
+of incorporating exposure-specific information and multiple vaccine
+indicators when modeling immune correlates of protection.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-13-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-13-2.png"  style="display: block; margin: auto;" />
+
+The distribution of protection status across clusters showed no strong
+pattern suggestive of enrichment. Both clusters 1 and 2 contain a mix of
+infected and uninfected animals, though cluster 2 had a slightly higher
+number of infected animals. Regarding vaccine assignment, both clusters
+contained a variety of regimens without a strong dominance of any one
+regimen within either cluster. Notably, the Ad26/Ad26+Env group, which
+showed protection in the coefficient plot, is present in both clusters
+at similar levels. Overall, there is no evident cluster-specific
+enrichment of protection or particular vaccine regimen.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-14-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-14-2.png"  style="display: block; margin: auto;" />
+
+The PCA and UMAP projections do not reveal any clear separation or
+grouping of clusters based on the GeMLR results using exposure-specific
+biomarkers. The points corresponding to different clusters (shapes) are
+broadly intermixed, and there is substantial overlap in both PCA and
+UMAP spaces. Similarly, the infection status is scattered without any
+distinct cluster-specific trend. This suggests that the selected
+biomarkers do not exhibit strong latent structure that can visually
+distinguish protected from non-protected animals, at least in two
+dimensions.
