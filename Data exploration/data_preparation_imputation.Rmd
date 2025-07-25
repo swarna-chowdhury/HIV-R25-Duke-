@@ -2,7 +2,7 @@
 title: "Data Preparation and Imputation"
 author: "Swarna Chowdhury"
 date: "`r  Sys.Date()`"
-output: github_document
+output: html_document
 ---  
 
 ```{r setup, include=FALSE}
