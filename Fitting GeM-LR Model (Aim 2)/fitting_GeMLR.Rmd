@@ -2,7 +2,7 @@
 title: "Aim 2 - Fitting GeM-LR Model"
 author: "Swarna Chowdhury"
 date: "`r  Sys.Date()`"
-output: html_document
+output: github_document
 always_allow_html: true
 ---  
 
@@ -2853,3 +2853,589 @@ for (k in 1:length(dime_summary)) {
 Both clusters were distinguished using the same set of exposure-specific biomarkers from the AUC at week 56: `1012_11.TC21D11gp120.avi_auc56`, `gp70-700010058 V1V2_auc56`, and `gp70-62357.14 V1V2_auc56`, each achieving a modest classification accuracy of 0.82. 
 
 In the scatter plots, Cluster 1 animals (circles) show a higher spread in V1V2 responses, particularly for `gp70-700010058 V1V2_auc56`, compared to Cluster 2 animals (triangles), which appear more tightly clustered around moderate values. Both clusters show overlap in the distribution of `1012_11.TC21D11gp120.avi_auc56`, but slight elevation in Cluster 1 may contribute to its separation. These patterns suggest that although the selected biomarkers are common, cluster-specific shifts in magnitude across AUC week 56 responses provide discriminative signal, reinforcing the utility of exposure-specific markers in revealing subtle heterogeneity.
+
+### Week 56 AUC —  top 3 variables (markers) used in GMM, Multiple vaccine indicators
+
+```{r wk56_gemlr_gmm3_multiIndi_run, results='hide', eval=F}
+## WEEK 56 — multi-vaccine indicators, top 3 in GMM ------------------------
+# Head of the dataset
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56_multiIndi.txt"))
+
+# GeMLR read
+result_56_multiIndi_gmm3 <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk56_multiIndi.txt",
+                                 sep_mark = ",",
+                                 ycol = 1,
+                                 Indi_col = 2:6,
+                                 num_gmm = 3)
+
+# Extract
+X_56_multi_gmm3 <- result_56_multiIndi_gmm3$X
+Xs_56_multi_gmm3 <- result_56_multiIndi_gmm3$Xs
+Y_56_multi_gmm3 <- result_56_multiIndi_gmm3$Y
+Indi_56_multi_gmm3 <- result_56_multiIndi_gmm3$Indi
+vargmm_56_multi_gmm3 <- result_56_multiIndi_gmm3$vargmm
+vlasso_56_multi_gmm3 <- result_56_multiIndi_gmm3$vlasso
+
+# Options
+MLMoption_56_multi_gmm3 <- GeMLR::init_MLMoption(alphaLasso = 0.8,
+                                            vlasso = vlasso_56_multi_gmm3,
+                                            numcmp = 1,
+                                            stopratio = 1e-5,
+                                            verbose = 0,
+                                            minloop = 3,
+                                            maxloop = 5,
+                                            constrain = 'DIAS',
+                                            diagshrink = 0.9,
+                                            kmseed = 0,
+                                            algorithm = 1,
+                                            kappa = -1,
+                                            AUC = 1,
+                                            DISTR = 'binomial',
+                                            NOEM = 0,
+                                            Yalpha = 1.0)
+
+# CV
+result_cv_56_multi_gmm3 <- runCV(k = 5,
+                            ncmp = c(2, 3, 4),
+                            nseeds = 20,
+                            rangeSeed = 30,
+                            vargmm = vargmm_56_multi_gmm3,
+                            Y = Y_56_multi_gmm3,
+                            X = X_56_multi_gmm3,
+                            Indi = Indi_56_multi_gmm3,
+                            MLMoption = MLMoption_56_multi_gmm3)
+
+cvAUC_56_multi_gmm3 <- result_cv_56_multi_gmm3$cvAUCfinal
+
+# Run CV AUC for LR
+lr_result_56_multi_gmm3 <- cv_auc_lr(dat_56_multiIndi)
+
+# Compare GeMLR and LR
+cvAUC_56_LR_multi_gmm3 <- cbind(cvAUC_56_multi_gmm3, LR = lr_result_56_multi_gmm3$per_fold_auc)
+
+# Final model
+result_final_56_multi_gmm3 <- finalModel(cvAUC = cvAUC_56_multi_gmm3,
+                                    ncmp = c(2, 3, 4),
+                                    nseeds = 20,
+                                    rangeSeed = 30,
+                                    vargmm = vargmm_56_multi_gmm3,
+                                    Y = Y_56_multi_gmm3,
+                                    Xs = Xs_56_multi_gmm3,
+                                    X = X_56_multi_gmm3,
+                                    Indi = Indi_56_multi_gmm3,
+                                    MLMoption = MLMoption_56_multi_gmm3)
+# Save results as RDS file
+saveRDS(cvAUC_56_LR_multi_gmm3, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr56_multi_gmm3.rds")
+saveRDS(result_final_56_multi_gmm3, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_multi_gmm3.rds")
+```
+
+```{r wk56_gemlr_gmm3_multiIndi_plot, options}
+# CV AUC comparison
+cvAUC_56_LR_multi_gmm3 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr56_multi_gmm3.rds")
+cat("AUC per fold \n")
+cvAUC_56_LR_multi_gmm3
+cat("Mean AUC \n")
+apply(cvAUC_56_LR_multi_gmm3, 2, mean)
+
+# Prepare long format
+auc_long_multi_gmm3 <- as.data.frame(cvAUC_56_LR_multi_gmm3) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define color palette
+model_levels <- c(setdiff(unique(auc_long_multi_gmm3$Model), "LR"), "LR")
+brown_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels))
+names(brown_palette) <- model_levels
+
+# Plot
+ggplot(auc_long_multi_gmm3, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = brown_palette) +
+  labs(title = "Cross-validated AUC by Method",
+       y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+# Load the RDS data
+result_final_56_multi_gmm3 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr56_multi_gmm3.rds")
+
+# Set row labels
+rownames(result_final_56_multi_gmm3$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26", "Ad26 / Ad26+Env", "Ad26 / Env", "Ad26 / MVA", "Ad26 / MVA+Env")
+
+# Plot
+max_val_56 <- max(abs(result_final_56_multi_gmm3$beta))
+col_fun_56 <- colorRamp2(c(-max_val_56, 0, max_val_56), c("blue", "white", "red"))
+
+ht_56_multi_gmm3 <- Heatmap(result_final_56_multi_gmm3$beta,
+                       name = "Coefficient",
+                       col = col_fun_56,
+                       cluster_columns = FALSE,
+                       cluster_rows = FALSE,
+                       border = TRUE,
+                       column_names_side = "top",
+                       column_names_centered = TRUE,
+                       column_names_rot = 0,
+                       column_names_gp = gpar(fontsize = 10),
+                       row_names_side = "right",
+                       row_names_gp = gpar(fontsize = 10),
+                       show_row_names = TRUE,
+                       row_title = "Variables",
+                       column_title = "Clusters",
+                       heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                                   legend_height = unit(4, "cm")))
+
+draw(ht_56_multi_gmm3)
+```
+
+
+```{r}
+# Add cluster info to df
+df_56_clustered_multi_gmm3 <- df_56_wide %>%
+  mutate(cluster = factor(result_final_56_multi_gmm3$clusterid)) 
+
+# --- Barplot: Protection by Cluster
+df_prot_multi_gmm3 <- df_56_clustered_multi_gmm3 %>% 
+   mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot_multi_gmm3, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  theme_minimal()
+
+# --- Barplot: Vaccine by Cluster
+
+# Assign a readable label based on which vaccine indicator is 1
+df_vax_multi_gmm3 <- df_56_clustered_multi_gmm3 %>%
+  mutate(
+    vaccine_label = case_when(
+      vaccine_Ad26Ad26 == 1 ~ "Ad26/Ad26",
+      vaccine_Ad26Ad26Env == 1 ~ "Ad26/Ad26+Env",
+      vaccine_Ad26Env == 1 ~ "Ad26/Env",
+      vaccine_Ad26MVA == 1 ~ "Ad26/MVA",
+      vaccine_Ad26MVAEnv == 1 ~ "Ad26/MVA+Env",
+      TRUE ~ "Other"
+    )
+  ) %>%
+  group_by(cluster, vaccine_label) %>%
+  summarise(n = n(), .groups = "drop")
+
+# Plot
+ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
+  geom_bar(stat = "identity") +
+  labs(title = "Vaccine Assignment per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
+  theme_minimal()
+```
+
+
+```{r}
+# --- Feature matrix (only biomarkers, scaled)
+feature_data_multi <- df_56_clustered_multi_gmm3 %>%
+  select(all_of(markers_for_aim2)) %>%
+  scale()
+
+meta_multi <- df_56_clustered_multi_gmm3 %>%
+  select(participantid, infected, vaccine_Ad26Ad26, vaccine_Ad26Ad26Env, vaccine_Ad26Env, vaccine_Ad26MVA, vaccine_Ad26MVAEnv, cluster) %>%
+  mutate(
+    infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+    vaccine_label = case_when(
+      vaccine_Ad26Ad26 == 1 ~ "Ad26/Ad26",
+      vaccine_Ad26Ad26Env == 1 ~ "Ad26/Ad26+Env",
+      vaccine_Ad26Env == 1 ~ "Ad26/Env",
+      vaccine_Ad26MVA == 1 ~ "Ad26/MVA",
+      vaccine_Ad26MVAEnv == 1 ~ "Ad26/MVA+Env",
+      TRUE ~ "Other"
+    ),
+    cluster = factor(cluster)
+  )
+
+# --- PCA
+pca_out_multi <- prcomp(feature_data_multi, scale. = F)
+pca_df_multi <- as.data.frame(pca_out_multi$x[, 1:2]) %>%
+  mutate(participantid = df_56_clustered_multi_gmm3$participantid) %>%
+  left_join(meta_multi, by = "participantid")
+
+# --- UMAP
+set.seed(311)
+umap_out_multi <- uwot::umap(feature_data_multi)
+umap_df_multi <- as.data.frame(umap_out_multi) %>%
+  setNames(c("UMAP1", "UMAP2")) %>%
+  mutate(participantid = df_56_clustered_multi_gmm3$participantid) %>%
+  left_join(meta_multi, by = "participantid")
+
+# --- PCA Plot
+ggplot(pca_df_multi, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of Week 56 AUC (Multiple Indicator, top 3 in GMM)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+
+# --- UMAP Plot
+ggplot(umap_df_multi, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "UMAP of Week 56 AUC (Multiple Indicator, top 3 in GMM)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+```
+
+
+#### Discriminative features for the clusters
+
+```{r}
+# For multiple vaccine indicators and week 56 model
+a2 <- result_final_56_multi_gmm3$a2
+mu2 <- result_final_56_multi_gmm3$mu2
+sigma2 <- result_final_56_multi_gmm3$sigma2
+feat_names <- markers_for_aim2
+
+dime_summary <- lapply(1:ncol(mu2), function(k) {
+  dime <- forward_select_dime(a2, mu2, sigma2, feat_names, k, max_features = 3)
+  list(cluster = paste("Cluster", k),
+       features = dime$features,
+       Ac = dime$accuracy)
+})
+
+# Format result into a table
+dime_table <- do.call(rbind, lapply(dime_summary, function(x) {
+  data.frame(Cluster = x$cluster,
+             Discriminative_Features = paste(x$features, collapse = "; "),
+             Accuracy = x$Ac)
+}))
+
+# Display as a kable table
+kbl(dime_table,
+    caption = "Table: Discriminative features identified by DIME for each cluster, along with the associated accuracy $A_c(H)$.",
+    booktabs = TRUE,
+    align = c("c", "l", "c")) %>%
+  kable_classic(full_width = FALSE)
+```
+
+```{r}
+plot_dime_cluster <- function(df, cluster_id, feature_x, feature_y) {
+  df %>%
+    mutate(
+      infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+      cluster = factor(cluster)
+    ) %>%
+    filter(!is.na(.data[[feature_x]]), !is.na(.data[[feature_y]])) %>%
+    ggplot(aes(x = .data[[feature_x]], y = .data[[feature_y]],
+               color = infected, shape = cluster)) +
+    geom_point(size = 3, alpha = 0.8) +
+    scale_color_manual(values = c("Uninfected" = "#1b9e77", "Infected" = "#d95f02")) +
+    labs(
+      title = paste("Cluster", cluster_id, "Discriminative Features"),
+      x = feature_x,
+      y = feature_y,
+      color = "Infection Status",
+      shape = "Cluster"
+    ) +
+    theme_minimal()
+}
+
+for (k in 1:length(dime_summary)) {
+  features <- dime_summary[[k]]$features
+  if (length(features) >= 2) {
+    print(plot_dime_cluster(df_56_clustered_multi_gmm3, k, features[1], features[2]))
+  }
+}
+```
+
+
+### Week 72 AUC — top 3 variables (markers) used in GMM, Multiple vaccine indicators
+
+```{r wk72_gemlr_gmm3_multiIndi_run, results='hide', eval=F}
+# Head of the dataset 
+head(read.table("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72_multiIndi.txt"))
+
+# GeMLR read
+result_72_multiIndi_gmm3 <- read_data(dat_road = "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/df_wk72_multiIndi.txt",
+                                 sep_mark = ",",
+                                 ycol = 1,
+                                 Indi_col = 2:6,
+                                 num_gmm = 3)
+
+# Extract
+X_72_multi_gmm3 <- result_72_multiIndi_gmm3$X
+Xs_72_multi_gmm3 <- result_72_multiIndi_gmm3$Xs
+Y_72_multi_gmm3 <- result_72_multiIndi_gmm3$Y
+Indi_72_multi_gmm3 <- result_72_multiIndi_gmm3$Indi
+vargmm_72_multi_gmm3 <- result_72_multiIndi_gmm3$vargmm
+vlasso_72_multi_gmm3 <- result_72_multiIndi_gmm3$vlasso
+
+# Options
+MLMoption_72_multi_gmm3 <- GeMLR::init_MLMoption(alphaLasso = 0.8,
+                                            vlasso = vlasso_72_multi_gmm3,
+                                            numcmp = 1,
+                                            stopratio = 1e-5,
+                                            verbose = 0,
+                                            minloop = 3,
+                                            maxloop = 5,
+                                            constrain = 'DIAS',
+                                            diagshrink = 0.9,
+                                            kmseed = 0,
+                                            algorithm = 1,
+                                            kappa = -1,
+                                            AUC = 1,
+                                            DISTR = 'binomial',
+                                            NOEM = 0,
+                                            Yalpha = 1.0)
+
+# CV
+result_cv_72_multi_gmm3 <- runCV(k = 5,
+                            ncmp = c(2, 3, 4),
+                            nseeds = 20,
+                            rangeSeed = 30,
+                            vargmm = vargmm_72_multi_gmm3,
+                            Y = Y_72_multi_gmm3,
+                            X = X_72_multi_gmm3,
+                            Indi = Indi_72_multi_gmm3,
+                            MLMoption = MLMoption_72_multi_gmm3)
+
+cvAUC_72_multi_gmm3 <- result_cv_72_multi_gmm3$cvAUCfinal
+
+# Run CV AUC for LR
+lr_result_72_multi_gmm3 <- cv_auc_lr(dat_72_multiIndi)
+
+# Compare GeMLR and LR
+cvAUC_72_LR_multi_gmm3 <- cbind(cvAUC_72_multi_gmm3, LR = lr_result_72_multi_gmm3$per_fold_auc)
+
+# Final model
+result_final_72_multi_gmm3 <- finalModel(cvAUC = cvAUC_72_multi_gmm3,
+                                    ncmp = c(2, 3, 4),
+                                    nseeds = 20,
+                                    rangeSeed = 30,
+                                    vargmm = vargmm_72_multi_gmm3,
+                                    Y = Y_72_multi_gmm3,
+                                    Xs = Xs_72_multi_gmm3,
+                                    X = X_72_multi_gmm3,
+                                    Indi = Indi_72_multi_gmm3,
+                                    MLMoption = MLMoption_72_multi_gmm3)
+# Save results as RDS file
+saveRDS(cvAUC_72_LR_multi_gmm3, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr72_multi_gmm3.rds")
+saveRDS(result_final_72_multi_gmm3, "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_multi_gmm3.rds")
+```
+
+```{r wk72_gemlr_gmm3_multiIndi_plot, options}
+# CV AUC comparison
+cvAUC_72_LR_multi_gmm3 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/cvAUC_gemlr72_multi_gmm3.rds")
+cat("AUC per fold \n")
+cvAUC_72_LR_multi_gmm3
+cat("Mean AUC \n")
+apply(cvAUC_72_LR_multi_gmm3, 2, mean)
+
+# Prepare long format
+auc_long_multi_gmm3 <- as.data.frame(cvAUC_72_LR_multi_gmm3) %>%
+  mutate(Fold = paste0("Fold ", row_number())) %>%
+  pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
+
+# Define color palette
+model_levels <- c(setdiff(unique(auc_long_multi_gmm3$Model), "LR"), "LR")
+brown_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels))
+names(brown_palette) <- model_levels
+
+# Plot
+ggplot(auc_long_multi_gmm3, aes(x = factor(Model, levels = model_levels), y = AUC, fill = Model)) +
+  stat_summary(fun = mean, geom = "bar", width = 0.6, color = "black") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  scale_fill_manual(values = brown_palette) +
+  labs(title = "Cross-validated AUC by Method",
+       y = "AUC", x = "") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+# Load the RDS data
+result_final_72_multi_gmm3 <- readRDS("/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Processed/results_gemlr72_multi_gmm3.rds")
+
+# Set row labels
+rownames(result_final_72_multi_gmm3$beta) <- c("Intercept", markers_for_aim2, "Ad26 / Ad26", "Ad26 / Ad26+Env", "Ad26 / Env", "Ad26 / MVA", "Ad26 / MVA+Env")
+
+# Plot
+max_val_72 <- max(abs(result_final_72_multi_gmm3$beta))
+col_fun_72 <- colorRamp2(c(-max_val_72, 0, max_val_72), c("blue", "white", "red"))
+
+ht_72_multi_gmm3 <- Heatmap(result_final_72_multi_gmm3$beta,
+                       name = "Coefficient",
+                       col = col_fun_72,
+                       cluster_columns = FALSE,
+                       cluster_rows = FALSE,
+                       border = TRUE,
+                       column_names_side = "top",
+                       column_names_centered = TRUE,
+                       column_names_rot = 0,
+                       column_names_gp = gpar(fontsize = 10),
+                       row_names_side = "right",
+                       row_names_gp = gpar(fontsize = 10),
+                       show_row_names = TRUE,
+                       row_title = "Variables",
+                       column_title = "Clusters",
+                       heatmap_legend_param = list(title_position = "leftcenter-rot",
+                                                   legend_height = unit(4, "cm")))
+
+draw(ht_72_multi_gmm3)
+```
+
+
+
+```{r}
+# Add cluster info to df
+df_72_clustered_multi_gmm3 <- df_72_wide %>%
+  mutate(cluster = factor(result_final_72_multi_gmm3$clusterid)) 
+
+# --- Barplot: Protection by Cluster
+df_prot_multi_gmm3 <- df_72_clustered_multi_gmm3 %>% 
+   mutate(infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected"))) %>%
+  group_by(cluster, infected) %>%
+  summarise(n = n(), .groups = "drop")
+
+ggplot(df_prot_multi_gmm3, aes(x = cluster, y = n, fill = infected)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
+  labs(title = "Protection Status per Cluster",
+       x = "Cluster", y = "Count", fill = "Status") +
+  theme_minimal()
+
+# --- Barplot: Vaccine by Cluster
+
+# Assign a readable label based on which vaccine indicator is 1
+df_vax_multi_gmm3 <- df_72_clustered_multi_gmm3 %>%
+  mutate(
+    vaccine_label = case_when(
+      vaccine_Ad26Ad26 == 1 ~ "Ad26/Ad26",
+      vaccine_Ad26Ad26Env == 1 ~ "Ad26/Ad26+Env",
+      vaccine_Ad26Env == 1 ~ "Ad26/Env",
+      vaccine_Ad26MVA == 1 ~ "Ad26/MVA",
+      vaccine_Ad26MVAEnv == 1 ~ "Ad26/MVA+Env",
+      TRUE ~ "Other"
+    )
+  ) %>%
+  group_by(cluster, vaccine_label) %>%
+  summarise(n = n(), .groups = "drop")
+
+# Plot
+ggplot(df_vax_multi_gmm3, aes(x = cluster, y = n, fill = vaccine_label)) +
+  geom_bar(stat = "identity") +
+  labs(title = "Vaccine Assignment per Cluster",
+       x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
+  theme_minimal()
+```
+
+
+
+```{r}
+# --- Feature matrix (only biomarkers, scaled)
+feature_data_multi <- df_72_clustered_multi_gmm3 %>%
+  select(all_of(markers_for_aim2)) %>%
+  scale()
+
+meta_multi <- df_72_clustered_multi_gmm3 %>%
+  select(participantid, infected, vaccine_Ad26Ad26, vaccine_Ad26Ad26Env, vaccine_Ad26Env, vaccine_Ad26MVA, vaccine_Ad26MVAEnv, cluster) %>%
+  mutate(
+    infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+    vaccine_label = case_when(
+      vaccine_Ad26Ad26 == 1 ~ "Ad26/Ad26",
+      vaccine_Ad26Ad26Env == 1 ~ "Ad26/Ad26+Env",
+      vaccine_Ad26Env == 1 ~ "Ad26/Env",
+      vaccine_Ad26MVA == 1 ~ "Ad26/MVA",
+      vaccine_Ad26MVAEnv == 1 ~ "Ad26/MVA+Env",
+      TRUE ~ "Other"
+    ),
+    cluster = factor(cluster)
+  )
+
+# --- PCA
+pca_out_multi <- prcomp(feature_data_multi, scale. = F)
+pca_df_multi <- as.data.frame(pca_out_multi$x[, 1:2]) %>%
+  mutate(participantid = df_72_clustered_multi_gmm3$participantid) %>%
+  left_join(meta_multi, by = "participantid")
+
+# --- UMAP
+set.seed(311)
+umap_out_multi <- uwot::umap(feature_data_multi)
+umap_df_multi <- as.data.frame(umap_out_multi) %>%
+  setNames(c("UMAP1", "UMAP2")) %>%
+  mutate(participantid = df_72_clustered_multi_gmm3$participantid) %>%
+  left_join(meta_multi, by = "participantid")
+
+# --- PCA Plot
+ggplot(pca_df_multi, aes(x = PC1, y = PC2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "PCA of Week 72 AUC (Multiple Indicator, top 3 in GMM)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+
+# --- UMAP Plot
+ggplot(umap_df_multi, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
+  geom_point(size = 3) +
+  labs(title = "UMAP of Week 72 AUC (Multiple Indicator, top 3 in GMM)",
+       color = "Infection Status", shape = "Cluster") +
+  theme_minimal()
+```
+
+
+
+#### Discriminative features for the clusters
+
+```{r}
+# For multiple vaccine indicators and week 72 model
+a2 <- result_final_72_multi_gmm3$a2
+mu2 <- result_final_72_multi_gmm3$mu2
+sigma2 <- result_final_72_multi_gmm3$sigma2
+feat_names <- markers_for_aim2
+
+dime_summary <- lapply(1:ncol(mu2), function(k) {
+  dime <- forward_select_dime(a2, mu2, sigma2, feat_names, k, max_features = 3)
+  list(cluster = paste("Cluster", k),
+       features = dime$features,
+       Ac = dime$accuracy)
+})
+
+# Format result into a table
+dime_table <- do.call(rbind, lapply(dime_summary, function(x) {
+  data.frame(Cluster = x$cluster,
+             Discriminative_Features = paste(x$features, collapse = "; "),
+             Accuracy = x$Ac)
+}))
+
+# Display as a kable table
+kbl(dime_table,
+    caption = "Table: Discriminative features identified by DIME for each cluster, along with the associated accuracy $A_c(H)$.",
+    booktabs = TRUE,
+    align = c("c", "l", "c")) %>%
+  kable_classic(full_width = FALSE)
+```
+
+```{r}
+plot_dime_cluster <- function(df, cluster_id, feature_x, feature_y) {
+  df %>%
+    mutate(
+      infected = factor(infected, levels = c(0, 1), labels = c("Uninfected", "Infected")),
+      cluster = factor(cluster)
+    ) %>%
+    filter(!is.na(.data[[feature_x]]), !is.na(.data[[feature_y]])) %>%
+    ggplot(aes(x = .data[[feature_x]], y = .data[[feature_y]],
+               color = infected, shape = cluster)) +
+    geom_point(size = 3, alpha = 0.8) +
+    scale_color_manual(values = c("Uninfected" = "#1b9e77", "Infected" = "#d95f02")) +
+    labs(
+      title = paste("Cluster", cluster_id, "Discriminative Features"),
+      x = feature_x,
+      y = feature_y,
+      color = "Infection Status",
+      shape = "Cluster"
+    ) +
+    theme_minimal()
+}
+
+for (k in 1:length(dime_summary)) {
+  features <- dime_summary[[k]]$features
+  if (length(features) >= 2) {
+    print(plot_dime_cluster(df_72_clustered_multi_gmm3, k, features[1], features[2]))
+  }
+}
+```
+

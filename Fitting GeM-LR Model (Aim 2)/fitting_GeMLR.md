@@ -1527,3 +1527,205 @@ that although the selected biomarkers are common, cluster-specific
 shifts in magnitude across AUC week 56 responses provide discriminative
 signal, reinforcing the utility of exposure-specific markers in
 revealing subtle heterogeneity.
+
+### Week 56 AUC — top 3 variables (markers) used in GMM, Multiple vaccine indicators
+
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.8000000 0.7428571 0.6571429 0.7777778
+    ## 2 fold 0.6296296 0.5925926 0.5555556 0.6875000
+    ## 3 fold 0.5500000 0.6000000 0.5000000 0.8437500
+    ## 4 fold 0.6666667 0.6296296 0.6296296 0.7000000
+    ## 5 fold 0.8518519 0.6666667 0.7037037 0.5500000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.6996296 0.6463492 0.6092063 0.7118056
+
+<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm3_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm3_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-29-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-29-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-30-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-30-2.png"  style="display: block; margin: auto;" />
+
+#### Discriminative features for the clusters
+
+<table class=" lightable-classic" style="font-family: &quot;Arial Narrow&quot;, &quot;Source Sans Pro&quot;, sans-serif; width: auto !important; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Table: Discriminative features identified by DIME for each cluster,
+along with the associated accuracy $A_c(H)$.
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:center;">
+
+Cluster
+</th>
+
+<th style="text-align:left;">
+
+Discriminative_Features
+</th>
+
+<th style="text-align:center;">
+
+Accuracy
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:center;">
+
+Cluster 1
+</td>
+
+<td style="text-align:left;">
+
+14281FD6; 1428_D11gp120.avi/293F; 1012_11.TC21D11gp120.avi
+</td>
+
+<td style="text-align:center;">
+
+0.92
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:center;">
+
+Cluster 2
+</td>
+
+<td style="text-align:left;">
+
+14281FD6; 1428_D11gp120.avi/293F; 1012_11.TC21D11gp120.avi
+</td>
+
+<td style="text-align:center;">
+
+0.92
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-32-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-32-2.png"  style="display: block; margin: auto;" />
+
+### Week 72 AUC — top 3 variables (markers) used in GMM, Multiple vaccine indicators
+
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.8857143 0.8571429 0.7428571 0.6481481
+    ## 2 fold 0.7407407 0.4444444 0.5925926 0.8437500
+    ## 3 fold 0.6500000 0.6000000 0.6500000 0.5000000
+    ## 4 fold 0.7037037 0.6296296 0.5185185 0.4000000
+    ## 5 fold 0.7407407 0.4074074 0.4814815 0.7500000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.7441799 0.5877249 0.5970899 0.6283796
+
+<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm3_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm3_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-33-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-33-2.png"  style="display: block; margin: auto;" />
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-34-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-34-2.png"  style="display: block; margin: auto;" />
+
+#### Discriminative features for the clusters
+
+<table class=" lightable-classic" style="font-family: &quot;Arial Narrow&quot;, &quot;Source Sans Pro&quot;, sans-serif; width: auto !important; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Table: Discriminative features identified by DIME for each cluster,
+along with the associated accuracy $A_c(H)$.
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:center;">
+
+Cluster
+</th>
+
+<th style="text-align:left;">
+
+Discriminative_Features
+</th>
+
+<th style="text-align:center;">
+
+Accuracy
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:center;">
+
+Cluster 1
+</td>
+
+<td style="text-align:left;">
+
+1012_11.TC21D11gp120.avi; 14281FD6; 1428_D11gp120.avi/293F
+</td>
+
+<td style="text-align:center;">
+
+0.99
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:center;">
+
+Cluster 2
+</td>
+
+<td style="text-align:left;">
+
+1012_11.TC21D11gp120.avi; 14281FD6; 1428_D11gp120.avi/293F
+</td>
+
+<td style="text-align:center;">
+
+0.99
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-36-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-36-2.png"  style="display: block; margin: auto;" />
