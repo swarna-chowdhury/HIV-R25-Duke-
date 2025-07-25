@@ -1,7 +1,7 @@
 Aim 1 - Fitting Cox-PH Models
 ================
 Swarna Chowdhury
-2025-07-10
+2025-07-24
 
 # Introduction
 
@@ -6451,7 +6451,45 @@ be \> 0.05; significant indicates FDR \< 0.2.
 
 ### Visualizing AUC and Fold Change
 
-<img src="fitting_CoxPH_files/figure-gfm/example, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/example, options-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_CoxPH_files/figure-gfm/example1, options-1.png"  style="display: block; margin: auto;" />
+
+This plot shows how we calculate AUC from antibody binding data. For
+each animal, we measure how strongly antibodies bind across a range of
+dilutions—like a dose-response curve. The y-axis shows fluorescence
+intensity after background subtraction, called FIbackgroundnegative—this
+reflects how much antibody is binding at each dilution. The shaded area
+under the curve is the AUC, which gives us a single summary value. A
+higher AUC means stronger or more sustained antibody binding to that
+antigen.
+
+<img src="fitting_CoxPH_files/figure-gfm/example2, options-1.png"  style="display: block; margin: auto;" />
+
+This plot shows an example of how antibody levels change over time for
+one animal. After vaccination, the antibody response increases—peaking
+around Week 56—and then declines slightly by Week 72, before challenge.
+That’s the typical immune response: a boost followed by some waning over
+time. We measure this change using FI_bkgd_new, which is the
+fluorescence intensity after background and bead subtraction—it gives us
+a cleaner signal of true antibody binding.
+
+To quantify these changes, we compute two fold change metrics.
+
+- Log fold rise: log response at peak (Week 56) minus log response at
+  baseline (Week 3).
+- Log fold decline: log response at peak minus log response at
+  pre-challenge (Week 72).
+
+By the traditional definition—fold change is typically calculated as a
+ratio of two values. But since we’re working on the log scale, these
+ratios translate to subtractions.
+
+We included fold rise since is an important indicator of a successful
+vaccine response, as it suggests a significant increase in antibody
+production after vaccination. As shown in Gilbert et al. (2014), fold
+rise was a strong correlate of protection in a herpes zoster vaccine
+trial. Additionally, fold decline is considered since it assesses
+durability of the response. A slower decline suggests longer-lasting
+immunity. And it’s important for vaccines to elicit a durable response.
 
 ### Cox-PH Results
 
@@ -7501,9 +7539,27 @@ mean significance— FDR adjusted p-value\<0.2
 
 </table>
 
+Most markers were not significant. Only two biomarkers: gp70 V1V2 and
+SF162 gp120—were significant for log fold rise, suggesting possible
+associations with time to infection.
+
 ### Forestplot for the two significant biomarkers
 
 <img src="fitting_CoxPH_files/figure-gfm/forestplot, options-1.png"  style="display: block; margin: auto;" />
+
+This forest plot shows log hazard ratio and confidence intervals for the
+two biomarkers that were significant for log fold rise in our Cox-PH
+analysis . For gp70 V1V2, a 10-fold increase in IgG response from
+baseline to peak was associated with a reduced risk of SHIV infection—
+as you can see a log(HR) of around –0.3 —suggesting a protective effect
+(30% decrease in the hazard of SHIV infection). In contrast, SF162 gp120
+showed a log(HR) of around 0.4, meaning higher responses were associated
+with increased infection risk, possibly reflecting a non-protective or
+even risk-enhancing antibody profile. These findings highlight that not
+all IgG responses are protective—some may be neutral or even detrimental
+depending on the antigen.
+
+Both confidence intervals marginally doesn’t contain 0.
 
 ### Median-split and Quartile-based K-M Plot for the two significant biomarkers
 
@@ -7518,4 +7574,35 @@ mean significance— FDR adjusted p-value\<0.2
     ##   25%   50%   75% 
     ## 2.066 2.370 2.727
 
-<img src="fitting_CoxPH_files/figure-gfm/km_example, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/km_example, options-2.png"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/km_example, options-3.png"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/km_example, options-4.png"  style="display: block; margin: auto;" />
+<img src="fitting_CoxPH_files/figure-gfm/km_example, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/km_example, options-2.png"  style="display: block; margin: auto;" />
+
+These plots shows Kaplan–Meier curves stratified by fold rise levels for
+the gp70–Ce1086_B2 V1V2 biomarker.
+
+On the first plot, we’ve grouped animals into two categories—above and
+below the median fold rise. We can see that those with higher responses
+(in blue) tended to remain uninfected longer, suggesting a protective
+trend. On the second plot, we show finer stratification by quartiles.
+The highest quartile of fold rise (purple line) had the slowest
+infection rate, while the lowest quartile (red) had the fastest,
+reinforcing the pattern we saw on the left. The survival curves suggest
+that stronger V1V2 responses may be associated with delayed SHIV
+acquisition.
+
+<img src="fitting_CoxPH_files/figure-gfm/unnamed-chunk-1-1.png"  style="display: block; margin: auto;" /><img src="fitting_CoxPH_files/figure-gfm/unnamed-chunk-1-2.png"  style="display: block; margin: auto;" />
+
+Now looking at SF162.LS.D11gp120C.avi/293F, we don’t see as clear of a
+trend as we did for gp70–Ce1086_B2 V1V2.
+
+The Cox model suggested that higher fold rise in this marker was
+associated with increased infection risk, but that pattern isn’t obvious
+in these Kaplan–Meier curves. In the median split (top), the survival
+curves for high and low groups are fairly close. In the quartile split
+(bottom), the lower values (quartile 2) appears to drop off slightly
+faster, but no clear pattern like gp70.
+
+Possibly driven by subtle continuous trends, not sharp differences at
+the median which is why we maybe don’t observe as strong as a pattern as
+gp70. So, in the K-M plot, you might not see clear separation unless the
+effect is strong, or because the biological signal doesn’t align well
+with the specific cut-points we used.
