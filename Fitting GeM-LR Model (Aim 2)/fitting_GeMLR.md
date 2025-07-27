@@ -1,7 +1,7 @@
 Aim 2 - Fitting GeM-LR Model
 ================
 Swarna Chowdhury
-2025-07-25
+2025-07-27
 
 # Introduction
 
@@ -366,7 +366,32 @@ while avoiding severe redundancy.
 
 ## Fitting GeM-LR
 
-### Week 56 AUC — all 12 variables (markers) used in GMM
+This table summarizes the performance of various GeMLR model
+configurations, evaluated by cross-validated AUC (higher is better).
+Each row represents a modeling setup defined by timepoint (Week 56 or
+72), variables for GMM (all 12, top 5, or top 3 markers), and whether
+multiple vaccine indicators were included. The best-performing GeMLR
+model within each case is reported, along with the corresponding AUC
+from a standard logistic regression model for comparison.
+
+For example, GeMLR with top 5 variables used in GMM has better
+performance compared to top 3 or all 12. If you want to look at all
+vaccine groups at once, the case of “top 5 variables in GMM and multiple
+vaccine indicators” is the one.
+
+| Case | Best CV-AUC within GeMLR models | CV-AUC of Logistic Regression |
+|:--:|:--:|:--:|
+| Week 56 AUC — all 12 variables used in GMM | 0.645 (2 clusters) | 0.649 |
+| Week 72 AUC — all 12 variables used in GMM | 0.623 (3 clusters) | 0.612 |
+| Week 56 AUC — top 5 variables used in GMM | 0.748 (2 clusters) | 0.649 |
+| Week 72 AUC — top 5 variables used in GMM | 0.695 (4 clusters) | 0.612 |
+| Week 56 AUC — top 5 variables in GMM and multiple vaccine indicators | 0.720 (3 clusters) | 0.712 |
+| Week 72 AUC — top 5 variables in GMM and multiple vaccine indicators | 0.655 (2 clusters) | 0.628 |
+| Week 56 AUC — top 3 variables in GMM and multiple vaccine indicators | 0.700 (2 clusters) | 0.712 |
+| Week 72 AUC — top 3 variables in GMM and multiple vaccine indicators | 0.744 (2 clusters) | 0.628 |
+| Exposure-specific biomarkers — top 5 variables in GMM and multiple vaccine indicators | 0.721 (2 clusters) | 0.646 |
+
+### Week 56 AUC — all 12 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
 
     ## AUC per fold
 
@@ -524,7 +549,30 @@ this subgroup. In contrast, Cluster 1 includes more uninfected animals,
 suggesting that lower responses to these markers may be associated with
 protection in that cluster.
 
-### Week 72 AUC — all 12 variables (markers) used in GMM
+### UMAP intensity plot with clusters
+
+We generate UMAP plots where the color intensity of each point reflects
+the log-transformed AUC value of a discriminative biomarker identified
+by the GeMLR model. Additionally, we encode cluster identity using
+shapes, as determined by the fitted GeMLR clustering.
+
+This visualization helps to spatially interpret the biomarker’s role in
+separating subgroups. High or low expression patterns (shown by
+intensity gradients) can reveal whether a particular marker aligns with
+specific cluster structures or protection patterns.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-3.png"  style="display: block; margin: auto;" />
+
+The UMAP intensity plots reveal that **Cluster 1** exhibits **higher log
+AUC values** for all three identified discriminative markers:
+`AE.A244 V1V2 Tags/293F`, `gp41`, and `gp70-9004SS\_A3\_4 V1V2`,
+indicating stronger antibody responses. In contrast, Cluster 2
+(triangles) tends to show lower AUC values across the same markers,
+suggesting weaker immune responses. This pattern supports the role of
+these biomarkers in distinguishing subgroups and potentially linking
+higher responses to protection status.
+
+### Week 72 AUC — all 12 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
 
     ## AUC per fold
 
@@ -558,7 +606,7 @@ distinctly negative coefficient, and shows moderate protection in
 Cluster 2. These results suggest that the effect of biomarkers and
 vaccine status on infection risk may be cluster-specific.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-5-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-2.png"  style="display: block; margin: auto;" />
 
 The stacked bar plots showing cluster composition by infection status
 and vaccine regimen do not reveal any strong patterns. Infection status
@@ -570,7 +618,7 @@ although it includes a slightly higher number of animals vaccinated with
 Ad26 / Ad26+Env. Overall, no clear biological or regimen-based
 stratification emerges from the cluster membership.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-6-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-7-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-7-2.png"  style="display: block; margin: auto;" />
 
 The clusters are somewhat separable in both projection spaces,
 particularly Clusters 2 and 3 in UMAP, though there is still a degree of
@@ -675,7 +723,7 @@ Cluster 3
 
 </table>
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-8-3.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-9-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-9-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-9-3.png"  style="display: block; margin: auto;" />
 
 Each cluster was characterized by a distinct combination of biomarkers
 with high discriminative accuracy. Cluster 1 animals (circles) tend to
@@ -696,7 +744,31 @@ levels of `14281FD6` and intermediate `1012\_11.TC21D11gp120.avi`
 binding. There is a slight trend toward protection (green) in this
 group, though less pronounced than cluster 2’s infection signal.
 
-### Week 56 AUC — top 5 variables (markers) used in GMM
+### UMAP intensity plot with clusters
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-4.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-5.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-6.png"  style="display: block; margin: auto;" />
+
+The UMAP intensity plots illustrate the spatial distribution of
+log10-transformed AUC values for GeMLR-identified biomarkers, overlaid
+with cluster assignments encoded by shape. Several consistent patterns
+emerge across the markers:
+
+- **Cluster 3** (square) generally exhibits the **lowest intensity**
+  (darker shades) for most markers with the exception of `gp41`,
+  indicating **lower log AUC responses** across the board. This suggests
+  that Cluster 3 may represent a subgroup with weaker or less diverse
+  immune responses.
+
+- **Cluster 2** (triangle) consistently shows the **highest intensity**
+  (lighter shades), particularly evident in markers such as
+  `1012_11.TC21D11gp120.avi`, `gp70-Ce1086_B2 V1V2`, and
+  `gp70-62357.14 V1V2` with the exception of `14281FD6`. This implies
+  stronger immune responses for this cluster.
+
+- **Cluster 1** (circle) falls between the other two clusters in
+  intensity, showing moderate AUC values.
+
+### Week 56 AUC — top 5 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
 
     ## AUC per fold
 
@@ -731,7 +803,7 @@ indicator (Ad26/Ad26+Env) shows a negative coefficient in both clusters,
 but the magnitude is higher in Cluster 1, implying a stronger protective
 association in that subgroup.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-9-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-9-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-11-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-11-2.png"  style="display: block; margin: auto;" />
 
 The cluster-wise distribution of infection status and vaccine regimens
 does not reveal a strong or consistent pattern. Both clusters contain a
@@ -740,7 +812,7 @@ Ad26/Ad26+Env and other vaccine regimens. While Cluster 1 has a slightly
 larger number of uninfected animals and vaccinated animals overall, the
 differences are not pronounced.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-10-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-12-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-12-2.png"  style="display: block; margin: auto;" />
 
 Although some separation between clusters is visible, particularly along
 the UMAP1 axis, there is still substantial overlap in the distribution
@@ -823,7 +895,7 @@ gp70-700010058 V1V2; 1428_D11gp120.avi/293F; 14281FD6
 
 </table>
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-12-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-12-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-14-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-14-2.png"  style="display: block; margin: auto;" />
 
 Forward variable selection identified a common set of three
 discriminative features for both clusters: `gp70-700010058 V1V2`,
@@ -838,7 +910,19 @@ protection. This implies that while these features effectively separate
 clusters, they may not be strongly predictive of infection outcome on
 their own.
 
-### Week 72 AUC — top 5 variables (markers) used in GMM
+### UMAP intensity plot with clusters
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-15-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-15-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-15-3.png"  style="display: block; margin: auto;" />
+
+**Cluster 2** (triangle) consistently exhibits the **highest intensity**
+(lighter shades) across all three markers — `gp70-700010058 V1V2`,
+`1428_D11gp120.avi/293F`, and `14281FD6` — suggesting this cluster has
+**stronger antibody responses** to these antigens. **Cluster 1**
+(circle) generally shows **lower intensity** (darker shades) than
+Cluster 2, especially for `14281FD6`, indicating **weaker responses**
+overall.
+
+### Week 72 AUC — top 5 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
 
     ## AUC per fold
 
@@ -873,7 +957,7 @@ negative coefficients across all clusters, with the strongest protection
 evident in Cluster 3, suggesting a cluster-specific benefit of the
 vaccine in reducing infection risk.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-13-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-13-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-16-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-16-2.png"  style="display: block; margin: auto;" />
 
 The protection and vaccine distributions across the four clusters show
 no clear cluster-level patterns. Each cluster contains both infected and
@@ -882,7 +966,7 @@ relatively balanced across groups. While Cluster 1 has a slightly higher
 number of protected animals, this trend is not markedly distinct.
 Similarly, no cluster shows dominance by a particular vaccine group.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-14-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-14-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-17-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-17-2.png"  style="display: block; margin: auto;" />
 
 The PCA and UMAP plots show moderate separation between clusters based
 on the top 5 AUC markers at week 72. While Clusters 2 and 4 appear
@@ -1007,7 +1091,7 @@ Cluster 4
 
 </table>
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-16-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-16-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-16-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-16-4.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-19-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-19-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-19-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-19-4.png"  style="display: block; margin: auto;" />
 
 These results reflect the discriminative immune features driving the
 separation of the four GeMLR-identified clusters based on
@@ -1039,7 +1123,25 @@ Across all clusters, `14281FD6` and `1012\_11.TC21D11gp120.avi` appears
 as a common discriminative marker, while the combination of
 V1V2-specific responses further refines the partition.
 
-### Week 56 AUC — Multiple vaccine indicators
+### UMAP intensity plot with clusters
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-20-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-20-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-20-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-20-4.png"  style="display: block; margin: auto;" />
+
+**Cluster 1** (circle) consistently exhibits the **highest intensity**
+(lighter shades) across most biomarkers, with the exception of
+`14281FD6`. This suggests that Cluster 1 represents a subgroup with
+**stronger antibody responses** across a broad range of markers.
+**Cluster 2** (triangle) and **Cluster 3** (square) show **moderate
+intensity**, often slightly lower than Cluster 1 but still elevated for
+several markers. Its intensity is more variable across individuals,
+indicating **intermediate immune responses**. **Cluster 4** (plus)
+generally shows the **lowest intensity**, with dark shades across nearly
+all biomarkers, especially for `1012_11.TC21D11gp120.avi` and
+`14281FD6`. This pattern indicates a **consistently poor response
+profile**, potentially distinguishing this cluster as the least
+immunologically active subgroup.
+
+### Week 56 AUC — Top 5 variables (markers) used in GMM, Multiple vaccine indicators
 
     ## AUC per fold
 
@@ -1074,7 +1176,7 @@ infection risk in Cluster 3, while Ad26/Ad26+Env shows decreased
 infection risk in cluster 1 and 3. The other three vaccine regimes show
 no predictive effect.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-17-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-17-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-21-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-21-2.png"  style="display: block; margin: auto;" />
 
 The bar plots display protection status and vaccine assignment across
 clusters. No distinct pattern of protection is observed between
@@ -1087,7 +1189,7 @@ vaccine types, which may explain its higher variance in outcome.
 Overall, no clear association between vaccine type and cluster
 membership is evident here.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-18-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-18-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-22-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-22-2.png"  style="display: block; margin: auto;" />
 
 There is moderate clustering structure in both plots, with Cluster 1 and
 Cluster 2 generally separated along the principal axes, while Cluster 3
@@ -1194,7 +1296,7 @@ gp70-700010058 V1V2; 1428_D11gp120.avi/293F; 14281FD6
 
 </table>
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-20-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-20-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-20-3.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-24-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-24-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-24-3.png"  style="display: block; margin: auto;" />
 
 These results highlight the discriminative immune features that best
 separate the three GeMLR-identified clusters using exposure-specific
@@ -1221,7 +1323,24 @@ Overall, the combination of V1V2-binding responses (`gp70-700010058`,
 effectively distinguishes the three clusters, with
 `1428\_D11gp120.avi/293F` being shared across all.
 
-### Week 72 AUC — Multiple vaccine indicators
+### UMAP intensity plot with clusters
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-25-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-25-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-25-3.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-25-4.png"  style="display: block; margin: auto;" />
+
+**Cluster 2** (triangle) consistently shows the **highest intensity**
+(lighter shades), especially in `gp70-700010058 V1V2`,
+`1428_D11gp120.avi/293F`, and `gp70-62357.14 V1V2`. This indicates
+**stronger antibody responses** in this subgroup across most biomarkers,
+with limited variation across individuals. **Cluster 1** (circle)
+displays **moderately high intensity** across all markers, suggesting a
+**robust but slightly lower immune profile** compared to Cluster 2.
+**Cluster 3** (square) exhibits **moderate to low intensity**,
+particularly evident in markers such as `14281FD6`, where this cluster
+shows darker shades. This pattern suggests **weaker or inconsistent
+responses**, potentially indicating a subgroup with **reduced
+immunogenicity**.
+
+### Week 72 AUC — Top 5 variables (markers) used in GMM, Multiple vaccine indicators
 
     ## AUC per fold
 
@@ -1254,7 +1373,7 @@ strongly positive coefficient in cluster 1, suggesting a potential
 association with increased infection risk. The marker `14281FD6` shows a
 moderately negative coefficient, suggesting a protective effect.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-21-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-21-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-26-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-26-2.png"  style="display: block; margin: auto;" />
 
 The protection status bar plot reveals a slightly higher number of
 uninfected animals in cluster 2, although the difference is not
@@ -1265,7 +1384,7 @@ cluster. This suggests that the GeMLR clustering structure does not
 clearly separate animals based on infection status or vaccine
 assignment.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-22-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-22-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-27-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-27-2.png"  style="display: block; margin: auto;" />
 
 The PCA and UMAP plots show a modest separation between clusters 1 and 2
 in the lower-dimensional space. Cluster 2 (triangles) appears to form a
@@ -1352,7 +1471,7 @@ Cluster 2
 
 </table>
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-24-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-24-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-29-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-29-2.png"  style="display: block; margin: auto;" />
 
 Clusters 1 and 2 were both accurately identified using the same set of
 discriminative features—`1012_11.TC21D11gp120.avi`,
@@ -1365,6 +1484,322 @@ suggesting stronger V1V2-directed antibody responses in that group. Both
 clusters exhibit moderate-to-high values of `1012_11.TC21D11gp120.avi`,
 but the slightly greater spread and elevation in Cluster 2 helps
 distinguish it immunologically from Cluster 1.
+
+### UMAP intensity plot with clusters
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-30-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-30-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-30-3.png"  style="display: block; margin: auto;" />
+
+**Cluster 2** (triangle) consistently shows the **highest intensity**
+(lighter shades) across the markers— with the exception of `14281FD6`.
+This suggests that Cluster 2 represents a subgroup with **stronger
+immune responses**, particularly for V1V2-targeting markers. **Cluster
+1** (circle) exhibits **moderate intensity** for the first two markers,
+implying a **less uniform antibody response**. This group may reflect
+individuals with selective or partially effective immune activation.
+
+### Week 56 AUC — Top 3 variables (markers) used in GMM, Multiple vaccine indicators
+
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.8000000 0.7428571 0.6571429 0.7777778
+    ## 2 fold 0.6296296 0.5925926 0.5555556 0.6875000
+    ## 3 fold 0.5500000 0.6000000 0.5000000 0.8437500
+    ## 4 fold 0.6666667 0.6296296 0.6296296 0.7000000
+    ## 5 fold 0.8518519 0.6666667 0.7037037 0.5500000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.6996296 0.6463492 0.6092063 0.7118056
+
+<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm3_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm3_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
+
+The GeMLR model performs slightly worse than logistic regression, with
+mean AUCs of 0.70 (cluster 2), 0.65 (cluster 3), and 0.61 (cluster 4),
+compared to 0.71 for LR. This suggests that while GeMLR captures some
+subgroup structure, LR performs marginally better in this setting.
+
+The coefficient heatmap highlights key differences in immune marker and
+vaccine indicator associations across clusters. In Cluster 2, the
+markers `gp70-700010058 V1V2` and `gp70-Ce1086_B2 V1V2` show moderate
+negative coefficient, suggesting potential protective role against SHIV
+infection in this subgroup. The vaccine regimen Ad26/Ad26+Env appears
+moderately protective in Cluster 1 (negative coefficient), while other
+vaccine indicators show minimal or inconsistent effects across clusters.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-31-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-31-2.png"  style="display: block; margin: auto;" />
+
+The protection status bar plot shows that Cluster 1 has a greater number
+of animals overall, including more infected individuals than Cluster 2.
+However, both clusters contain a mix of infected and uninfected animals,
+with no strong enrichment of protection.
+
+In terms of vaccine assignment, all five regimens are represented in
+both clusters. There is no clear dominance of any single vaccine regimen
+within either cluster.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-32-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-32-2.png"  style="display: block; margin: auto;" />
+
+Both PCA and UMAP plots display a modest separation between the two
+clusters, with Cluster 2 (triangles) generally grouping toward the right
+in both projections. The UMAP plot shows a slightly clearer separation
+than PCA, suggesting GeMLR captured some latent subgroup structure.
+However, infection status appears intermixed within clusters, indicating
+that these features alone do not fully explain protection outcomes.
+
+#### Discriminative features for the clusters
+
+<table class=" lightable-classic" style="font-family: &quot;Arial Narrow&quot;, &quot;Source Sans Pro&quot;, sans-serif; width: auto !important; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Table: Discriminative features identified by DIME for each cluster,
+along with the associated accuracy $A_c(H)$.
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:center;">
+
+Cluster
+</th>
+
+<th style="text-align:left;">
+
+Discriminative_Features
+</th>
+
+<th style="text-align:center;">
+
+Accuracy
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:center;">
+
+Cluster 1
+</td>
+
+<td style="text-align:left;">
+
+14281FD6; 1428_D11gp120.avi/293F; 1012_11.TC21D11gp120.avi
+</td>
+
+<td style="text-align:center;">
+
+0.92
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:center;">
+
+Cluster 2
+</td>
+
+<td style="text-align:left;">
+
+14281FD6; 1428_D11gp120.avi/293F; 1012_11.TC21D11gp120.avi
+</td>
+
+<td style="text-align:center;">
+
+0.92
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-34-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-34-2.png"  style="display: block; margin: auto;" />
+
+Clusters 1 and 2 were both distinguished using the same set of
+features—`14281FD6`, `1428_D11gp120.avi/293F`, and
+`1012_11.TC21D11gp120.avi`— achieving an accuracy of 0.92.
+
+In the scatter plots, Cluster 2 animals (triangles) exhibit slightly
+higher values for both `14281FD6` and `1428_D11gp120.avi/293F` than
+Cluster 1 animals (circles), suggesting a moderately stronger antibody
+response in that group. The overlap across clusters is notable but the
+upward shift in Cluster 2 along both axes contributes to its
+immunological separation.
+
+### UMAP intensity plot with clusters
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-35-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-35-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-35-3.png"  style="display: block; margin: auto;" />
+
+**Cluster 2** (triangle) consistently exhibits the **highest intensity**
+(lighter shades) across all three markers. This indicates **stronger
+antibody responses**, suggesting that Cluster 2 may represent a subgroup
+with heightened immunogenicity. **Cluster 1** (circle) shows **moderate
+intensity**, generally lower than Cluster 2, with somewhat varied
+responses across markers. This suggests an **intermediate immune
+profile**, possibly representing a more heterogeneous subgroup in terms
+of response strength.
+
+### Week 72 AUC — Top 3 variables (markers) used in GMM, Multiple vaccine indicators
+
+    ## AUC per fold
+
+    ##        cluster=2 cluster=3 cluster=4        LR
+    ## 1 fold 0.8857143 0.8571429 0.7428571 0.6481481
+    ## 2 fold 0.7407407 0.4444444 0.5925926 0.8437500
+    ## 3 fold 0.6500000 0.6000000 0.6500000 0.5000000
+    ## 4 fold 0.7037037 0.6296296 0.5185185 0.4000000
+    ## 5 fold 0.7407407 0.4074074 0.4814815 0.7500000
+
+    ## Mean AUC
+
+    ## cluster=2 cluster=3 cluster=4        LR 
+    ## 0.7441799 0.5877249 0.5970899 0.6283796
+
+<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm3_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm3_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
+
+Cluster 2 achieved the highest mean AUC (0.74), outperforming both the
+logistic regression (0.63) and other clusters (Cluster 3: 0.59; Cluster
+4: 0.60). This indicates that the subgroup represented by Cluster 2
+captures informative immune variation not well modeled by standard LR.
+
+The coefficient heatmap highlights distinct marker patterns. In Cluster
+2, `SHIV-SF162P3 gp70 V1V2` and `gp70-A244/PP V1V2` show a strong
+moderate positive coefficients, suggesting they may be associated with
+increased risk. In contrast, Cluster 1 shows slightly negative
+coefficients for `14281FD6`, hinting at weak protective signals. Among
+vaccine indicators, Ad26/Ad26 is strongly positively associated with
+infection risk in Cluster 2, while Ad26/MVA+Env is negatively
+associated, suggesting a potential protective effect in that group.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-36-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-36-2.png"  style="display: block; margin: auto;" />
+
+The protection status plot shows a slightly higher proportion of
+uninfected animals in Cluster 1 compared to Cluster 2, though both
+clusters contain a mix of outcomes. The vaccine assignment plot reveals
+that all five vaccine regimens are represented in both clusters.
+Overall, while some patterns emerge, cluster membership is not strongly
+dictated by infection status or vaccine regimen.
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-37-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-37-2.png"  style="display: block; margin: auto;" />
+
+The PCA and UMAP plots show limited cluster separation. Cluster 2
+(triangles) displays some directional spread along PC1 and UMAP1 axes,
+but overall there is substantial overlap between Cluster 1 and Cluster
+2. Infection status appears evenly distributed across both clusters with
+no clear visual separation.
+
+#### Discriminative features for the clusters
+
+<table class=" lightable-classic" style="font-family: &quot;Arial Narrow&quot;, &quot;Source Sans Pro&quot;, sans-serif; width: auto !important; margin-left: auto; margin-right: auto;">
+
+<caption>
+
+Table: Discriminative features identified by DIME for each cluster,
+along with the associated accuracy $A_c(H)$.
+</caption>
+
+<thead>
+
+<tr>
+
+<th style="text-align:center;">
+
+Cluster
+</th>
+
+<th style="text-align:left;">
+
+Discriminative_Features
+</th>
+
+<th style="text-align:center;">
+
+Accuracy
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td style="text-align:center;">
+
+Cluster 1
+</td>
+
+<td style="text-align:left;">
+
+1012_11.TC21D11gp120.avi; 14281FD6; 1428_D11gp120.avi/293F
+</td>
+
+<td style="text-align:center;">
+
+0.99
+</td>
+
+</tr>
+
+<tr>
+
+<td style="text-align:center;">
+
+Cluster 2
+</td>
+
+<td style="text-align:left;">
+
+1012_11.TC21D11gp120.avi; 14281FD6; 1428_D11gp120.avi/293F
+</td>
+
+<td style="text-align:center;">
+
+0.99
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-39-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-39-2.png"  style="display: block; margin: auto;" />
+
+Clusters 1 and 2 were both identified using the same set of
+discriminative features—`1012_11.TC21D11gp120.avi`, `14281FD6`, and
+`1428_D11gp120.avi/293F`—with high accuracy (0.99 for both).
+
+In the scatter plots, the two clusters show considerable overlap in
+feature space. Cluster 2 animals (triangles) tend to cluster more
+tightly around the central range of `14281FD6` and
+`1012_11.TC21D11gp120.avi`, while Cluster 1 animals (circles) are more
+broadly distributed. However, both clusters contain a mix of infected
+and uninfected animals, suggesting that while these features effectively
+distinguish the clusters, they do not fully separate infection outcomes.
+
+### UMAP intensity plot with clusters
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-40-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-40-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-40-3.png"  style="display: block; margin: auto;" />
+
+**Cluster 1** (circle) generally shows **moderate intensity** with the
+exception of `14281FD6`. While not the highest, this cluster exhibits
+consistent mid-range AUC values, suggesting a **moderate immune response
+profile**. **Cluster 2** (triangle) exhibits **lower intensity** (darker
+shades) across nearly all biomarkers.
 
 ### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators
 
@@ -1407,7 +1842,7 @@ risk of infection in that subgroup. These findings reinforce the utility
 of incorporating exposure-specific information and multiple vaccine
 indicators when modeling immune correlates of protection.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-25-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-25-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-41-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-41-2.png"  style="display: block; margin: auto;" />
 
 The distribution of protection status across clusters showed no strong
 pattern suggestive of enrichment. Both clusters 1 and 2 contain a mix of
@@ -1419,7 +1854,7 @@ showed protection in the coefficient plot, is present in both clusters
 at similar levels. Overall, there is no evident cluster-specific
 enrichment of protection or particular vaccine regimen.
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-26-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-26-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-42-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-42-2.png"  style="display: block; margin: auto;" />
 
 The PCA and UMAP projections do not reveal any clear separation or
 grouping of clusters based on the GeMLR results using exposure-specific
@@ -1510,7 +1945,7 @@ V1V2_auc56
 
 </table>
 
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-28-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-28-2.png"  style="display: block; margin: auto;" />
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-44-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-44-2.png"  style="display: block; margin: auto;" />
 
 Both clusters were distinguished using the same set of exposure-specific
 biomarkers from the AUC at week 56: `1012_11.TC21D11gp120.avi_auc56`,
@@ -1528,204 +1963,15 @@ shifts in magnitude across AUC week 56 responses provide discriminative
 signal, reinforcing the utility of exposure-specific markers in
 revealing subtle heterogeneity.
 
-### Week 56 AUC — top 3 variables (markers) used in GMM, Multiple vaccine indicators
-
-    ## AUC per fold
-
-    ##        cluster=2 cluster=3 cluster=4        LR
-    ## 1 fold 0.8000000 0.7428571 0.6571429 0.7777778
-    ## 2 fold 0.6296296 0.5925926 0.5555556 0.6875000
-    ## 3 fold 0.5500000 0.6000000 0.5000000 0.8437500
-    ## 4 fold 0.6666667 0.6296296 0.6296296 0.7000000
-    ## 5 fold 0.8518519 0.6666667 0.7037037 0.5500000
-
-    ## Mean AUC
-
-    ## cluster=2 cluster=3 cluster=4        LR 
-    ## 0.6996296 0.6463492 0.6092063 0.7118056
-
-<img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm3_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk56_gemlr_gmm3_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
-
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-29-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-29-2.png"  style="display: block; margin: auto;" />
-
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-30-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-30-2.png"  style="display: block; margin: auto;" />
-
-#### Discriminative features for the clusters
-
-<table class=" lightable-classic" style="font-family: &quot;Arial Narrow&quot;, &quot;Source Sans Pro&quot;, sans-serif; width: auto !important; margin-left: auto; margin-right: auto;">
-
-<caption>
-
-Table: Discriminative features identified by DIME for each cluster,
-along with the associated accuracy $A_c(H)$.
-</caption>
-
-<thead>
-
-<tr>
-
-<th style="text-align:center;">
-
-Cluster
-</th>
-
-<th style="text-align:left;">
-
-Discriminative_Features
-</th>
-
-<th style="text-align:center;">
-
-Accuracy
-</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-<tr>
-
-<td style="text-align:center;">
-
-Cluster 1
-</td>
-
-<td style="text-align:left;">
-
-14281FD6; 1428_D11gp120.avi/293F; 1012_11.TC21D11gp120.avi
-</td>
-
-<td style="text-align:center;">
-
-0.92
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:center;">
-
-Cluster 2
-</td>
-
-<td style="text-align:left;">
-
-14281FD6; 1428_D11gp120.avi/293F; 1012_11.TC21D11gp120.avi
-</td>
-
-<td style="text-align:center;">
-
-0.92
-</td>
-
-</tr>
-
-</tbody>
-
-</table>
-
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-32-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-32-2.png"  style="display: block; margin: auto;" />
-
-### Week 72 AUC — top 3 variables (markers) used in GMM, Multiple vaccine indicators
-
-    ## AUC per fold
-
-    ##        cluster=2 cluster=3 cluster=4        LR
-    ## 1 fold 0.8857143 0.8571429 0.7428571 0.6481481
-    ## 2 fold 0.7407407 0.4444444 0.5925926 0.8437500
-    ## 3 fold 0.6500000 0.6000000 0.6500000 0.5000000
-    ## 4 fold 0.7037037 0.6296296 0.5185185 0.4000000
-    ## 5 fold 0.7407407 0.4074074 0.4814815 0.7500000
-
-    ## Mean AUC
-
-    ## cluster=2 cluster=3 cluster=4        LR 
-    ## 0.7441799 0.5877249 0.5970899 0.6283796
-
-<img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm3_multiIndi_plot, options-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/wk72_gemlr_gmm3_multiIndi_plot, options-2.png"  style="display: block; margin: auto;" />
-
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-33-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-33-2.png"  style="display: block; margin: auto;" />
-
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-34-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-34-2.png"  style="display: block; margin: auto;" />
-
-#### Discriminative features for the clusters
-
-<table class=" lightable-classic" style="font-family: &quot;Arial Narrow&quot;, &quot;Source Sans Pro&quot;, sans-serif; width: auto !important; margin-left: auto; margin-right: auto;">
-
-<caption>
-
-Table: Discriminative features identified by DIME for each cluster,
-along with the associated accuracy $A_c(H)$.
-</caption>
-
-<thead>
-
-<tr>
-
-<th style="text-align:center;">
-
-Cluster
-</th>
-
-<th style="text-align:left;">
-
-Discriminative_Features
-</th>
-
-<th style="text-align:center;">
-
-Accuracy
-</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-<tr>
-
-<td style="text-align:center;">
-
-Cluster 1
-</td>
-
-<td style="text-align:left;">
-
-1012_11.TC21D11gp120.avi; 14281FD6; 1428_D11gp120.avi/293F
-</td>
-
-<td style="text-align:center;">
-
-0.99
-</td>
-
-</tr>
-
-<tr>
-
-<td style="text-align:center;">
-
-Cluster 2
-</td>
-
-<td style="text-align:left;">
-
-1012_11.TC21D11gp120.avi; 14281FD6; 1428_D11gp120.avi/293F
-</td>
-
-<td style="text-align:center;">
-
-0.99
-</td>
-
-</tr>
-
-</tbody>
-
-</table>
-
-<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-36-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-36-2.png"  style="display: block; margin: auto;" />
+### UMAP intensity plot with clusters
+
+<img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-45-1.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-45-2.png"  style="display: block; margin: auto;" /><img src="fitting_GeMLR_files/figure-gfm/unnamed-chunk-45-3.png"  style="display: block; margin: auto;" />
+
+**Cluster 1** (circle) consistently exhibits the **highest intensity**
+(lighter shades) across all three markers. This suggests that Cluster 1
+comprises individuals with **stronger antibody responses** at peak
+immunity. **Cluster 2** (triangle) shows **lower overall intensity**,
+marked by darker shades across all markers. While a few individuals have
+mid-range AUC values, the cluster tends to lie in the **lower range of
+immune activity** for these markers, suggesting a weaker response
+profile.
