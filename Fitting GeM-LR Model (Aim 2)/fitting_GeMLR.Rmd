@@ -2,7 +2,7 @@
 title: "Aim 2 - Fitting GeM-LR Model"
 author: "Swarna Chowdhury"
 date: "`r  Sys.Date()`"
-output: html_document
+output: github_document
 always_allow_html: true
 ---  
 
@@ -815,6 +815,9 @@ df_prot <- df_56_clustered %>%
 
 ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
   geom_bar(stat = "identity", position = "stack") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Protection Status per Cluster",
        x = "Cluster", y = "Count", fill = "Status") +
   scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
@@ -830,6 +833,9 @@ df_vax <- df_56_clustered %>%
 
 ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
   geom_bar(stat = "identity", position = "stack") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Vaccine Regimen per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine") +
   scale_fill_manual(values = c("Ad26 / Ad26+Env" = "#8C510A", "Other regimes" = "#DFC27D")) +
@@ -1206,6 +1212,9 @@ df_prot <- df_72_clustered %>%
 
 ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
   geom_bar(stat = "identity", position = "stack") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Protection Status per Cluster",
        x = "Cluster", y = "Count", fill = "Status") +
   scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
@@ -1221,6 +1230,9 @@ df_vax <- df_72_clustered %>%
 
 ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
   geom_bar(stat = "identity", position = "stack") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Vaccine Regimen per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine") +
   scale_fill_manual(values = c("Ad26 / Ad26+Env" = "#8C510A", "Other regimes" = "#DFC27D")) +
@@ -1510,6 +1522,9 @@ df_prot <- df_56_clustered_gmm5 %>%
 
 ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
   geom_bar(stat = "identity", position = "stack") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Protection Status per Cluster",
        x = "Cluster", y = "Count", fill = "Status") +
   scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
@@ -1524,6 +1539,9 @@ df_vax <- df_56_clustered_gmm5 %>%
 
 ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
   geom_bar(stat = "identity", position = "stack") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Vaccine Regimen per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine") +
   scale_fill_manual(values = c("Ad26 / Ad26+Env" = "#8C510A", "Other regimes" = "#DFC27D")) +
@@ -1804,6 +1822,9 @@ df_prot <- df_72_clustered_gmm5 %>%
 
 ggplot(df_prot, aes(x = cluster, y = n, fill = infected)) +
   geom_bar(stat = "identity", position = "stack") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Protection Status per Cluster",
        x = "Cluster", y = "Count", fill = "Status") +
   scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
@@ -1819,6 +1840,9 @@ df_vax <- df_72_clustered_gmm5 %>%
 
 ggplot(df_vax, aes(x = cluster, y = n, fill = vaccine_prim)) +
   geom_bar(stat = "identity", position = "stack") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Vaccine Regimen per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine") +
   scale_fill_manual(values = c("Ad26 / Ad26+Env" = "#8C510A", "Other regimes" = "#DFC27D")) +
@@ -2159,6 +2183,9 @@ df_prot_multi <- df_56_clustered_multi %>%
 
 ggplot(df_prot_multi, aes(x = cluster, y = n, fill = infected)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
   labs(title = "Protection Status per Cluster",
        x = "Cluster", y = "Count", fill = "Status") +
@@ -2184,6 +2211,9 @@ df_vax_multi <- df_56_clustered_multi %>%
 # Plot
 ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Vaccine Assignment per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
   theme_minimal()
@@ -2528,6 +2558,9 @@ df_prot_multi <- df_72_clustered_multi %>%
 
 ggplot(df_prot_multi, aes(x = cluster, y = n, fill = infected)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
   labs(title = "Protection Status per Cluster",
        x = "Cluster", y = "Count", fill = "Status") +
@@ -2553,6 +2586,9 @@ df_vax_multi <- df_72_clustered_multi %>%
 # Plot
 ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Vaccine Assignment per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
   theme_minimal()
@@ -2865,6 +2901,9 @@ df_prot_multi_gmm3 <- df_56_clustered_multi_gmm3 %>%
 
 ggplot(df_prot_multi_gmm3, aes(x = cluster, y = n, fill = infected)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
   labs(title = "Protection Status per Cluster",
        x = "Cluster", y = "Count", fill = "Status") +
@@ -2890,6 +2929,9 @@ df_vax_multi_gmm3 <- df_56_clustered_multi_gmm3 %>%
 # Plot
 ggplot(df_vax_multi_gmm3, aes(x = cluster, y = n, fill = vaccine_label)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Vaccine Assignment per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
   theme_minimal()
@@ -3202,6 +3244,9 @@ df_prot_multi_gmm3 <- df_72_clustered_multi_gmm3 %>%
 
 ggplot(df_prot_multi_gmm3, aes(x = cluster, y = n, fill = infected)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
   labs(title = "Protection Status per Cluster",
        x = "Cluster", y = "Count", fill = "Status") +
@@ -3227,6 +3272,9 @@ df_vax_multi_gmm3 <- df_72_clustered_multi_gmm3 %>%
 # Plot
 ggplot(df_vax_multi_gmm3, aes(x = cluster, y = n, fill = vaccine_label)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Vaccine Assignment per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
   theme_minimal()
@@ -3626,6 +3674,9 @@ df_prot_multi <- df_custom_clustered_multi %>%
 
 ggplot(df_prot_multi, aes(x = cluster, y = n, fill = infected)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   scale_fill_manual(values = c("Uninfected" = "#FDAE6B", "Infected" = "#A63603")) +
   labs(title = "Protection Status per Cluster",
        x = "Cluster", y = "Count", fill = "Status") +
@@ -3651,6 +3702,9 @@ df_vax_multi <- df_custom_clustered_multi %>%
 # Plot
 ggplot(df_vax_multi, aes(x = cluster, y = n, fill = vaccine_label)) +
   geom_bar(stat = "identity") +
+  geom_text(aes(label = n),
+            position = position_stack(vjust = 0.5),
+            color = "black", size = 4) +
   labs(title = "Vaccine Assignment per Cluster",
        x = "Cluster", y = "Count", fill = "Vaccine Regimen") +
   theme_minimal()
