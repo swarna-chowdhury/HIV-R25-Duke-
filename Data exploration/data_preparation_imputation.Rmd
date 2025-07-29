@@ -2,7 +2,7 @@
 title: "Data Preparation and Imputation"
 author: "Swarna Chowdhury"
 date: "`r  Sys.Date()`"
-output: html_document
+output: github_document
 ---  
 
 ```{r setup, include=FALSE}
@@ -251,3 +251,8 @@ qqnorm(df_decline$log_fold_change, main = "Q-Q Plot: log10(Fold Decline)")
 qqline(df_decline$log_fold_change)
 ```
 
+# Session Info
+
+```{r}
+sessionInfo()
+```
