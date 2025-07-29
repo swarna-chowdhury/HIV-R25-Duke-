@@ -1,7 +1,7 @@
 ---
 title: "Data Exploration"
 author: "Swarna Chowdhury"
-output: html_document
+output: md_document
 ---  
 
 ```{r setup, include=FALSE}
@@ -178,3 +178,10 @@ df_filtered %>%
 2. Animals are grouped by well (experimental groups or plate layouts), but the parallel trajectories suggest no dramatic well-specific differences - decline trends look similar across groups.
 
 3. Some analytes (e.g., gp41, gp140C, S gp140) show very high AUCs, indicating strong immunogenicity. Others (e.g., 2441FD, 4281FD) show low AUCs, suggesting weak or low-frequency responses. The steepness of decline also varies - some analytes show sharper drops, while others are relatively stable.
+
+# Session Info
+
+```{r}
+sessionInfo()
+```
+
