@@ -1,7 +1,7 @@
 Aim 1 - Fitting Cox-PH Models
 ================
 Swarna Chowdhury
-2025-07-24
+2025-07-29
 
 # Introduction
 
@@ -7606,3 +7606,67 @@ the median which is why we maybe don’t observe as strong as a pattern as
 gp70. So, in the K-M plot, you might not see clear separation unless the
 effect is strong, or because the biological signal doesn’t align well
 with the specific cut-points we used.
+
+# Session Info
+
+    ## R version 4.5.1 (2025-06-13)
+    ## Platform: aarch64-apple-darwin20
+    ## Running under: macOS Sonoma 14.3
+    ## 
+    ## Matrix products: default
+    ## BLAS:   /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRblas.0.dylib 
+    ## LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+    ## 
+    ## locale:
+    ## [1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+    ## 
+    ## time zone: America/New_York
+    ## tzcode source: internal
+    ## 
+    ## attached base packages:
+    ## [1] grid      stats     graphics  grDevices utils     datasets  methods  
+    ## [8] base     
+    ## 
+    ## other attached packages:
+    ##  [1] ggforce_0.5.0    ggbeeswarm_0.7.2 kableExtra_1.4.0 survminer_0.5.0 
+    ##  [5] ggpubr_0.6.0     survival_3.8-3   umap_0.2.10.0    VIM_6.2.2       
+    ##  [9] colorspace_2.1-1 mice_3.18.0      knitr_1.50       lubridate_1.9.4 
+    ## [13] forcats_1.0.0    stringr_1.5.1    dplyr_1.1.4      purrr_1.0.4     
+    ## [17] readr_2.1.5      tidyr_1.3.1      tibble_3.3.0     ggplot2_3.5.2   
+    ## [21] tidyverse_2.0.0  readxl_1.4.5    
+    ## 
+    ## loaded via a namespace (and not attached):
+    ##   [1] Rdpack_2.6.4        gridExtra_2.3       rlang_1.1.6        
+    ##   [4] magrittr_2.0.3      e1071_1.7-16        compiler_4.5.1     
+    ##   [7] systemfonts_1.2.3   png_0.1-8           vctrs_0.6.5        
+    ##  [10] pkgconfig_2.0.3     shape_1.4.6.1       fastmap_1.2.0      
+    ##  [13] backports_1.5.0     labeling_0.4.3      KMsurv_0.1-6       
+    ##  [16] rmarkdown_2.29      markdown_2.0        tzdb_0.5.0         
+    ##  [19] nloptr_2.2.1        xfun_0.52           glmnet_4.1-9       
+    ##  [22] jomo_2.7-6          litedown_0.7        jsonlite_2.0.0     
+    ##  [25] tweenr_2.0.3        pan_1.9             broom_1.0.8        
+    ##  [28] R6_2.6.1            stringi_1.8.7       vcd_1.4-13         
+    ##  [31] RColorBrewer_1.1-3  ranger_0.17.0       reticulate_1.42.0  
+    ##  [34] car_3.1-3           boot_1.3-31         rpart_4.1.24       
+    ##  [37] lmtest_0.9-40       cellranger_1.1.0    Rcpp_1.0.14        
+    ##  [40] iterators_1.0.14    zoo_1.8-14          Matrix_1.7-3       
+    ##  [43] splines_4.5.1       nnet_7.3-20         timechange_0.3.0   
+    ##  [46] tidyselect_1.2.1    rstudioapi_0.17.1   abind_1.4-8        
+    ##  [49] yaml_2.3.10         ggtext_0.1.2        codetools_0.2-20   
+    ##  [52] lattice_0.22-7      withr_3.0.2         askpass_1.2.1      
+    ##  [55] evaluate_1.0.4      polyclip_1.10-7     proxy_0.4-27       
+    ##  [58] xml2_1.3.8          survMisc_0.5.6      pillar_1.10.2      
+    ##  [61] carData_3.0-5       foreach_1.5.2       reformulas_0.4.1   
+    ##  [64] generics_0.1.4      sp_2.2-0            hms_1.1.3          
+    ##  [67] commonmark_1.9.5    scales_1.4.0        laeken_0.5.3       
+    ##  [70] minqa_1.2.8         xtable_1.8-4        class_7.3-23       
+    ##  [73] glue_1.8.0          tools_4.5.1         robustbase_0.99-4-1
+    ##  [76] data.table_1.17.6   lme4_1.1-37         RSpectra_0.16-2    
+    ##  [79] ggsignif_0.6.4      rbibutils_2.3       nlme_3.1-168       
+    ##  [82] beeswarm_0.4.0      vipor_0.4.7         Formula_1.2-5      
+    ##  [85] cli_3.6.5           km.ci_0.5-6         textshaping_1.0.1  
+    ##  [88] viridisLite_0.4.2   svglite_2.2.1       gtable_0.3.6       
+    ##  [91] DEoptimR_1.1-3-1    rstatix_0.7.2       digest_0.6.37      
+    ##  [94] farver_2.1.2        htmltools_0.5.8.1   lifecycle_1.0.4    
+    ##  [97] mitml_0.4-5         gridtext_0.1.5      openssl_2.3.3      
+    ## [100] MASS_7.3-65

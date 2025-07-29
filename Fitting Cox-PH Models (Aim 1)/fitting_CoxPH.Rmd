@@ -2,7 +2,7 @@
 title: "Aim 1 - Fitting Cox-PH Models"
 author: "Swarna Chowdhury"
 date: "`r  Sys.Date()`"
-output: html_document
+output: github_document
 always_allow_html: true
 ---
 
@@ -606,8 +606,11 @@ In the median split (top), the survival curves for high and low groups are fairl
 
 Possibly driven by subtle continuous trends, not sharp differences at the median which is why we maybe don't observe as strong as a pattern as gp70. So, in the K-M plot, you might not see clear separation unless the effect is strong, or because the biological signal doesn’t align well with the specific cut-points we used.
 
+# Session Info
 
-
+```{r}
+sessionInfo()
+```
 
 
 
