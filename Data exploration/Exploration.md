@@ -1,3 +1,7 @@
+Data Exploration
+================
+Swarna Chowdhury
+
 # Introduction
 
 Reading in the NHP 13-19 data and exploring the data and any
@@ -94,12 +98,12 @@ missingness.
     ##         positivity_1         SAS_AUC_22KT 
     ##                35532                35532
 
-The high counts of missingness for “Positivity\_cutoff”, “positivity\_1”
-and “SAS\_AUC\_22KT” is mostly due to the fact that AUC values are only
+The high counts of missingness for “Positivity_cutoff”, “positivity_1”
+and “SAS_AUC_22KT” is mostly due to the fact that AUC values are only
 reported on “dilution = 80” rows.
 
 Once we filter the data to retain “dilution = 80” only, we see that
-there are 2362 missing values for the “SAS\_AUC\_22KT” variable.
+there are 2362 missing values for the “SAS_AUC_22KT” variable.
 
     ##  data_run_notebookno data_acquisitiondate     data_run_isotype 
     ##                    0                    0                    0 
@@ -117,503 +121,101 @@ there are 2362 missing values for the “SAS\_AUC\_22KT” variable.
 This is because the AUC was not calculated for baseline visit. We can
 look at the count of missing values per visit to get a clearer picture:
 
-<table>
-<thead>
-<tr>
-<th style="text-align: right;">visitid</th>
-<th style="text-align: right;">missing_auc</th>
-<th style="text-align: right;">total_n</th>
-<th style="text-align: right;">percent_missing</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">2362</td>
-<td style="text-align: right;">2362</td>
-<td style="text-align: right;">100</td>
-</tr>
-<tr>
-<td style="text-align: right;">28</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">2362</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td style="text-align: right;">56</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">2329</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1943</td>
-<td style="text-align: right;">0</td>
-</tr>
-</tbody>
-</table>
+| visitid | missing_auc | total_n | percent_missing |
+|--------:|------------:|--------:|----------------:|
+|       3 |        2362 |    2362 |             100 |
+|      28 |           0 |    2362 |               0 |
+|      56 |           0 |    2329 |               0 |
+|      72 |           0 |    1943 |               0 |
 
 ## Count of missing values for each biomarker at peak immunity:
 
-<table>
-<colgroup>
-<col style="width: 41%" />
-<col style="width: 20%" />
-<col style="width: 16%" />
-<col style="width: 21%" />
-</colgroup>
-<thead>
-<tr>
-<th style="text-align: left;">analyte</th>
-<th style="text-align: right;">total_expected</th>
-<th style="text-align: right;">missing_AUC</th>
-<th style="text-align: right;">percent_missing</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">gp70-1394C9G1 V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">16.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-A244/PP V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">11</td>
-<td style="text-align: right;">15.277778</td>
-</tr>
-<tr>
-<td style="text-align: left;">SHIV-SF162P3 gp70 V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">9</td>
-<td style="text-align: right;">12.500000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-1012.11.TC21.3257 V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">9</td>
-<td style="text-align: right;">12.500000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-62357.14 V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">9</td>
-<td style="text-align: right;">12.500000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-9004SS_A3_4 V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">9</td>
-<td style="text-align: right;">12.500000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-BF1266_431a_V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">9</td>
-<td style="text-align: right;">12.500000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-RHPA4259.7 V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">9</td>
-<td style="text-align: right;">12.500000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70_B.CaseA_V1_V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">9</td>
-<td style="text-align: right;">12.500000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-001428.2.42 V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">11.111111</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-700010058 V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">11.111111</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-Ce1086_B2 V1V2</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">11.111111</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp41</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">4.166667</td>
-</tr>
-<tr>
-<td style="text-align: left;">SF162.LS.D11gp120C.avi/293F</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">2.777778</td>
-</tr>
-<tr>
-<td style="text-align: left;">14281FD6</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.388889</td>
-</tr>
-<tr>
-<td style="text-align: left;">1428_D11gp120.avi/293F</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.388889</td>
-</tr>
-<tr>
-<td style="text-align: left;">A2441FD6</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.388889</td>
-</tr>
-<tr>
-<td style="text-align: left;">AE.A244 V1V2 Tags/293F</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.388889</td>
-</tr>
-<tr>
-<td style="text-align: left;">1012_11.TC21D11gp120.avi</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1012_gp140C.avi/293F</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1086C gp140C_avi</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1086C_D7gp120.avi/293F</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1394C9_G1.D11gp120.avi</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1394C9_gp140C.avi/293F</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1428_gp140C.avi/293F</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">9004S.gp140C.avi</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">BF1266_gp140C.avi/293F</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">C.1086C_V1_V2 Tags</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">Con 6 gp120/B</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">Con S gp140 CFI</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">SF162.LS.gp140C</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">SHIVSF162P3.5gp140opt_avi/293F</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp140 C97ZA fibritin</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp140 Mos1 fibritin</td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-</tbody>
-</table>
+| analyte                        | total_expected | missing_AUC | percent_missing |
+|:-------------------------------|---------------:|------------:|----------------:|
+| gp70-1394C9G1 V1V2             |             72 |          12 |       16.666667 |
+| gp70-A244/PP V1V2              |             72 |          11 |       15.277778 |
+| SHIV-SF162P3 gp70 V1V2         |             72 |           9 |       12.500000 |
+| gp70-1012.11.TC21.3257 V1V2    |             72 |           9 |       12.500000 |
+| gp70-62357.14 V1V2             |             72 |           9 |       12.500000 |
+| gp70-9004SS_A3_4 V1V2          |             72 |           9 |       12.500000 |
+| gp70-BF1266_431a_V1V2          |             72 |           9 |       12.500000 |
+| gp70-RHPA4259.7 V1V2           |             72 |           9 |       12.500000 |
+| gp70_B.CaseA_V1_V2             |             72 |           9 |       12.500000 |
+| gp70-001428.2.42 V1V2          |             72 |           8 |       11.111111 |
+| gp70-700010058 V1V2            |             72 |           8 |       11.111111 |
+| gp70-Ce1086_B2 V1V2            |             72 |           8 |       11.111111 |
+| gp41                           |             72 |           3 |        4.166667 |
+| SF162.LS.D11gp120C.avi/293F    |             72 |           2 |        2.777778 |
+| 14281FD6                       |             72 |           1 |        1.388889 |
+| 1428_D11gp120.avi/293F         |             72 |           1 |        1.388889 |
+| A2441FD6                       |             72 |           1 |        1.388889 |
+| AE.A244 V1V2 Tags/293F         |             72 |           1 |        1.388889 |
+| 1012_11.TC21D11gp120.avi       |             72 |           0 |        0.000000 |
+| 1012_gp140C.avi/293F           |             72 |           0 |        0.000000 |
+| 1086C gp140C_avi               |             72 |           0 |        0.000000 |
+| 1086C_D7gp120.avi/293F         |             72 |           0 |        0.000000 |
+| 1394C9_G1.D11gp120.avi         |             72 |           0 |        0.000000 |
+| 1394C9_gp140C.avi/293F         |             72 |           0 |        0.000000 |
+| 1428_gp140C.avi/293F           |             72 |           0 |        0.000000 |
+| 9004S.gp140C.avi               |             72 |           0 |        0.000000 |
+| BF1266_gp140C.avi/293F         |             72 |           0 |        0.000000 |
+| C.1086C_V1_V2 Tags             |             72 |           0 |        0.000000 |
+| Con 6 gp120/B                  |             72 |           0 |        0.000000 |
+| Con S gp140 CFI                |             72 |           0 |        0.000000 |
+| SF162.LS.gp140C                |             72 |           0 |        0.000000 |
+| SHIVSF162P3.5gp140opt_avi/293F |             72 |           0 |        0.000000 |
+| gp140 C97ZA fibritin           |             72 |           0 |        0.000000 |
+| gp140 Mos1 fibritin            |             72 |           0 |        0.000000 |
 
 ## Count of missing values for each biomarker at pre-challenge:
 
-<table>
-<colgroup>
-<col style="width: 41%" />
-<col style="width: 20%" />
-<col style="width: 16%" />
-<col style="width: 21%" />
-</colgroup>
-<thead>
-<tr>
-<th style="text-align: left;">analyte</th>
-<th style="text-align: right;">total_expected</th>
-<th style="text-align: right;">missing_AUC</th>
-<th style="text-align: right;">percent_missing</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">gp70-1394C9G1 V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">10</td>
-<td style="text-align: right;">16.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-A244/PP V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">13.333333</td>
-</tr>
-<tr>
-<td style="text-align: left;">SHIV-SF162P3 gp70 V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-001428.2.42 V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-1012.11.TC21.3257 V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-62357.14 V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-700010058 V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-9004SS_A3_4 V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-BF1266_431a_V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-Ce1086_B2 V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70-RHPA4259.7 V1V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp70_B.CaseA_V1_V2</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">11.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp41</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">5.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">SF162.LS.D11gp120C.avi/293F</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">3.333333</td>
-</tr>
-<tr>
-<td style="text-align: left;">14281FD6</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">1428_D11gp120.avi/293F</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">A2441FD6</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">AE.A244 V1V2 Tags/293F</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1.666667</td>
-</tr>
-<tr>
-<td style="text-align: left;">1012_11.TC21D11gp120.avi</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1012_gp140C.avi/293F</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1086C gp140C_avi</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1086C_D7gp120.avi/293F</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1394C9_G1.D11gp120.avi</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1394C9_gp140C.avi/293F</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">1428_gp140C.avi/293F</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">9004S.gp140C.avi</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">BF1266_gp140C.avi/293F</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">C.1086C_V1_V2 Tags</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">Con 6 gp120/B</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">Con S gp140 CFI</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">SF162.LS.gp140C</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">SHIVSF162P3.5gp140opt_avi/293F</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp140 C97ZA fibritin</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr>
-<td style="text-align: left;">gp140 Mos1 fibritin</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-</tbody>
-</table>
+| analyte                        | total_expected | missing_AUC | percent_missing |
+|:-------------------------------|---------------:|------------:|----------------:|
+| gp70-1394C9G1 V1V2             |             60 |          10 |       16.666667 |
+| gp70-A244/PP V1V2              |             60 |           8 |       13.333333 |
+| SHIV-SF162P3 gp70 V1V2         |             60 |           7 |       11.666667 |
+| gp70-001428.2.42 V1V2          |             60 |           7 |       11.666667 |
+| gp70-1012.11.TC21.3257 V1V2    |             60 |           7 |       11.666667 |
+| gp70-62357.14 V1V2             |             60 |           7 |       11.666667 |
+| gp70-700010058 V1V2            |             60 |           7 |       11.666667 |
+| gp70-9004SS_A3_4 V1V2          |             60 |           7 |       11.666667 |
+| gp70-BF1266_431a_V1V2          |             60 |           7 |       11.666667 |
+| gp70-Ce1086_B2 V1V2            |             60 |           7 |       11.666667 |
+| gp70-RHPA4259.7 V1V2           |             60 |           7 |       11.666667 |
+| gp70_B.CaseA_V1_V2             |             60 |           7 |       11.666667 |
+| gp41                           |             60 |           3 |        5.000000 |
+| SF162.LS.D11gp120C.avi/293F    |             60 |           2 |        3.333333 |
+| 14281FD6                       |             60 |           1 |        1.666667 |
+| 1428_D11gp120.avi/293F         |             60 |           1 |        1.666667 |
+| A2441FD6                       |             60 |           1 |        1.666667 |
+| AE.A244 V1V2 Tags/293F         |             60 |           1 |        1.666667 |
+| 1012_11.TC21D11gp120.avi       |             60 |           0 |        0.000000 |
+| 1012_gp140C.avi/293F           |             60 |           0 |        0.000000 |
+| 1086C gp140C_avi               |             60 |           0 |        0.000000 |
+| 1086C_D7gp120.avi/293F         |             60 |           0 |        0.000000 |
+| 1394C9_G1.D11gp120.avi         |             60 |           0 |        0.000000 |
+| 1394C9_gp140C.avi/293F         |             60 |           0 |        0.000000 |
+| 1428_gp140C.avi/293F           |             60 |           0 |        0.000000 |
+| 9004S.gp140C.avi               |             60 |           0 |        0.000000 |
+| BF1266_gp140C.avi/293F         |             60 |           0 |        0.000000 |
+| C.1086C_V1_V2 Tags             |             60 |           0 |        0.000000 |
+| Con 6 gp120/B                  |             60 |           0 |        0.000000 |
+| Con S gp140 CFI                |             60 |           0 |        0.000000 |
+| SF162.LS.gp140C                |             60 |           0 |        0.000000 |
+| SHIVSF162P3.5gp140opt_avi/293F |             60 |           0 |        0.000000 |
+| gp140 C97ZA fibritin           |             60 |           0 |        0.000000 |
+| gp140 Mos1 fibritin            |             60 |           0 |        0.000000 |
 
 ## Visualizing the AUC values for peak immunity and pre-challenge time points:
 
-<img src="Exploration_files/figure-markdown_strict/aucdist, options-1.png"  style="display: block; margin: auto;" />
+<img src="Exploration_files/figure-gfm/aucdist, options-1.png"  style="display: block; margin: auto;" />
 
-This histogram shows the distribution of SAS\_AUC\_22KT values - a
-summary antibody response metric - for two key time points in our study:
+This histogram shows the distribution of SAS_AUC_22KT values - a summary
+antibody response metric - for two key time points in our study:
 
--   Visit 56: Represents the peak immunity time point.
+- Visit 56: Represents the peak immunity time point.
 
--   Visit 72: Represents the pre-challenge time point.
+- Visit 72: Represents the pre-challenge time point.
 
 **Takeaways from the Plot:**
 
@@ -636,7 +238,7 @@ summary antibody response metric - for two key time points in our study:
 
 To explore subject-level antibody trajectories across visits.
 
-<img src="Exploration_files/figure-markdown_strict/longitudinaltrend-1.png" width="200%"  style="display: block; margin: auto;" />
+<img src="Exploration_files/figure-gfm/longitudinaltrend-1.png" width="200%"  style="display: block; margin: auto;" />
 
 **Takeaways from the Plot:**
 
