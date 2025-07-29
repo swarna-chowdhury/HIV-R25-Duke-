@@ -1,7 +1,7 @@
 Aim 2 - Fitting GeM-LR Model
 ================
 Swarna Chowdhury
-2025-07-28
+2025-07-29
 
 # Introduction
 
@@ -1975,3 +1975,69 @@ marked by darker shades across all markers. While a few individuals have
 mid-range AUC values, the cluster tends to lie in the **lower range of
 immune activity** for these markers, suggesting a weaker response
 profile.
+
+# Session Info
+
+    ## R version 4.5.1 (2025-06-13)
+    ## Platform: aarch64-apple-darwin20
+    ## Running under: macOS Sonoma 14.3
+    ## 
+    ## Matrix products: default
+    ## BLAS:   /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRblas.0.dylib 
+    ## LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+    ## 
+    ## locale:
+    ## [1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+    ## 
+    ## time zone: America/New_York
+    ## tzcode source: internal
+    ## 
+    ## attached base packages:
+    ## [1] grid      stats     graphics  grDevices utils     datasets  methods  
+    ## [8] base     
+    ## 
+    ## other attached packages:
+    ##  [1] factoextra_1.0.7      FactoMineR_2.11       uwot_0.2.3           
+    ##  [4] nnet_7.3-20           circlize_0.4.16       ComplexHeatmap_2.24.0
+    ##  [7] glmnet_4.1-9          Matrix_1.7-3          caret_7.0-1          
+    ## [10] lattice_0.22-7        GeMLR_0.2.0           pROC_1.18.5          
+    ## [13] kableExtra_1.4.0      reshape2_1.4.4        umap_0.2.10.0        
+    ## [16] ggfortify_0.4.17      knitr_1.50            lubridate_1.9.4      
+    ## [19] forcats_1.0.0         stringr_1.5.1         dplyr_1.1.4          
+    ## [22] purrr_1.0.4           readr_2.1.5           tidyr_1.3.1          
+    ## [25] tibble_3.3.0          ggplot2_3.5.2         tidyverse_2.0.0      
+    ## [28] readxl_1.4.5         
+    ## 
+    ## loaded via a namespace (and not attached):
+    ##  [1] gridExtra_2.3        rlang_1.1.6          magrittr_2.0.3      
+    ##  [4] clue_0.3-66          GetoptLong_1.0.5     matrixStats_1.5.0   
+    ##  [7] compiler_4.5.1       png_0.1-8            systemfonts_1.2.3   
+    ## [10] vctrs_0.6.5          pkgconfig_2.0.3      shape_1.4.6.1       
+    ## [13] crayon_1.5.3         fastmap_1.2.0        labeling_0.4.3      
+    ## [16] rmarkdown_2.29       prodlim_2025.04.28   tzdb_0.5.0          
+    ## [19] xfun_0.52            flashClust_1.01-2    jsonlite_2.0.0      
+    ## [22] recipes_1.3.1        cluster_2.1.8.1      parallel_4.5.1      
+    ## [25] R6_2.6.1             stringi_1.8.7        RColorBrewer_1.1-3  
+    ## [28] reticulate_1.42.0    parallelly_1.45.0    rpart_4.1.24        
+    ## [31] estimability_1.5.1   cellranger_1.1.0     Rcpp_1.0.14         
+    ## [34] iterators_1.0.14     future.apply_1.20.0  FNN_1.1.4.1         
+    ## [37] IRanges_2.42.0       splines_4.5.1        timechange_0.3.0    
+    ## [40] tidyselect_1.2.1     rstudioapi_0.17.1    yaml_2.3.10         
+    ## [43] timeDate_4041.110    doParallel_1.0.17    codetools_0.2-20    
+    ## [46] listenv_0.9.1        plyr_1.8.9           withr_3.0.2         
+    ## [49] askpass_1.2.1        evaluate_1.0.4       future_1.58.0       
+    ## [52] survival_3.8-3       xml2_1.3.8           pillar_1.10.2       
+    ## [55] DT_0.33              foreach_1.5.2        stats4_4.5.1        
+    ## [58] generics_0.1.4       S4Vectors_0.46.0     hms_1.1.3           
+    ## [61] scales_1.4.0         xtable_1.8-4         globals_0.18.0      
+    ## [64] leaps_3.2            class_7.3-23         glue_1.8.0          
+    ## [67] scatterplot3d_0.3-44 emmeans_1.11.2       tools_4.5.1         
+    ## [70] data.table_1.17.6    RSpectra_0.16-2      ModelMetrics_1.2.2.2
+    ## [73] gower_1.0.2          mvtnorm_1.3-3        ipred_0.9-15        
+    ## [76] colorspace_2.1-1     nlme_3.1-168         cli_3.6.5           
+    ## [79] textshaping_1.0.1    viridisLite_0.4.2    svglite_2.2.1       
+    ## [82] lava_1.8.1           gtable_0.3.6         digest_0.6.37       
+    ## [85] BiocGenerics_0.54.0  ggrepel_0.9.6        htmlwidgets_1.6.4   
+    ## [88] rjson_0.2.23         farver_2.1.2         htmltools_0.5.8.1   
+    ## [91] lifecycle_1.0.4      multcompView_0.1-10  hardhat_1.4.1       
+    ## [94] GlobalOptions_0.1.2  openssl_2.3.3        MASS_7.3-65

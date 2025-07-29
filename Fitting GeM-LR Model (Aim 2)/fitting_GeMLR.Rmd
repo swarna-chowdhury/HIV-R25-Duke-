@@ -2,7 +2,7 @@
 title: "Aim 2 - Fitting GeM-LR Model"
 author: "Swarna Chowdhury"
 date: "`r  Sys.Date()`"
-output: html_document
+output: github_document
 always_allow_html: true
 ---  
 
@@ -139,7 +139,6 @@ run_pca_plot <- function(df, visit, pca, title) {
     select(participantid, Regimen) %>%
     distinct()
 
-  # Plot using autoplot from ggfortify
   autoplot(pca,
           data = key,
           fill = 'Regimen',
@@ -752,7 +751,7 @@ auc_long <- as.data.frame(cvAUC_56_LR) %>%
   mutate(Fold = paste0("Fold ", row_number())) %>%
   pivot_longer(-Fold, names_to = "Model", values_to = "AUC")
 
-# Define a monochrome palette
+# Define the palette
 model_levels <- c(setdiff(unique(auc_long$Model), "LR"), "LR")
 shade_palette <- colorRampPalette(c("#DDB892", "#A15E29"))(length(model_levels)) # Light to dark brown palette
 names(shade_palette) <- model_levels
@@ -3858,3 +3857,9 @@ for (p in plots) print(p)
 ```
 
 **Cluster 1** (circle) consistently exhibits the **highest intensity** (lighter shades) across all three markers. This suggests that Cluster 1 comprises individuals with **stronger antibody responses** at peak immunity. **Cluster 2** (triangle) shows **lower overall intensity**, marked by darker shades across all markers. While a few individuals have mid-range AUC values, the cluster tends to lie in the **lower range of immune activity** for these markers, suggesting a weaker response profile.
+
+# Session Info
+
+```{r}
+sessionInfo()
+```
