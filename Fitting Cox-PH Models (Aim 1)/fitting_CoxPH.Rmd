@@ -189,7 +189,7 @@ for (p in p4) print(p)
 
 ## Fitting Cox-PH Models
 ```{r coxph, options}
-# Define exposures with filters
+# Define exposures 
 exposures <- list(
   list(name = "log_AUC", visit = 56, label = "log_AUC_wk56"),
   list(name = "log_AUC", visit = 72, label = "log_AUC_wk72"),
@@ -383,7 +383,7 @@ df_example1 <- df_bama %>%
 animal_id <- df_example1$participantid[1]
 biomarker <- df_example1$analyte[1]
 
-# Plot with dynamic title
+# Plot
 df_example1 %>% 
   ggplot(aes(x = dilution, y = fibackgroundnegative)) +
   geom_point() +
@@ -408,8 +408,6 @@ This plot shows how we calculate AUC from antibody binding data. For each animal
 
 ```{r example2, options}
 # Example 2: Fold Change for one animal
-# Choose an example animal with strong fold rise and minimal decline
-# Optionally, filter later to match specific analyte (e.g., one of the significant ones)
 example_animal <- df_bama %>%
   filter(dilution == 80, visitid %in% c(3, 56, 72)) %>%
   mutate(
@@ -478,13 +476,13 @@ We included fold rise since is an important indicator of a successful vaccine re
 ### Cox-PH Results
 
 ```{r table_presentation, options}
-# Format results: wide format
+# Format results
 summary_table <- results %>%
   mutate(p_label = sprintf("%.3f%s", p_value, ifelse(p_adj < 0.2, "*", ""))) %>%
   select(biomarker, exposure, p_label) %>%
   pivot_wider(names_from = exposure, values_from = p_label) 
 
-# Show formatted table
+# Display formatted table
 kbl(summary_table, caption = "Cox-PH raw p-values by Biomarker and Exposure") %>%
   kable_styling(bootstrap_options = c("striped", "hover"), full_width = F) %>%
     footnote(general = "Astericks mean significance— FDR adjusted p-value<0.2", footnote_as_chunk = T)
@@ -519,7 +517,6 @@ These findings highlight that not all IgG responses are protective—some may be
 
 Both confidence intervals marginally doesn’t contain 0.
 
-
 ### Median-split and Quartile-based K-M Plot for the two significant biomarkers
 
 ```{r km_example, options}
@@ -543,7 +540,6 @@ generate_km_plots <- function(data, biomarker_name) {
   cat("\nBiomarker:", biomarker_name, "\nQuartile Cutpoints (log10 fold rise):\n")
   print(round(quartile_bounds, 3))
   
-  # Ensure order for display
   df_km$biomarker_binary <- factor(df_km$biomarker_binary, 
                                    levels = c("Low (Below Median)", "High (Above Median)"))
   
