@@ -2,8 +2,14 @@
 title: "Aim 1 - Fitting Cox-PH Models"
 author: "Swarna Chowdhury"
 date: "`r  Sys.Date()`"
-output: html_document
-always_allow_html: true
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    toc_collapsed: true
+    toc_depth: 3
+    number_sections: true
+    theme: lumen
 ---
 
 ```{r setup, include=FALSE}
@@ -64,6 +70,8 @@ Proportional hazards assumptions will be checked using Schoenfeld residuals. We 
 
 To control for multiple testing, we will apply a False Discovery Rate (FDR) adjustment using the Benjamini-Hochberg procedure separately for each biomarker across the four exposure types, with a significance threshold set at FDR-adjusted p < 0.2.
 
+# EDA
+
 First, we read in the original data and the imputed data (imputation of missing log10(AUC) and log10(fold change)). 
 ```{r readdata, results= "hide"}
 # Path of files
@@ -86,7 +94,7 @@ str(df_imputed)
 str(df_nhp)
 ```
 
-### Survival plot (K-M plot) on the data matches the Barouch et al. paper 
+## Survival plot (K-M plot) on the data matches the Barouch et al. paper 
 ```{r survplot, out.width="80%"}
 # Survival data matches original paper
 our_fit<-survfit(Surv(timeToInfection2,infected)~Regimen, data = df_nhp)
@@ -106,7 +114,7 @@ df_merged <- df_imputed %>%
             by = c("participantid" = "animal_ID"))
 ```
 
-### Visualizing data with boxplots
+## Visualizing data with boxplots
 
 Here, we visualize the distribution of biomarkers (log AUC at week 56, log AUC at week 72, log fold rise and log fold decline) by regimens through boxplots.
 ```{r boxplots, warning=F}
@@ -167,27 +175,27 @@ p3 <- plot_exposure(df_plot, ncol =  3, nrow = 3, "log_fold_rise",    "log10 Fol
 p4 <- plot_exposure(df_plot, ncol =  3, nrow = 3, "log_fold_decline", "log10 Fold Decline (peak to pre-challenge)")
 ```
 
-#### Week 56 biomarkers (log10 AUC values) by regimen
+### Week 56 biomarkers (log10 AUC values) by regimen
 ```{r display_p1, out.width= "200%"}
 for (p in p1) print(p)
 ```
 
-#### Week 72 biomarkers (log10 AUC values) by regimen
+### Week 72 biomarkers (log10 AUC values) by regimen
 ```{r display_p2, out.width= "200%"}
 for (p in p2) print(p)
 ```
 
-#### Biomarkers (log10 fold rise values) by regimen
+### Biomarkers (log10 fold rise values) by regimen
 ```{r display_p3, out.width= "200%"}
 for (p in p3) print(p)
 ```
 
-#### Biomarkers (log10 fold decline values) by regimen
+### Biomarkers (log10 fold decline values) by regimen
 ```{r display_p4, out.width= "200%"}
 for (p in p4) print(p)
 ```
 
-## Fitting Cox-PH Models
+# Fitting Cox-PH Models
 ```{r coxph, options}
 # Define exposures 
 exposures <- list(
@@ -325,19 +333,19 @@ show_exposure_results(results_split[["log_fold_decline"]], "log_fold_decline")
 
 ## Summary of Findings
 
-### 1. log_AUC_wk56 (Peak Immunity)
+**1. log_AUC_wk56 (Peak Immunity)**
 
 - No biomarkers reached significance after Benjamini–Hochberg correction (FDR < 0.2).
 
 - The proportional hazards (PH) assumption held for all biomarkers (ph_p_value > 0.05). No further modeling adjustments needed.
 
-### 2. log_AUC_wk72 (Pre‑challenge)
+**2. log_AUC_wk72 (Pre‑challenge)**
 
 - Similar pattern: no significant associations after FDR correction.
 
 - A few biomarkers (e.g., “1086C_D7gp120…” and “1394C9_G1…”) failed the PH test (ph_p_value < 0.05), indicating a potential violation. **Recommendation:** For these few, we can consider incorporating time-varying covariates.
 
-### 3. log_fold_rise (Baseline to Peak)
+**3. log_fold_rise (Baseline to Peak)**
 
 - gp70–Ce1086_B2 V1V2 and SF162.LS.D11gp120C.avi/293F both have FDR-adjusted p < 0.2 — indicating significant associations. **gp70–Ce1086_B2 V1V2:** logHR ≈ –0.352, adjusted p ≈ 0.181 → log hazard rate decreases by 0.352 per log10 rise from baseline to peak. **SF162.LS.D11gp120C.avi/293F:** logHR ≈ 0.419, adjusted p ≈ 0.143 → Higher fold rise corresponds to increased risk.
 
@@ -345,7 +353,7 @@ show_exposure_results(results_split[["log_fold_decline"]], "log_fold_decline")
 
 - **Interpretation:** A 10x increase in antibody from baseline to peak is associated with lower infection risk for gp70–Ce1086_B2 and higher risk for SF162.LS..., both statistically significant within this family of tests.
 
-### 4. log_fold_decline (Peak to Pre-challenge)
+**4. log_fold_decline (Peak to Pre-challenge)**
 
 - Again, no biomarkers remained significant post-FDR.
 
@@ -368,9 +376,9 @@ show_exposure_results(results_split[["log_fold_decline"]], "log_fold_decline")
 
 6. We decided to select the immunogenicity markers for aim 2 from these results based on a threshold of raw p-value < 0.2 (union of biomarkers that satisfy this rule across all 4 exposures).
 
-## Results for presentation
+# Results for presentation
 
-### Visualizing AUC and Fold Change
+## Visualizing AUC and Fold Change
 ```{r example1, options}
 # Example 1: AUC for one animal
 df_example1 <- df_bama %>% 
@@ -473,7 +481,7 @@ By the traditional definition—fold change is typically calculated as a ratio o
 We included fold rise since is an important indicator of a successful vaccine response, as it suggests a significant increase in antibody production after vaccination. As shown in Gilbert et al. (2014), fold rise was a strong correlate of protection in a herpes zoster vaccine trial. Additionally, fold decline is considered since it assesses durability of the response. A slower decline suggests longer-lasting immunity. And it's important for vaccines to elicit a durable response.
 
 
-### Cox-PH Results
+## Cox-PH Results
 
 ```{r table_presentation, options}
 # Format results
@@ -517,7 +525,7 @@ These findings highlight that not all IgG responses are protective—some may be
 
 Both confidence intervals marginally doesn’t contain 0.
 
-### Median-split and Quartile-based K-M Plot for the two significant biomarkers
+## Median-split and Quartile-based K-M Plot for the two significant biomarkers
 
 ```{r km_example, options}
 # Define function to generate both KM plots and show quartile cutpoints

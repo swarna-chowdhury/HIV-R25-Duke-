@@ -1,7 +1,14 @@
 ---
 title: "Data Exploration"
 author: "Swarna Chowdhury"
-output: html_document
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    toc_collapsed: true
+    toc_depth: 3
+    number_sections: true
+    theme: lumen
 ---  
 
 ```{r setup, include=FALSE}
@@ -34,7 +41,7 @@ library(knitr)
 
 Reading in the NHP 13-19 data and exploring the data and any missingness.
 
-# Load the data
+## Load the data
 ```{r readdata, options}
 pathtofile <- "/Users/schowdh7/Library/CloudStorage/Box-Box/Swarna Chowdhury_Summer2025/1_Data/Original/"
 

@@ -2,8 +2,14 @@
 title: "Aim 2 - Fitting GeM-LR Model"
 author: "Swarna Chowdhury"
 date: "`r  Sys.Date()`"
-output: html_document
-always_allow_html: true
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    toc_collapsed: true
+    toc_depth: 3
+    number_sections: true
+    theme: lumen
 ---  
 
 ```{r setup, include=FALSE}
@@ -78,6 +84,8 @@ We will include immune biomarkers (log10-transformed) selected based on Cox prop
 Before modeling, we will perform exploratory data analysis using Principal Component Analysis (PCA) and Uniform Manifold Approximation and Projection (UMAP) along with k-means clustering to understand the structure of the immune data and visualize animal-level variation. We will also generate correlation heatmaps across the four exposures to examine redundancy among markers.
 
 GeMLR will be fit using a Gaussian Mixture Model (GMM) to define latent clusters, using a covariance shrinkage level of 0.9. The number of clusters (C) will range from 2 to 4. We will start by using full selected feature set to define the GMM clusters.  To improve robustness, we will use only the top most variable biomarkers (based on variance) to define the GMM clusters (e.g., top 5), while the full selected feature set will be used in the logistic regressions within each cluster. To better understand and obtain a clear interpretation for the GeMLR identified clusters, we will apply forward variable selection to identify immune features (among the 5 features modeled by GMM) that are most informative for the partition of the data into the clusters.
+
+# EDA
 
 First, we read in the original data and the imputed data (imputation of missing log10(AUC) and log10(fold change)). 
 ```{r readdata, results= "hide"}
@@ -337,7 +345,7 @@ plot_pca_clusters_vaccine(pca_frise, df_merged, 56, km_pca_frise, "PCA + K-Means
 plot_pca_clusters_vaccine(pca_fdecline, df_merged, 72, km_pca_fdecline, "PCA + K-Means: log10 Fold Decline")
 ```
 
-# Uniform Manifold Approximation and Projection (UMAP)
+## Uniform Manifold Approximation and Projection (UMAP)
 
 ```{r umap_regi, options}
 # Function to run UMAP
@@ -621,7 +629,7 @@ plot_corr_heatmap(cormat_fdecline_fil, "Correlation Heatmap: log10 Fold Decline 
 
 The heatmaps for the selected biomarkers across the four exposures (log10 AUC at Visit 56 and 72, and log10 fold rise and decline) reveal moderate to strong positive correlations among most pairs, suggesting a degree of shared immunogenic response patterns. At both Visit 56 and 72, AUC biomarkers generally show tighter correlation structure compared to fold metrics. For the fold rise and decline measures, while many correlations remain moderate, there are some weaker and even negative associations indicating greater heterogeneity in how biomarkers respond over time. Overall, the selected biomarkers exhibit sufficient correlation diversity to suggest exploration in predictive clustering while avoiding severe redundancy.
 
-## Fitting GeM-LR
+# Fitting GeM-LR
 
 This table summarizes the performance of various GeMLR model configurations, evaluated by cross-validated AUC (higher is better). Each row represents a modeling setup defined by timepoint (Week 56 or 72), variables for GMM (all 12, top 5, or top 3 markers), and whether multiple vaccine indicators were included. The best-performing GeMLR model within each case is reported, along with the corresponding AUC from a standard logistic regression model for comparison.
 
@@ -639,7 +647,7 @@ For example, GeMLR with top 5 variables used in GMM has better performance compa
 | Week 72 AUC — top 3 variables in GMM and multiple vaccine indicators                  |        0.744 (2 clusters)       |             0.628             |
 | Exposure-specific biomarkers — top 5 variables in GMM and multiple vaccine indicators |        0.721 (2 clusters)       |             0.646             |
 
-### Week 56 AUC — all 12 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
+## Week 56 AUC — all 12 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
 ```{r wk56_gemlr_prep, results='hide'}
 ## WEEK 56 ------------------------
 
@@ -888,7 +896,7 @@ ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
 
 The PCA and UMAP visualizations provide a spatial perspective of the GeMLR-defined clusters. While UMAP shows slightly more separation than PCA, neither method reveals well-defined, non-overlapping clusters. The GeMLR-defined clusters appear to partially overlap in both projections, indicating that the latent subgroups identified by the model may be embedded in more subtle, higher-dimensional structures not fully captured by these two-dimensional reductions.
 
-#### Discriminative features for the clusters
+### Discriminative features for the clusters
 
 To better understand and obtain a clear interpretation for the GeMLR identified clusters, we applied forward variable selection to identify immune features that are most informative for the partition of the data into the clusters along with the corresponding Accuracy $A_c(h)$.
 
@@ -1064,7 +1072,7 @@ for (p in plots) print(p)
 
 The UMAP intensity plots reveal that **Cluster 1** exhibits **higher log AUC values** for all three identified discriminative markers: `AE.A244 V1V2 Tags/293F`, `gp41`, and `gp70-9004SS\_A3\_4 V1V2`, indicating stronger antibody responses. In contrast, Cluster 2 (triangles) tends to show lower AUC values across the same markers, suggesting weaker immune responses. This pattern supports the role of these biomarkers in distinguishing subgroups and potentially linking higher responses to protection status.
 
-### Week 72 AUC — all 12 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
+## Week 72 AUC — all 12 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
 ```{r wk72_gemlr_prep, results='hide'}
 ## WEEK 72 ------------------------
 
@@ -1285,7 +1293,7 @@ ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
 
 The clusters are somewhat separable in both projection spaces, particularly Clusters 2 and 3 in UMAP, though there is still a degree of overlap among clusters. No clear separation is observed between infected and uninfected animals, indicating that while the clustering algorithm identifies distinct subgroups based on antibody profiles, these subgroups do not correspond perfectly with infection outcome. 
 
-#### Discriminative features for the clusters
+### Discriminative features for the clusters
 
 ```{r}
 # For Week 72 model
@@ -1394,7 +1402,7 @@ The UMAP intensity plots illustrate the spatial distribution of log10-transforme
 * **Cluster 1** (circle) falls between the other two clusters in intensity, showing moderate AUC values.
 
 
-### Week 56 AUC — top 5 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
+## Week 56 AUC — top 5 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
 ```{r wk56_gemlr_gmm5_run, results='hide', eval=F}
 ## WEEK 56 — num_gmm = 5 ------------------------
 
@@ -1594,7 +1602,7 @@ ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
 
 Although some separation between clusters is visible, particularly along the UMAP1 axis, there is still substantial overlap in the distribution of infected and uninfected animals. 
 
-#### Discriminative features for the clusters
+### Discriminative features for the clusters
 
 ```{r}
 # For GMM with top 5 and week 56 model
@@ -1693,7 +1701,7 @@ for (p in plots) print(p)
 
 **Cluster 2** (triangle) consistently exhibits the **highest intensity** (lighter shades) across all three markers — `gp70-700010058 V1V2`, `1428_D11gp120.avi/293F`, and `14281FD6` — suggesting this cluster has **stronger antibody responses** to these antigens. **Cluster 1** (circle) generally shows **lower intensity** (darker shades) than Cluster 2, especially for `14281FD6`, indicating **weaker responses** overall.
 
-### Week 72 AUC — top 5 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
+## Week 72 AUC — top 5 variables (markers) used in GMM, single binary indicator for Ad26/Ad26+Env regimen
 
 ```{r wk72_gemlr_gmm5_run, results='hide', eval=F}
 ## WEEK 72 — num_gmm = 5 ------------------------
@@ -1895,7 +1903,7 @@ ggplot(umap_df, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluster)) +
 
 The PCA and UMAP plots show moderate separation between clusters based on the top 5 AUC markers at week 72. While Clusters 2 and 4 appear slightly more localized in UMAP space, the overlap across clusters remains substantial in both visualizations. Furthermore, infection status is fairly intermixed within clusters, indicating that the clusters capture subtle immunological heterogeneity that is not linearly separable in reduced dimensions.
 
-#### Discriminative features for the clusters
+### Discriminative features for the clusters
 
 ```{r}
 # For GMM with top 5 and week 72 model
@@ -2001,7 +2009,7 @@ for (p in plots) print(p)
 
 **Cluster 1** (circle) consistently exhibits the **highest intensity** (lighter shades) across most biomarkers, with the exception of `14281FD6`. This suggests that Cluster 1 represents a subgroup with **stronger antibody responses** across a broad range of markers. **Cluster 2** (triangle) and **Cluster 3** (square) show **moderate intensity**, often slightly lower than Cluster 1 but still elevated for several markers. Its intensity is more variable across individuals, indicating **intermediate immune responses**. **Cluster 4** (plus) generally shows the **lowest intensity**, with dark shades across nearly all biomarkers, especially for `1012_11.TC21D11gp120.avi` and `14281FD6`. This pattern indicates a **consistently poor response profile**, potentially distinguishing this cluster as the least immunologically active subgroup.
 
-### Week 56 AUC — Top 5 variables (markers) used in GMM, Multiple vaccine indicators
+## Week 56 AUC — Top 5 variables (markers) used in GMM, Multiple vaccine indicators
 
 ```{r wk56_gemlr_multiIndi_prep, results='hide'}
 ## WEEK 56 — multi-vaccine indicators ------------------------
@@ -2272,7 +2280,7 @@ ggplot(umap_df_multi, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluste
 
 There is moderate clustering structure in both plots, with Cluster 1 and Cluster 2 generally separated along the principal axes, while Cluster 3 overlaps more broadly with both. The UMAP visualization shows slightly better spatial separation, suggesting some meaningful underlying subgroup structure captured by GeMLR. Infection status (color-coded) appears fairly mixed within clusters, indicating that additional biological or immunological features may be necessary to further explain protection patterns.
 
-#### Discriminative features for the clusters
+### Discriminative features for the clusters
 
 ```{r}
 # For multiple vaccine indicators and week 56 model
@@ -2376,7 +2384,7 @@ for (p in plots) print(p)
 
 **Cluster 2** (triangle) consistently shows the **highest intensity** (lighter shades), especially in `gp70-700010058 V1V2`, `1428_D11gp120.avi/293F`, and `gp70-62357.14 V1V2`. This indicates **stronger antibody responses** in this subgroup across most biomarkers, with limited variation across individuals. **Cluster 1** (circle) displays **moderately high intensity** across all markers, suggesting a **robust but slightly lower immune profile** compared to Cluster 2. **Cluster 3** (square) exhibits **moderate to low intensity**, particularly evident in markers such as `14281FD6`, where this cluster shows darker shades. This pattern suggests **weaker or inconsistent responses**, potentially indicating a subgroup with **reduced immunogenicity**.
 
-### Week 72 AUC — Top 5 variables (markers) used in GMM, Multiple vaccine indicators
+## Week 72 AUC — Top 5 variables (markers) used in GMM, Multiple vaccine indicators
 
 ```{r wk72_gemlr_multiIndi_prep, results='hide'}
 ## WEEK 72 — multi-vaccine indicators ------------------------
@@ -2647,7 +2655,7 @@ ggplot(umap_df_multi, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluste
 
 The PCA and UMAP plots show a modest separation between clusters 1 and 2 in the lower-dimensional space. Cluster 2 (triangles) appears to form a more compact grouping, particularly in the UMAP representation, while cluster 1 (circles) is more dispersed. However, infection status does not show a clear partitioning along either the PCA or UMAP axes, indicating that the cluster separation may not be primarily driven by infection outcome.
 
-#### Discriminative features for the clusters
+### Discriminative features for the clusters
 
 ```{r}
 # For multiple vaccine indicators and week 72 model
@@ -2748,7 +2756,7 @@ for (p in plots) print(p)
 **Cluster 2** (triangle) consistently shows the **highest intensity** (lighter shades) across the markers— with the exception of `14281FD6`. This suggests that Cluster 2 represents a subgroup with **stronger immune responses**, particularly for V1V2-targeting markers. **Cluster 1** (circle) exhibits **moderate intensity** for the first two markers, implying a **less uniform antibody response**. This group may reflect individuals with selective or partially effective immune activation.
 
 
-### Week 56 AUC — Top 3 variables (markers) used in GMM, Multiple vaccine indicators
+## Week 56 AUC — Top 3 variables (markers) used in GMM, Multiple vaccine indicators
 
 ```{r wk56_gemlr_gmm3_multiIndi_run, results='hide', eval=F}
 ## WEEK 56 — multi-vaccine indicators, top 3 in GMM ------------------------
@@ -2992,7 +3000,7 @@ ggplot(umap_df_multi, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluste
 
 Both PCA and UMAP plots display a modest separation between the two clusters, with Cluster 2 (triangles) generally grouping toward the right in both projections. The UMAP plot shows a slightly clearer separation than PCA, suggesting GeMLR captured some latent subgroup structure. However, infection status appears intermixed within clusters, indicating that these features alone do not fully explain protection outcomes.
 
-#### Discriminative features for the clusters
+### Discriminative features for the clusters
 
 ```{r}
 # For multiple vaccine indicators and week 56 model
@@ -3093,7 +3101,7 @@ for (p in plots) print(p)
 **Cluster 2** (triangle) consistently exhibits the **highest intensity** (lighter shades) across all three markers. This indicates **stronger antibody responses**, suggesting that Cluster 2 may represent a subgroup with heightened immunogenicity. **Cluster 1** (circle) shows **moderate intensity**, generally lower than Cluster 2, with somewhat varied responses across markers. This suggests an **intermediate immune profile**, possibly representing a more heterogeneous subgroup in terms of response strength.
 
 
-### Week 72 AUC — Top 3 variables (markers) used in GMM, Multiple vaccine indicators
+## Week 72 AUC — Top 3 variables (markers) used in GMM, Multiple vaccine indicators
 
 ```{r wk72_gemlr_gmm3_multiIndi_run, results='hide', eval=F}
 # Head of the dataset 
@@ -3333,7 +3341,7 @@ ggplot(umap_df_multi, aes(x = UMAP1, y = UMAP2, color = infected, shape = cluste
 
 The PCA and UMAP plots show limited cluster separation. Cluster 2 (triangles) displays some directional spread along PC1 and UMAP1 axes, but overall there is substantial overlap between Cluster 1 and Cluster 2. Infection status appears evenly distributed across both clusters with no clear visual separation. 
 
-#### Discriminative features for the clusters
+### Discriminative features for the clusters
 
 ```{r}
 # For multiple vaccine indicators and week 72 model
@@ -3434,7 +3442,7 @@ for (p in plots) print(p)
 **Cluster 1** (circle) generally shows **moderate intensity** with the exception of `14281FD6`. While not the highest, this cluster exhibits consistent mid-range AUC values, suggesting a **moderate immune response profile**. **Cluster 2** (triangle) exhibits **lower intensity** (darker shades) across nearly all biomarkers.
 
 
-### Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators 
+## Exposure-specific biomarkers based on raw Cox PH p-values per exposure — Multiple vaccine indicators 
 
 We extracted and constructed exposure-specific variables such as gp41_auc56, gp70_foldrise, etc., by appending suffixes (_auc56, _auc72, _foldrise, _folddecline) to each biomarker name, based on its timepoint and exposure context. Markers have been selected separately for each exposure based on raw p < 0.2, and then combined.
 
@@ -3756,7 +3764,7 @@ ggplot(umap_df_custom, aes(x = UMAP1, y = UMAP2, color = infected, shape = clust
 
 The PCA and UMAP projections do not reveal any clear separation or grouping of clusters based on the GeMLR results using exposure-specific biomarkers. The points corresponding to different clusters (shapes) are broadly intermixed, and there is substantial overlap in both PCA and UMAP spaces. Similarly, the infection status is scattered without any distinct cluster-specific trend. This suggests that the selected biomarkers do not exhibit strong latent structure that can visually distinguish protected from non-protected animals, at least in two dimensions. 
 
-#### Discriminative features for the clusters
+### Discriminative features for the clusters
 
 ```{r}
 # DIME for exposure-specific GeMLR model
